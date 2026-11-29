@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-29T04:00:07+09:00",
+  "generated_at": "2026-11-30T04:00:07+09:00",
   "items": [
     {
       "crop": "ストック",
       "rows": [
         {
           "variety": "ハイカルテットチェリー",
-          "harvest_from": "2026-11",
+          "harvest_from": "2026-12",
           "harvest_to": "2026-12",
           "status": "growing",
           "section": "soon",
@@ -14,7 +14,7 @@
         },
         {
           "variety": "ハイカルテットホワイト",
-          "harvest_from": "2026-11",
+          "harvest_from": "2026-12",
           "harvest_to": "2026-12",
           "status": "growing",
           "section": "soon",
@@ -22,7 +22,7 @@
         },
         {
           "variety": "ハイカルテットマリン",
-          "harvest_from": "2026-11",
+          "harvest_from": "2026-12",
           "harvest_to": "2026-12",
           "status": "growing",
           "section": "soon",
