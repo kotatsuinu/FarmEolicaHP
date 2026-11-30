@@ -36,6 +36,7 @@ import {
   sitemapEnEntries,
 } from './helpers/expected.mjs';
 import { JA_ALLOWED_WORDS, JA_ALLOWED_MAX } from './helpers/ja_allowlist.mjs';
+import { jaAreas, enAreas, plain, countProducts, textOfProduct, stripTags } from './helpers/products_compare.mjs';
 import { japaneseFindings, readableText, mainText, anchorsOf, internalPathOf, resolveInDist } from './helpers/en_checks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -341,5 +342,98 @@ describe('T-11 「お届けは日本国内のみ」（段2）', () => {
       expect(OVERSEAS_PROMISE.test(s), s).toBe(true);
     }
     expect(OVERSEAS_PROMISE.test(DOMESTIC_ONLY)).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────
+// 段3-A：商品の英語名と、英語の種類ページの商品の並び（T-6 組み立て側・T-13）
+//   日本語側の期待は段0の写し（BASE_DIR）の種類ページから取る。手で読んだ値は商品ファイル・JSON を開いて読んだもの
+// ───────────────────────────────────────────────────────────────
+const CATEGORIES = ['bouquet', 'imperfect', 'dry-flower', 'market', 'loss-flower'];
+const jaProductsPage = (c) => read(BASE_DIR, `products/${c}/index.html`);
+const enProductsPage = (c) => read(out, `en/products/${c}/index.html`);
+
+describe('段3-A T-6 辞書に無い商品（組み立て側）', () => {
+  test('T-6 本物のビルドの出力に「英語名が無い商品」の警告が0件（24件すべて辞書にある）', () => {
+    expect(buildResult.status).toBe(0);
+    expect(buildResult.output).not.toContain('[en] 英語名が無い商品');
+    expect(buildResult.output).not.toContain('[en] 英語の単位が無い');
+  });
+});
+
+describe('段3-A T-13 英語の種類ページの値段・販売状態が日本語と一致', () => {
+  test('T-13 日本語の写しから商品を取り出せる：区画の合計24件（棚＋これから＋これまで）・これから3件（花束）・販売中0件', () => {
+    const all = CATEGORIES.map((c) => jaAreas(jaProductsPage(c)));
+    expect(all.reduce((n, a) => n + countProducts(a), 0)).toBe(24); // 空振りで緑にしない
+    expect(all.reduce((n, a) => n + a.shelf.size, 0)).toBe(0);
+    expect(all.reduce((n, a) => n + a.later.size, 0)).toBe(3);
+    expect(all.reduce((n, a) => n + a.past.size, 0)).toBe(21);
+  });
+
+  test.each(CATEGORIES)('T-13 /en/products/%s/ の棚・これから・これまで・値段の一覧が日本語と同じ商品・同じ値段', (c) => {
+    expect(plain(enAreas(enProductsPage(c)))).toEqual(plain(jaAreas(jaProductsPage(c))));
+  });
+
+  test.each(CATEGORIES)('T-13 /en/products/%s/ に商品ページへのリンク（href="/products/）が0件', (c) => {
+    expect(countOf(enProductsPage(c), 'href="/products/')).toBe(0);
+  });
+
+  test('T-13 陽性の確かめ：取り出し道具は区画・値段・リンクの有無を見分ける', () => {
+    const ja = jaAreas(
+      '<a class="pc astro-x" href="/products/a/01"><span class="price">¥1,200 <small>／ 本</small></span></a>' +
+        '<a class="row" href="/products/a/02"><span class="pr">¥2,300 <small>／ セット</small></span></a>' +
+        '<a class="pp" href="/products/a/03"><span>名前</span></a>' +
+        '<a class="li" href="/products/a/02"><span class="pr">¥2,300</span></a>' +
+        '<a class="pc-next" href="/cultivation">x</a><a class="row" href="/about/">y</a>',
+    );
+    expect(plain(ja)).toEqual({
+      shelf: [['a/01', 1200]],
+      later: [['a/02', 2300]],
+      past: [['a/03', null]],
+      list: [['a/02', 2300]],
+    });
+    const en = enAreas(
+      '<section><div class="pc" data-product="a/01"><div class="pc-img"></div><span class="price">¥1,200 <small>/ stem</small></span></div>' +
+        '<div class="row" data-product="a/02"><span class="pr">¥2,301 <small>/ set</small></span></div></section>' +
+        '<section><div class="pp" data-product="a/03"><span>Name</span></div></section><p>¥9,999</p>',
+    );
+    expect(plain(en)).toEqual({ shelf: [['a/01', 1200]], later: [['a/02', 2301]], past: [['a/03', null]], list: [] });
+    expect(plain(en)).not.toEqual(plain(ja)); // 1円の違いを拾う
+  });
+
+  test('T-13 手で読んだ：bouquet/01_table-flower は /en/products/bouquet/ の「これから」に在り ¥2,300 / set', () => {
+    const html = enProductsPage('bouquet');
+    const a = enAreas(html);
+    expect(a.later.get('bouquet/01_table-flower')).toBe(2300);
+    expect(textOfProduct(html, 'bouquet/01_table-flower')).toContain('¥2,300 / set');
+  });
+
+  test('T-13 手で読んだ：bouquet/02_bouquet-s は同じく「これから」に在り ¥2,200 / bouquet', () => {
+    const html = enProductsPage('bouquet');
+    expect(enAreas(html).later.get('bouquet/02_bouquet-s')).toBe(2200);
+    expect(textOfProduct(html, 'bouquet/02_bouquet-s')).toContain('¥2,200 / bouquet');
+  });
+
+  test('T-13 手で読んだ：market/06_202607-spray-mum は /en/products/market/ の「これまで」に在り、値段なし・英語名に spray chrysanthemum', () => {
+    const html = enProductsPage('market');
+    const a = enAreas(html);
+    expect(a.past.has('market/06_202607-spray-mum')).toBe(true);
+    expect(a.past.get('market/06_202607-spray-mum')).toBeNull();
+    expect(textOfProduct(html, 'market/06_202607-spray-mum')).toMatch(/spray chrysanthemum/i);
+  });
+
+  test('T-13 トップ（/en/）と商品一覧（/en/products/）：日本語に「いま買える花」の棚が無い（販売中0件）なら、英語にも棚が無い', () => {
+    for (const [jaRel, enRel] of [['index.html', 'en/index.html'], ['products/index.html', 'en/products/index.html']]) {
+      const ja = read(BASE_DIR, jaRel);
+      expect(ja.length).toBeGreaterThan(1000);
+      expect(jaAreas(ja).shelf.size, `${jaRel} に棚がある`).toBe(0);
+      expect(enAreas(read(out, enRel)).shelf.size, `${enRel} に棚がある`).toBe(0);
+    }
+  });
+
+  test('T-13 ロスフラワーの表：数の目安（About 40／80／160 blooms）と値段（¥1,300／¥2,000／¥3,200）・表頭・箱の大きさ', () => {
+    const t = stripTags(enProductsPage('loss-flower'));
+    for (const s of ['About 40 blooms', 'About 80 blooms', 'About 160 blooms', '¥1,300', '¥2,000', '¥3,200']) expect(t, s).toContain(s);
+    for (const s of ['Size', 'Approx. quantity', 'Price (tax incl.)', 'Small box (size 60)', 'Medium box (size 80)', 'Large box (size 100)']) expect(t, s).toContain(s);
   });
 });
