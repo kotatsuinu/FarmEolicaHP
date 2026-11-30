@@ -2,7 +2,7 @@
 // 新しい関連記事はこの配列に足す（グループの見出しごと。足せば特設ページに自動で並ぶ）。
 
 /** デモ動画の YouTube 動画 ID。公開後に実際の ID へ差し替える（ここ1か所だけ） */
-export const GENIAC_VIDEO_ID = 'PENDING_VIDEO_ID';
+export const GENIAC_VIDEO_ID = 'slvFKENO1iM';
 
 export const GENIAC_OFFICIAL_URL = 'https://geniac-prize.nedo.go.jp/theme1/';
 
