@@ -356,7 +356,7 @@ describe('T-11 「お届けは日本国内のみ」（段2）', () => {
 //   日本語側の期待は段0の写し（BASE_DIR）の種類ページから取る。手で読んだ値は商品ファイル・JSON を開いて読んだもの
 // ───────────────────────────────────────────────────────────────
 const CATEGORIES = ['bouquet', 'imperfect', 'dry-flower', 'market', 'loss-flower'];
-const jaProductsPage = (c) => read(BASE_DIR, `products/${c}/index.html`);
+const jaProductsPage = (c) => read(BASE_V2_DIR, `products/${c}/index.html`);
 const enProductsPage = (c) => read(out, `en/products/${c}/index.html`);
 
 describe('段3-A T-6 辞書に無い商品（組み立て側）', () => {
@@ -435,7 +435,7 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
 
   test('T-13 トップ（/en/）と商品一覧（/en/products/）：日本語に「いま買える花」の棚が無い（販売中0件）なら、英語にも棚が無い', () => {
     for (const [jaRel, enRel] of [['index.html', 'en/index.html'], ['products/index.html', 'en/products/index.html']]) {
-      const ja = read(BASE_DIR, jaRel);
+      const ja = read(BASE_V2_DIR, jaRel);
       expect(ja.length).toBeGreaterThan(1000);
       expect(jaAreas(ja).shelf.size, `${jaRel} に棚がある`).toBe(0);
       expect(enAreas(read(out, enRel)).shelf.size, `${enRel} に棚がある`).toBe(0);
