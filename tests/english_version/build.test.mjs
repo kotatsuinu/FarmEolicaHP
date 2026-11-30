@@ -87,18 +87,29 @@ describe('前提：写しと組み立て', () => {
   });
 });
 
+// 段3から（2026-12-01）：基準は段2の完了後の写し ja_v2（develop abdb277 を本体のフォルダで同じ素の環境で組み立てたもの）。
+//   段1・段2の増分（切り替え・hreflang・og:locale:alternate）は ja_v2 に含まれる。段2の完了時点（3897018）で ja_before と突き合わせて緑、
+//   その後に入ったのは英語版と無関係の3ファイル（出荷予報の公開の印・llms.txt の1行・実績の数字）だけ（git diff 3897018..abdb277 で確認）。
+//   段3は日本語ページを1文字も変えない＝増分の許しは無し。英語版と無関係の変更が develop に入ったら、同じ確かめをしてから ja_v2 を取り直す
+const BASE_V2_DIR = process.env.HP_EN_BASELINE_V2 || path.join(BASE_ROOT, 'ja_v2');
+
 describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ）', () => {
-  test('T-4 全ファイルを突き合わせ、許す差の外の差が0件', () => {
+  test('T-4 基準の写し ja_v2 があり、日本語60枚・商品1つずつ24件・英語12枚', () => {
+    expect(fs.existsSync(BASE_V2_DIR), `写しが無い: ${BASE_V2_DIR}`).toBe(true);
+    const ja = htmlPages(BASE_V2_DIR);
+    expect(ja.length).toBe(BASELINE_PAGE_COUNT);
+    expect(ja.map(pathOf).filter(isProductDetail).length).toBe(BASELINE_PRODUCT_DETAIL_COUNT);
+    const en = listFiles(BASE_V2_DIR).filter((r) => r.startsWith('en/') && r.endsWith('index.html'));
+    expect(en.length).toBe(EN_PAGES.length);
+  });
+
+  test('T-4 全ファイルを ja_v2 と突き合わせ、許す差の外の差が0件（段3は日本語ページの増分なし）', () => {
     const { problems, stats } = compareJa({
-      baseDir: BASE_DIR,
+      baseDir: BASE_V2_DIR,
       curDir: out,
       layoutCid: LAYOUT_CID,
-      allowedFor: (rel) => {
-        const p = pathOf(rel);
-        return p ? allowedIncrementsFor(p) : [];
-      },
-      // 許6（段2）：英語ページ12枚の分だけサイトマップに行が足される。段3で T-9 の形に置き換える
-      allowedForFile: (rel) => (rel === 'sitemap-0.xml' ? sitemapEnEntries() : []),
+      allowedFor: () => [],
+      allowedForFile: () => [],
     });
     expect(stats.htmlCompared).toBe(BASELINE_PAGE_COUNT); // 比べたページが0件・欠けで緑にしない
     expect(problems, problems.slice(0, 15).join('\n')).toEqual([]);

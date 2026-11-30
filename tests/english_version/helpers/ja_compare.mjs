@@ -91,7 +91,8 @@ const count = (s, t) => (t === '' ? 0 : s.split(t).length - 1);
  */
 export function compareJa({ baseDir, curDir, allowedFor, allowedForFile = () => [], layoutCid }) {
   const problems = [];
-  const base = listFiles(baseDir);
+  // 写しの側も /en/ の下を外す（段3の基準 ja_v2 は英語ページを含む。段0の ja_before には元から無い）
+  const base = listFiles(baseDir, { skipEn: true });
   const cur = listFiles(curDir, { skipEn: true });
   const baseSet = new Set(base);
   const curSet = new Set(cur);
