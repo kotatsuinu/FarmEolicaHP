@@ -32,10 +32,8 @@ const {
   lang = 'ja',
 } = Astro.props;
 
-// 英語ページの著者は /en/about/ の Person（PersonSchema lang="en"）を参照する
-const authorId = lang === 'en'
-  ? 'https://farmeolica.com/en/about/#person-takuma'
-  : `${SITE_CONFIG.person.url}#person-takuma`;
+// 著者は日本語・英語とも同じ1人（日本語の /about/ の Person。英語の PersonSchema も同じ @id を使う）
+const authorId = `${SITE_CONFIG.person.url}#person-takuma`;
 
 const schema = {
   "@context": "https://schema.org",

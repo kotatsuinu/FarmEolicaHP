@@ -9,6 +9,8 @@ export default defineConfig({
     react(),
     tailwind(),
     sitemap({
+      // 日本語（既定）と英語のペアを hreflang で結ぶ。値はページの hreflang と同じ ja／en
+      i18n: { defaultLocale: 'ja', locales: { ja: 'ja', en: 'en' } },
       // /members/ は会員限定ページのため、公開状態に関わらず常にsitemapから除外する。
       // /membership/・/law/tokushoho/ は花信風メンバーシップの告知GO（環境変数
       // MEMBERSHIP_PUBLISHED=true）まで未公開のため、GOするまでは除外しておく。

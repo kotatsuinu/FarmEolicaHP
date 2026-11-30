@@ -2,21 +2,40 @@
 /**
  * Farm systems page (English) — /en/products/research/
  * Same order as the Japanese page. Counts come from src/data/works.ts.
- * Stage 3 items (marked in comments): demo modal and demo buttons, the list of farm-operation systems, the "as of" date.
+ * Demo buttons and the demo window (DemoModalEn), the list of farm-operation systems (src/data/worksSystemsEn.ts) and the "as of" date are from stage 3-C.
  */
 import Layout from '../../../layouts/Layout.astro';
 import { SITE_CONFIG } from '../../../config/site';
-import { shownCategories, runningCount, totalCount } from '../../../data/works';
+import { researchApps } from '../../../config/research-apps';
+import { shownCategories, runningCount, totalCount, lastUpdated } from '../../../data/works';
+import { worksSystemsEn } from '../../../data/worksSystemsEn';
+import { formatYearMonth } from '../../../lib/en/format';
+import DemoModalEn from '../../../components/research/DemoModalEn';
 import technologyImage from '../../../assets/images/about/technology.jpg';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
 import PageHero from '../../../components/products/catalog/PageHero.astro';
 import PageIntro from '../../../components/products/catalog/PageIntro.astro';
+import InfoRow from '../../../components/products/catalog/InfoRow.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 
 const builtCount = totalCount;
 const agriItems = shownCategories.find((c) => c.id === 'agri')?.items ?? [];
+const asOf = formatYearMonth(lastUpdated);
+
+// 営農の仕組み：日本語と同じ並び・同じ件数。英語が無い key は日本語のまま出し、組み立て時に警告する
+const agriRows = agriItems.map((item) => {
+  const en = worksSystemsEn[item.key];
+  if (!en) console.warn(`[en] 英語が無い仕組み: ${item.key}（${item.title}）`);
+  return {
+    key: item.key,
+    title: en?.title ?? item.title,
+    description: en?.description ?? item.description,
+    status: item.status === 'running' ? 'Running' : 'In development',
+    noteUrl: item.noteUrls[0],
+  };
+});
 
 const dayRows = [
   { when: 'Morning', title: "Today's goals and yesterday's sales arrive on their own", body: 'Slack brings today\'s goals and the confirmed sales from the farm stand (9:30). There is nothing to go and check; the updates come to us.', tags: ['Automatic scheduled reports', 'Quick farm-stand sales report'] },
@@ -39,6 +58,9 @@ const apps = [
   { id: 'polyculture-board', title: 'Polyculture board', summary: 'A board that shows planting plans and management logs for mixed planting of many crops.', noteUrl: undefined },
   { id: 'analytics-dashboard', title: 'Farm analytics dashboard', summary: 'A screen that analyzes growing, shipment and sales data together.', noteUrl: undefined },
 ];
+
+// デモのアドレスは日本語と同じ（src/config/research-apps.ts の id で引く）
+const demoUrlOf = (id: string) => researchApps.find((a) => a.id === id)?.demoUrl ?? null;
 
 const notes = [
   { url: SITE_CONFIG.noteMagazines.agriDX.url, title: 'Agri-DX Practice Series (Japanese)', description: 'Records of efforts to advance farming with IoT and data.' },
@@ -76,6 +98,18 @@ const notes = [
       <p>Off-the-shelf tools often do not fit flower farming, so we build our own. Here we introduce the systems running on the farm and apps you can try with sample data.</p>
     </PageIntro>
 
+    {/* Notice for the GENIAC-PRIZE 2026 special page (same place as the Japanese page; the page is Japanese only) */}
+    <section class="inner pt-8">
+      <a href="/products/research/geniac-prize-2026/" class="group flex items-center justify-between gap-4 bg-stone-white p-5 shadow-lab hover:shadow-lab-lg transition-all duration-300 border-l-4 border-old-copper">
+        <span>
+          <span class="block font-mono text-[10px] tracking-widest text-warm-gray-500 mb-1">NEWS</span>
+          <b class="block text-[15.5px] font-semibold text-wet-soil leading-relaxed group-hover:text-eolica-green transition-colors duration-300">We have applied to GENIAC-PRIZE 2026 (Japanese)</b>
+          <span class="block text-[13px] text-warm-gray-600 leading-relaxed">Our proposal for a growing record that is kept just by talking, plus a demo video.</span>
+        </span>
+        <i class="not-italic text-old-copper flex-none" aria-hidden="true">→</i>
+      </a>
+    </section>
+
     {/* Three numbers */}
     <section class="inner stats-sec">
       <dl class="stats">
@@ -83,8 +117,7 @@ const notes = [
         <div><dt>Running now</dt><dd>{runningCount}</dd></div>
         <div><dt>Farm operation systems</dt><dd>{agriItems.length}</dd></div>
       </dl>
-      {/* 段3：lastUpdated から作る「○年○月時点」の日付 */}
-      <p class="stats-note">Counted automatically from our system register.</p>
+      <p class="stats-note">Counted automatically from our system register (as of {asOf}).</p>
     </section>
 
     {/* The farm owner's day, and the systems */}
@@ -117,7 +150,9 @@ const notes = [
               <p>{app.summary}</p>
             </div>
             <div class="app-btns">
-              {/* 段3：「デモを試す」ボタン（DemoModal を開く） */}
+              {demoUrlOf(app.id) && (
+                <button type="button" class="btn fill" data-demo-trigger data-demo-url={demoUrlOf(app.id)} data-demo-title={app.title}>Try the demo</button>
+              )}
               {app.noteUrl && (
                 <a class="btn line" href={app.noteUrl} target="_blank" rel="noopener noreferrer">Read on note (Japanese)</a>
               )}
@@ -127,7 +162,23 @@ const notes = [
       </div>
     </section>
 
-    {/* 段3：「営農の仕組み」の節（Works のデータから日本語の一覧を並べる所） */}
+    {/* Farm operation systems */}
+    <section class="sec inner">
+      <h2>Farm operation systems</h2>
+      <p class="lead">{agriItems.length} systems running in the fields and greenhouses. Select a name to open its description.</p>
+      <div class="agri">
+        {agriRows.map((row) => (
+          <div data-system={row.key}>
+            <InfoRow title={row.title} status={row.status}>
+              <p>{row.description}</p>
+              {row.noteUrl && (
+                <p><a href={row.noteUrl} target="_blank" rel="noopener noreferrer">Read on note (Japanese) →</a></p>
+              )}
+            </InfoRow>
+          </div>
+        ))}
+      </div>
+    </section>
 
     {/* How we develop with AI */}
     <section class="sec inner">
@@ -175,7 +226,8 @@ const notes = [
     <ContactBand lang="en" heading="Site visits, interviews and technical questions" text="If you have questions about our farm DX work or the technology, please get in touch." />
   </PageShell>
 
-  {/* 段3：デモの窓（DemoModal・React の部品） */}
+  {/* Demo window (opens on click) */}
+  <DemoModalEn client:idle />
 </Layout>
 
 <style>
