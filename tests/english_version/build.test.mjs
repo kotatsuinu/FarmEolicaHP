@@ -98,6 +98,9 @@ const BASE_V2_DIR = process.env.HP_EN_BASELINE_V2 || path.join(BASE_ROOT, 'ja_v2
 // 名指しで突き合わせから外すページ：別の会話（GENIAC 応募）が12/1に新設し、いまも直している日本語だけのページ。
 //   英語版の作業はこのページも、このページが使う部品・データ（src/pages/products/research/geniac-prize-2026.astro・src/data/geniac-prize-2026.ts）も触らない
 const OTHER_SESSION_PAGES = new Set(['products/research/geniac-prize-2026/index.html']);
+// 段3-C から名指しで外すファイル：サイトマップ（hreflang の行が足される）と llms.txt（英語の節が足される）。
+//   この2つは下の「段3-C」の describe（T-9）が、日本語の部分と足された部分の両方を確かめる
+const SEARCH_OUTPUT_FILES = ['sitemap-0.xml', 'llms.txt'];
 
 describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ）', () => {
   test('T-4 基準の写し ja_v2 があり、日本語60枚・商品1つずつ24件・英語12枚', () => {
@@ -116,7 +119,7 @@ describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ
       layoutCid: LAYOUT_CID,
       allowedFor: () => [],
       allowedForFile: () => [],
-      skipFiles: OTHER_SESSION_PAGES,
+      skipFiles: new Set([...OTHER_SESSION_PAGES, ...SEARCH_OUTPUT_FILES]),
     });
     expect(stats.htmlCompared).toBe(V2_JA_PAGE_COUNT - OTHER_SESSION_PAGES.size); // 比べたページが0件・欠けで緑にしない
     expect(problems, problems.slice(0, 15).join('\n')).toEqual([]);
@@ -469,5 +472,205 @@ describe('段3-B 英語のお問い合わせフォーム（組み立て）', () 
     const names = [...formOf().matchAll(/\bname="([^"]+)"/g)].map((m) => m[1]);
     for (const n of ['name', 'email', 'inquiryType', 'message']) expect(names, n).toContain(n);
     for (const n of ['productInfo', 'desiredDate']) expect(names, n).not.toContain(n);
+  });
+});
+
+// ───────────── 段3-C：検索向けの出力（T-9）と仕組みづくりページ（組み立て側） ─────────────
+//   サイトマップと llms.txt の日本語の部分の正本は、基準 ja_v2 の同じファイル（11/30 の出荷予報の1行も入っている）
+const ldObjects = (html) => {
+  const out = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    const j = JSON.parse(m[1]);
+    for (const o of Array.isArray(j) ? j : j['@graph'] ?? [j]) out.push(o);
+  }
+  return out;
+};
+
+// サイトマップの <url> を1行ずつ { loc, links:[{hreflang, href}] } にする
+const sitemapRows = (xml) =>
+  [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => ({
+    loc: /<loc>([^<]*)<\/loc>/.exec(m[1])?.[1],
+    links: [...m[1].matchAll(/<xhtml:link\s+rel="alternate"\s+hreflang="([^"]*)"\s+href="([^"]*)"\s*\/>/g)].map((l) => ({ hreflang: l[1], href: l[2] })),
+  }));
+const byLang = (a, b) => a.hreflang.localeCompare(b.hreflang);
+
+describe('段3-C T-9 サイトマップ', () => {
+  const rows = () => sitemapRows(read(out, 'sitemap-0.xml'));
+  const baseLocs = () =>
+    sitemapRows(read(BASE_V2_DIR, 'sitemap-0.xml'))
+      .map((r) => r.loc)
+      .filter((l) => !l.startsWith(`${SITE}/en/`));
+
+  test('T-9 <loc> の集合が、基準の日本語の行＋英語12本とちょうど同じ（欠けも余りも重なりも無い）', () => {
+    const got = rows().map((r) => r.loc);
+    const want = [...baseLocs(), ...EN_PAGES.map((en) => `${SITE}${en}`)];
+    expect(baseLocs().length).toBeGreaterThan(40); // 基準を読めないまま緑にしない
+    expect(new Set(got).size).toBe(got.length);
+    expect([...got].sort()).toEqual([...want].sort());
+  });
+
+  test.each(PAIRS)('T-9 ペアあり %s ↔ %s：日本語の行・英語の行の両方に hreflang の ja→日本語・en→英語の2本ちょうど', (ja, en) => {
+    const want = [
+      { hreflang: 'ja', href: `${SITE}${ja}` },
+      { hreflang: 'en', href: `${SITE}${en}` },
+    ];
+    for (const p of [ja, en]) {
+      const hit = rows().filter((r) => r.loc === `${SITE}${p}`);
+      expect(hit.length, p).toBe(1);
+      expect(hit[0].links.slice().sort(byLang), p).toEqual(want.slice().sort(byLang));
+    }
+  });
+
+  test('T-9 ペア無しの日本語の行（商品1つずつ・Works・出荷予報ほか）に hreflang="en" が無い', () => {
+    const pairJa = new Set(PAIRS.map(([ja]) => `${SITE}${ja}`));
+    const others = rows().filter((r) => !r.loc.startsWith(`${SITE}/en/`) && !pairJa.has(r.loc));
+    expect(others.length).toBe(baseLocs().length - PAIRS.length);
+    expect(others.length).toBeGreaterThan(30);
+    expect(others.filter((r) => r.links.some((l) => l.hreflang === 'en')).map((r) => r.loc)).toEqual([]);
+  });
+
+  test('T-9 陽性の確かめ：読み取り道具は、hreflang のある行・無い行を見分ける', () => {
+    const xml =
+      '<urlset><url><loc>https://x/a/</loc><xhtml:link rel="alternate" hreflang="ja" href="https://x/a/"/><xhtml:link rel="alternate" hreflang="en" href="https://x/en/a/"/></url>' +
+      '<url><loc>https://x/b/</loc></url></urlset>';
+    const r = sitemapRows(xml);
+    expect(r.map((x) => x.loc)).toEqual(['https://x/a/', 'https://x/b/']);
+    expect(r[0].links).toEqual([
+      { hreflang: 'ja', href: 'https://x/a/' },
+      { hreflang: 'en', href: 'https://x/en/a/' },
+    ]);
+    expect(r[1].links).toEqual([]);
+  });
+});
+
+describe('段3-C T-9 llms.txt', () => {
+  const cur = () => read(out, 'llms.txt');
+  const ja = () => read(BASE_V2_DIR, 'llms.txt').trimEnd();
+
+  test('T-9 日本語の部分は基準の llms.txt と1文字も変わらず先頭にある', () => {
+    expect(ja().length).toBeGreaterThan(1000);
+    expect(cur().slice(0, ja().length)).toBe(ja());
+  });
+
+  test('T-9 その後ろに「## English pages」の節がちょうど1つあり、英語12本の絶対URLが1回ずつ（全体でも1回）', () => {
+    const text = cur();
+    expect(countOf(text, '## English pages')).toBe(1);
+    expect(text.indexOf('## English pages')).toBeGreaterThanOrEqual(ja().length);
+    const section = text.slice(text.indexOf('## English pages'));
+    const items = section.split('\n').filter((l) => l.startsWith('- ['));
+    expect(items.length).toBe(EN_PAGES.length);
+    for (const en of EN_PAGES) {
+      expect(countOf(text, `](${SITE}${en}):`), en).toBe(1);
+      expect(items.filter((l) => l.includes(`](${SITE}${en}): `)).length, en).toBe(1);
+    }
+    // 英語の節に日本語の文字が無い
+    expect(section.match(/[぀-ヿ一-鿿！-｠。、]/g) ?? []).toEqual([]);
+  });
+});
+
+describe('段3-C T-9 構造化データ', () => {
+  const PERSON_ID = 'https://farmeolica.com/about/#person-takuma';
+
+  test('T-9 /en/about/ の Person の @id は日本語と同じ1人（https://farmeolica.com/about/#person-takuma）', () => {
+    const people = ldObjects(enHtml('/en/about/')).filter((o) => o['@type'] === 'Person');
+    expect(people.length).toBe(1);
+    expect(people[0]['@id']).toBe(PERSON_ID);
+    expect(people[0].url).toBe('https://farmeolica.com/en/about/'); // url は英語のページのまま
+    const jaPeople = ldObjects(read(out, 'about/index.html')).filter((o) => o['@type'] === 'Person');
+    expect(jaPeople.map((o) => o['@id'])).toEqual([PERSON_ID]);
+  });
+
+  test('T-9 /en/loss-flower/ の Article の著者の @id が同じ1人', () => {
+    const articles = ldObjects(enHtml('/en/loss-flower/')).filter((o) => o['@type'] === 'Article');
+    expect(articles.length).toBe(1);
+    expect(articles[0].author).toEqual({ '@id': PERSON_ID });
+  });
+
+  test('T-9 /en/ の LocalBusiness の availableLanguage は ["Japanese","English"]', () => {
+    const biz = ldObjects(enHtml('/en/')).filter((o) => [].concat(o['@type']).includes('LocalBusiness'));
+    expect(biz.length).toBeGreaterThan(0);
+    expect(biz[0].availableLanguage).toEqual(['Japanese', 'English']);
+  });
+});
+
+describe('段3-C 仕組みづくりページ（/en/products/research/）', () => {
+  const MONTH = { '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' };
+  const SYSTEM_KEYS = [
+    'agri-eolica-system',
+    'agri-cultivation-manager',
+    'agri-soil-fertilizer',
+    'agri-new-crop-selection',
+    'agri-planting-timeline',
+    'agri-analysis-dashboard',
+    'agri-polyculture-board',
+    'agri-voice-record',
+    'agri-irrigation',
+  ];
+  const jaPage = () => read(out, 'products/research/index.html');
+  const enPage = () => enHtml('/en/products/research/');
+  const numbers = (html) => [...html.matchAll(/<dd[^>]*>(\d+)<\/dd>/g)].map((m) => Number(m[1]));
+  const attrs = (html, name) => [...html.matchAll(new RegExp(`${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
+  const statuses = (html) => [...html.matchAll(/<em class="st[^"]*"[^>]*>([^<]+)<\/em>/g)].map((m) => m[1]);
+  const GENIAC_HREF = 'href="/products/research/geniac-prize-2026/"';
+
+  test('3つの数字が日本語の同じ組み立ての3つと一致（0件・空で緑にしない）', () => {
+    const ja = numbers(jaPage());
+    expect(ja.length).toBe(3);
+    expect(ja[0]).toBeGreaterThan(0);
+    expect(numbers(enPage())).toEqual(ja);
+  });
+
+  test('「○年○月時点」：実績の名簿の lastUpdated から、手書きの月名の表で作った英語の文になる', () => {
+    const last = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/works-ledger-status.json'), 'utf8')).lastUpdated;
+    const [y, m] = last.split('-');
+    expect(MONTH[m], last).toBeTruthy();
+    expect(stripTags(enPage())).toContain(`Counted automatically from our system register (as of ${MONTH[m]} ${y}).`);
+  });
+
+  test('デモのボタン：data-demo-url の並びが日本語と同じ3件、題は英語、文言は Try the demo', () => {
+    const ja = attrs(jaPage(), 'data-demo-url');
+    expect(ja.length).toBe(3);
+    const html = enPage();
+    expect(attrs(html, 'data-demo-url')).toEqual(ja);
+    expect(attrs(html, 'data-demo-title')).toEqual(['Growing management system', 'Polyculture board', 'Farm analytics dashboard']);
+    expect(countOf(html, 'data-demo-trigger')).toBe(3);
+    expect(countOf(html, '>Try the demo</button>')).toBe(3);
+  });
+
+  test('デモの窓は英語の部品（DemoModalEn）で、日本語ページは日本語の部品のまま', () => {
+    const islands = (html) => [...html.matchAll(/<astro-island[^>]*component-url="([^"]*)"/g)].map((m) => m[1]);
+    expect(islands(enPage()).filter((u) => /DemoModalEn\./.test(u)).length).toBe(1);
+    expect(islands(enPage()).filter((u) => /DemoModal\./.test(u)).length).toBe(0);
+    expect(islands(jaPage()).filter((u) => /DemoModal\./.test(u)).length).toBe(1);
+    expect(islands(jaPage()).filter((u) => /DemoModalEn/.test(u)).length).toBe(0);
+  });
+
+  test('「営農の仕組み」：data-system の並びが手書きの9件、運用中／開発中の並びが日本語と対応', () => {
+    const html = enPage();
+    expect(attrs(html, 'data-system')).toEqual(SYSTEM_KEYS);
+    const ja = statuses(jaPage());
+    expect(ja.length).toBe(9);
+    expect(statuses(html)).toEqual(ja.map((s) => ({ 運用中: 'Running', 開発中: 'In development' })[s]));
+    // note への案内の数が日本語と同じ（日本語は「noteで読む →」）
+    expect(countOf(jaPage(), 'noteで読む →')).toBeGreaterThan(0);
+    expect(countOf(html, 'Read on note (Japanese) →')).toBe(countOf(jaPage(), 'noteで読む →'));
+  });
+
+  test('組み立ての出力に「英語が無い仕組み」の警告が0件', () => {
+    expect(buildResult.output).not.toContain('[en] 英語が無い仕組み');
+  });
+
+  test('GENIAC の案内の札：日本語と同じ位置（3つの数字の前）・行き先は日本語のページ・リンクの文字に (Japanese)', () => {
+    const html = enPage();
+    const a = html.indexOf(GENIAC_HREF);
+    expect(a).toBeGreaterThan(0);
+    expect(countOf(html, GENIAC_HREF)).toBe(1);
+    expect(a).toBeLessThan(html.indexOf('<dl class="stats"'));
+    const card = html.slice(a, html.indexOf('</a>', a));
+    expect(card).toContain('(Japanese)');
+    expect(card).toContain('GENIAC-PRIZE 2026');
+    const ja = jaPage();
+    expect(ja.indexOf(GENIAC_HREF)).toBeGreaterThan(0);
+    expect(ja.indexOf(GENIAC_HREF)).toBeLessThan(ja.indexOf('<dl class="stats"'));
   });
 });
