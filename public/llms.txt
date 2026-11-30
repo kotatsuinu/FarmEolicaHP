@@ -48,3 +48,18 @@ Farm Eolicaが運営するもう一つの事業。農家兼元編集者が、HP�
 ## Optional
 
 - [プライバシーポリシー](https://farmeolica.com/privacy/): サイトのプライバシーポリシー
+
+## English pages
+
+- [Home](https://farmeolica.com/en/): Farm Eolica is a one-person flower farm in Namie, Fukushima, growing lisianthus, spray chrysanthemums and other cut flowers with data-driven methods
+- [About the farm](https://farmeolica.com/en/about/): The thinking and background behind Farm Eolica, and the profile of the farm owner
+- [Products & systems](https://farmeolica.com/en/products/): An overview of the flowers we sell and the farm systems we build
+- [Bouquets & table flowers](https://farmeolica.com/en/products/bouquet/): Bouquets and table flowers made from flowers grown in our fields, for home and for gifts
+- [Imperfect cut flowers](https://farmeolica.com/en/products/imperfect/): Stemmed cut flowers that fall short of market grade, for display at home and for arrangements
+- [Dried flowers](https://farmeolica.com/en/products/dry-flower/): Dried flowers in two kinds, flower heads only or with stems
+- [Wholesale](https://farmeolica.com/en/products/market/): Quality information on high-grade cut flowers shipped to the wholesale market through the local agricultural cooperative
+- [Loss Flower products](https://farmeolica.com/en/products/loss-flower/): Assorted flower heads that are cut off at wholesale shipping. Sales are currently paused
+- [Farm systems](https://farmeolica.com/en/products/research/): Growing management, climate control and record-keeping systems a one-person flower farm built with AI, and demo apps to try
+- [What is Loss Flower?](https://farmeolica.com/en/loss-flower/): An explanation of Loss Flower, the non-standard flowers cut off at wholesale shipping. Sales are currently paused
+- [Frequently asked questions](https://farmeolica.com/en/faq/): Answers about buying Loss Flower and using it as flower material. Sales are currently paused
+- [Contact](https://farmeolica.com/en/contact/): For farm visits, press and research inquiries, and purchases within Japan
