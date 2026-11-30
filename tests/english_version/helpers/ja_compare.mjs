@@ -89,11 +89,12 @@ const count = (s, t) => (t === '' ? 0 : s.split(t).length - 1);
  * @param {string} o.layoutCid 枠の印
  * @returns {{problems:string[], stats:object}}
  */
-export function compareJa({ baseDir, curDir, allowedFor, allowedForFile = () => [], layoutCid }) {
+export function compareJa({ baseDir, curDir, allowedFor, allowedForFile = () => [], layoutCid, skipFiles = new Set() }) {
   const problems = [];
   // 写しの側も /en/ の下を外す（段3の基準 ja_v2 は英語ページを含む。段0の ja_before には元から無い）
-  const base = listFiles(baseDir, { skipEn: true });
-  const cur = listFiles(curDir, { skipEn: true });
+  // skipFiles：名指しで外すファイル（別の会話が作業中の日本語だけのページ。英語版の作業が触らないもの）
+  const base = listFiles(baseDir, { skipEn: true }).filter((r) => !skipFiles.has(r));
+  const cur = listFiles(curDir, { skipEn: true }).filter((r) => !skipFiles.has(r));
   const baseSet = new Set(base);
   const curSet = new Set(cur);
   const onlyBase = base.filter((r) => !curSet.has(r));
