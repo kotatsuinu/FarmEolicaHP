@@ -17,7 +17,7 @@ import LaterList from '../../../components/products/catalog/LaterList.astro';
 import PastStrip from '../../../components/products/catalog/PastStrip.astro';
 import InfoRows from '../../../components/products/catalog/InfoRows.astro';
 import InfoRow from '../../../components/products/catalog/InfoRow.astro';
-import InfoPriceTable from '../../../components/products/catalog/InfoPriceTable.astro';
+import InfoPriceTableEn from '../../../components/products/catalog/InfoPriceTableEn.astro';
 import InfoShipping from '../../../components/products/catalog/InfoShipping.astro';
 import InfoCompare from '../../../components/products/catalog/InfoCompare.astro';
 import InfoNotice from '../../../components/products/catalog/InfoNotice.astro';
@@ -25,12 +25,14 @@ import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
+import { enViewOf, enPriceRows, enPriceNote } from '../../../lib/en/catalog';
 
 import lossFlowerPricing from '../../../data/lossFlowerPricing.json';
 
 // 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）。値段の表は日本語の種類ページと同じ JSON
 const lossFlowerProducts = byCategory(await getCollection('products'), 'loss_flower');
 const { shelf, later, past } = splitByStatus(lossFlowerProducts);
+const enItems = enViewOf(lossFlowerProducts);
 const priceList = lossFlowerPricing.priceTable;
 
 const noticeItems = [
@@ -97,14 +99,15 @@ const compareRows: [string, string, string][] = [
       showPrice={false}
       emptyText="We are not taking Loss Flower orders right now."
       lang="en"
+      enItems={enItems}
     />
-    <LaterList items={later} noun="Loss Flower" showPrice={false} lang="en" />
-    <PastStrip items={past} lang="en" />
+    <LaterList items={later} noun="Loss Flower" showPrice={false} lang="en" enItems={enItems} />
+    <PastStrip items={past} lang="en" enItems={enItems} />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price" open>
         <p>Every flower has the same price (shipping not included).</p>
-        <InfoPriceTable prices={priceList} note={lossFlowerPricing.displayNote} lang="en" />
+        <InfoPriceTableEn rows={enPriceRows(priceList)} note={enPriceNote(lossFlowerPricing.displayNote)} />
       </InfoRow>
       <InfoRow title="Shipping"><InfoShipping lang="en" /></InfoRow>
       <InfoRow title="Uses">

@@ -1,0 +1,45 @@
+---
+/**
+ * サイズ別の価格表の英語版（ロスフラワーの "Price" の行）。日本語の InfoPriceTable.astro は触らない（日本語ページの出力を変えないため）。
+ * 行は lib/en/catalog.ts の enPriceRows で整えたものを英語ページが渡す。
+ */
+interface Row {
+  size: string;
+  quantity: string;
+  price: string;
+  note?: string;
+}
+interface Props {
+  rows: Row[];
+  note?: string;
+}
+const { rows, note } = Astro.props;
+---
+
+<table>
+  <thead>
+    <tr><th>Size</th><th>Approx. quantity</th><th class="r">Price (tax incl.)</th></tr>
+  </thead>
+  <tbody>
+    {rows.map((p) => (
+      <tr>
+        <td>{p.size}</td>
+        <td class="mono">{p.quantity}</td>
+        <td class="r">
+          <span class="mono">{p.price}</span>
+          {p.note && <small>{p.note}</small>}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+{note && <p class="note">{note}</p>}
+
+<style>
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; }
+  th, td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid #E0DDD7; vertical-align: top; line-height: 1.6; }
+  th { font-size: 12.5px; font-weight: 600; color: #005243; }
+  .r { text-align: right; padding-right: 0; }
+  .mono { font-family: theme('fontFamily.mono'); }
+  td small { display: block; font-size: 11.5px; color: #005243; }
+</style>

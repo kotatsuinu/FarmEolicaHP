@@ -7,10 +7,11 @@ import { Image } from 'astro:assets';
 import Layout from '../../../layouts/Layout.astro';
 import { SITE_CONFIG, FORECAST_PUBLISHED } from '../../../config/site';
 import { getCollection } from 'astro:content';
-import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
 import PageHero from '../../../components/products/catalog/PageHero.astro';
+import { enViewOf } from '../../../lib/en/catalog';
+import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 
 import productsHeroImage from '../../../assets/images/products/products-hero.jpg';
@@ -63,7 +64,7 @@ const tiles = [
     />
 
     {/* Flowers on sale now */}
-    <ProductShelf items={buyable} heading="Flowers on sale now" lang="en">
+    <ProductShelf items={buyable} heading="Flowers on sale now" lang="en" enItems={enViewOf(buyable)}>
       <Fragment slot="empty">
         <div class="empty plx">
           <Image src={dialogueImage} alt="" width={1200} sizes="(min-width: 768px) 1100px, 100vw" loading="lazy" />

@@ -20,6 +20,7 @@ import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
+import { enViewOf } from '../../../lib/en/catalog';
 
 // 日本語ページと同じ取り出し・分け方（tags で花頭／茎付きに分け、それぞれ棚／これから／これまでに振り分ける）
 const dryFlowerProducts = byCategory(await getCollection('products'), 'dried_flower');
@@ -27,6 +28,7 @@ const headProducts = dryFlowerProducts.filter((p) => p.data.tags?.includes('ヘ�
 const longStemProducts = dryFlowerProducts.filter((p) => p.data.tags?.includes('ロングステム'));
 const head = splitByStatus(headProducts);
 const longStem = splitByStatus(longStemProducts);
+const enItems = enViewOf(dryFlowerProducts);
 const later = [...head.later, ...longStem.later];
 const past = [...head.past, ...longStem.past];
 
@@ -99,6 +101,7 @@ const noticeItems = [
       description="Flower heads only, dried and assorted, for resin casting, herbariums, potpourri and other crafts. From ¥700 (shipping not included)."
       emptyText="We are not taking orders for dried flower heads right now."
       lang="en"
+      enItems={enItems}
     />
     <ProductShelf
       items={longStem.shelf}
@@ -110,9 +113,10 @@ const noticeItems = [
       emptyCta="Notify me when available →"
       forecastTail={false}
       lang="en"
+      enItems={enItems}
     />
-    <LaterList items={later} noun="Dried flowers" showPrice={false} lang="en" />
-    <PastStrip items={past} lang="en" />
+    <LaterList items={later} noun="Dried flowers" showPrice={false} lang="en" enItems={enItems} />
+    <PastStrip items={past} lang="en" enItems={enItems} />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price & shipping" open>

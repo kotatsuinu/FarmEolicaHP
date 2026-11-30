@@ -23,10 +23,12 @@ import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
+import { enViewOf } from '../../../lib/en/catalog';
 
 // 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）
 const imperfectProducts = byCategory(await getCollection('products'), 'imperfect');
 const { shelf, later, past } = splitByStatus(imperfectProducts);
+const enItems = enViewOf(imperfectProducts);
 
 const noticeItems = [
   {
@@ -97,9 +99,10 @@ const compareRows: [string, string, string][] = [
       showPrice={false}
       emptyText="We are not taking imperfect cut flower orders right now."
       lang="en"
+      enItems={enItems}
     />
-    <LaterList items={later} noun="Cut flowers" showPrice={false} lang="en" />
-    <PastStrip items={past} lang="en" />
+    <LaterList items={later} noun="Cut flowers" showPrice={false} lang="en" enItems={enItems} />
+    <PastStrip items={past} lang="en" enItems={enItems} />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price" open>

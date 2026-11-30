@@ -5,13 +5,16 @@
  */
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
-import { englishProduct } from '../../../lib/en/products';
+
+type EnView = { name: string; flowerType?: string; price?: string; unit?: string };
 
 interface Props {
   items: ProductEntry[];
   lang?: 'ja' | 'en';
+  /** 英語のときの表示用データ（slug → 名前）。英語ページが lib/en/catalog.ts で作って渡す */
+  enItems?: Record<string, EnView>;
 }
-const { items, lang = 'ja' } = Astro.props;
+const { items, lang = 'ja', enItems = {} } = Astro.props;
 const en = lang === 'en';
 ---
 
@@ -33,7 +36,7 @@ const en = lang === 'en';
         </a>
         );
         // 英語：商品ページ（日本語のみ）へのリンクは付けない
-        const e = englishProduct(p.slug, p.data);
+        const e: EnView = enItems[p.slug] ?? { name: p.data.name };
         return (
         <div class="pp" data-product={p.slug}>
           <div class="pp-img">

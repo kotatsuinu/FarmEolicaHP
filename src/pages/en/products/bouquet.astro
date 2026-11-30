@@ -22,10 +22,12 @@ import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
 import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
+import { enViewOf } from '../../../lib/en/catalog';
 
 // 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）
 const bouquetProducts = byCategory(await getCollection('products'), 'bouquet');
 const { shelf, later, past } = splitByStatus(bouquetProducts);
+const enItems = enViewOf(bouquetProducts);
 const priced = [...shelf, ...later];
 
 const noticeItems = [
@@ -93,15 +95,16 @@ const crumb = [
       showPrice={true}
       emptyText="We are not taking bouquet orders right now."
       lang="en"
+      enItems={enItems}
     />
-    <LaterList items={later} noun="Bouquets" lang="en" />
-    <PastStrip items={past} lang="en" />
+    <LaterList items={later} noun="Bouquets" lang="en" enItems={enItems} />
+    <PastStrip items={past} lang="en" enItems={enItems} />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price" open>
         <p>Bouquet and table flower prices <b>vary by product</b>.</p>
         <p>The combination changes with the season and the flowers available, so the price is shown for each product.</p>
-        <InfoPriceList items={priced} lang="en" />
+        <InfoPriceList items={priced} lang="en" enItems={enItems} />
         <p class="note">Note: All prices shown include tax.</p>
       </InfoRow>
       <InfoRow title="Shipping">

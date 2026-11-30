@@ -7,8 +7,8 @@
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
 import { FORECAST_PUBLISHED } from '../../../config/site';
-import { englishProduct } from '../../../lib/en/products';
-import { formatPrice, formatUnit } from '../../../lib/en/format';
+
+type EnView = { name: string; flowerType?: string; price?: string; unit?: string };
 
 interface Props {
   items: ProductEntry[];
@@ -23,6 +23,8 @@ interface Props {
   forecastTail?: boolean;
   airy?: boolean;
   lang?: 'ja' | 'en';
+  /** 英語のときの表示用データ（slug → 名前・種類名・値段・単位）。英語ページが lib/en/catalog.ts で作って渡す */
+  enItems?: Record<string, EnView>;
 }
 const {
   items,
@@ -36,6 +38,7 @@ const {
   forecastTail = true,
   airy = false,
   lang = 'ja',
+  enItems = {},
 } = Astro.props;
 const en = lang === 'en';
 const emptyText = emptyTextProp ?? (en ? 'We are not taking orders right now.' : 'いまは受付を休んでいます。');
@@ -82,7 +85,7 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
           </a>
           );
           // 英語：商品ページ（日本語のみ）へのリンクは付けない。突き合わせ用に data-product を付ける
-          const e = englishProduct(p.slug, p.data);
+          const e: EnView = enItems[p.slug] ?? { name: p.data.name, flowerType: p.data.flowerType };
           return (
           <div class="pc" data-product={p.slug}>
             <div class="pc-img">
@@ -95,8 +98,8 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
             </div>
             <h3>{e.name}</h3>
             {e.flowerType && <span class="sub">{e.flowerType}</span>}
-            {showPrice && p.data.price && (
-              <span class="price">{formatPrice(p.data.price)}{' '}<small>/ {formatUnit(p.data.unit)}</small></span>
+            {showPrice && e.price && (
+              <span class="price">{e.price}{' '}<small>/ {e.unit}</small></span>
             )}
           </div>
           );

@@ -4,16 +4,18 @@
  * 0件なら何も出さない。各行は商品ページへのリンク。
  */
 import type { ProductEntry } from './split';
-import { englishProduct } from '../../../lib/en/products';
-import { formatPrice, formatUnit } from '../../../lib/en/format';
+
+type EnView = { name: string; flowerType?: string; price?: string; unit?: string };
 
 interface Props {
   items: ProductEntry[];
   noun: string;
   showPrice?: boolean;
   lang?: 'ja' | 'en';
+  /** 英語のときの表示用データ（slug → 名前・値段・単位）。英語ページが lib/en/catalog.ts で作って渡す */
+  enItems?: Record<string, EnView>;
 }
-const { items, noun, showPrice = true, lang = 'ja' } = Astro.props;
+const { items, noun, showPrice = true, lang = 'ja', enItems = {} } = Astro.props;
 const en = lang === 'en';
 const label = (s: string) => (s === 'preparing' ? (en ? 'Coming soon' : '準備中') : en ? 'Out of stock' : '在庫切れ');
 ---
@@ -32,12 +34,12 @@ const label = (s: string) => (s === 'preparing' ? (en ? 'Coming soon' : '準備�
         </a>
         );
         // 英語：商品ページ（日本語のみ）へのリンクは付けない
-        const e = englishProduct(p.slug, p.data);
+        const e: EnView = enItems[p.slug] ?? { name: p.data.name };
         return (
         <div class="row" data-product={p.slug}>
           <span class="nm">{e.name}<small>{label(p.data.saleStatus)}</small></span>
-          {showPrice && p.data.price && (
-            <span class="pr">{formatPrice(p.data.price)}{' '}<small>/ {formatUnit(p.data.unit)}</small></span>
+          {showPrice && e.price && (
+            <span class="pr">{e.price}{' '}<small>/ {e.unit}</small></span>
           )}
         </div>
         );
