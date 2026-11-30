@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { SITE_CONFIG } from '../../config/site';
 import PlainHero from '../../components/PlainHero.astro';
 import PageShell from '../../components/products/catalog/PageShell.astro';
+import ContactFormEn from '../../components/ContactFormEn';
 
 // Order: form -> email -> Instagram -> LINE (last, small)
 const methods = [
@@ -43,7 +44,7 @@ const methods = [
     <div class="inner form-wrap">
       <h2>Contact form</h2>
       <p class="intro">Please choose one of four types: farm visits, press / research / site visits, purchases within Japan, or other. We ship within Japan only.</p>
-      {/* 段3：<ContactForm lang="en" client:load /> */}
+      <ContactFormEn client:load />
     </div>
 
     <section class="inner others">

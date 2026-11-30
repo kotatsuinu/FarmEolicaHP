@@ -19,6 +19,8 @@ import {
   LAYOUT_CID,
   BASELINE_PAGE_COUNT,
   BASELINE_PRODUCT_DETAIL_COUNT,
+  V2_JA_PAGE_COUNT,
+  V2_PRODUCT_DETAIL_LIKE_COUNT,
   allowedIncrementsFor,
   englishTargetOf,
   frameOf,
@@ -88,7 +90,7 @@ describe('前提：写しと組み立て', () => {
   });
 });
 
-// 段3から（2026-12-01）：基準は段2の完了後の写し ja_v2（develop abdb277 を本体のフォルダで同じ素の環境で組み立てたもの）。
+// 段3から（2026-12-01）：基準は段2の完了後の写し ja_v2（develop bbdd9ac＝abdb277 に GENIAC の紹介ページが足された形を本体のフォルダで同じ素の環境で組み立てたもの）。
 //   段1・段2の増分（切り替え・hreflang・og:locale:alternate）は ja_v2 に含まれる。段2の完了時点（3897018）で ja_before と突き合わせて緑、
 //   その後に入ったのは英語版と無関係の3ファイル（出荷予報の公開の印・llms.txt の1行・実績の数字）だけ（git diff 3897018..abdb277 で確認）。
 //   段3は日本語ページを1文字も変えない＝増分の許しは無し。英語版と無関係の変更が develop に入ったら、同じ確かめをしてから ja_v2 を取り直す
@@ -98,8 +100,8 @@ describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ
   test('T-4 基準の写し ja_v2 があり、日本語60枚・商品1つずつ24件・英語12枚', () => {
     expect(fs.existsSync(BASE_V2_DIR), `写しが無い: ${BASE_V2_DIR}`).toBe(true);
     const ja = htmlPages(BASE_V2_DIR);
-    expect(ja.length).toBe(BASELINE_PAGE_COUNT);
-    expect(ja.map(pathOf).filter(isProductDetail).length).toBe(BASELINE_PRODUCT_DETAIL_COUNT);
+    expect(ja.length).toBe(V2_JA_PAGE_COUNT);
+    expect(ja.map(pathOf).filter(isProductDetail).length).toBe(V2_PRODUCT_DETAIL_LIKE_COUNT);
     const en = listFiles(BASE_V2_DIR).filter((r) => r.startsWith('en/') && r.endsWith('index.html'));
     expect(en.length).toBe(EN_PAGES.length);
   });
@@ -112,7 +114,7 @@ describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ
       allowedFor: () => [],
       allowedForFile: () => [],
     });
-    expect(stats.htmlCompared).toBe(BASELINE_PAGE_COUNT); // 比べたページが0件・欠けで緑にしない
+    expect(stats.htmlCompared).toBe(V2_JA_PAGE_COUNT); // 比べたページが0件・欠けで緑にしない
     expect(problems, problems.slice(0, 15).join('\n')).toEqual([]);
   });
 });
@@ -133,7 +135,7 @@ describe('T-2 hreflang（日本語側）', () => {
   test('T-2 ペア無しの日本語ページ（商品1つずつ・Works・出荷予報ほか）には hreflang も og:locale:alternate も出ない', () => {
     const pairJa = new Set(PAIRS.map(([ja]) => ja));
     const others = htmlPages(out).map(pathOf).filter((p) => p && !pairJa.has(p));
-    expect(others.length).toBe(BASELINE_PAGE_COUNT - PAIRS.length);
+    expect(others.length).toBe(V2_JA_PAGE_COUNT - PAIRS.length);
     const bad = others.filter((p) => {
       const html = read(out, relOf(p));
       return /hreflang="(ja|en|x-default)"[^>]*href=/.test(html.slice(0, html.indexOf('</head>'))) || html.includes('og:locale:alternate');
@@ -440,5 +442,27 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
     const t = stripTags(enProductsPage('loss-flower'));
     for (const s of ['About 40 blooms', 'About 80 blooms', 'About 160 blooms', '¥1,300', '¥2,000', '¥3,200']) expect(t, s).toContain(s);
     for (const s of ['Size', 'Approx. quantity', 'Price (tax incl.)', 'Small box (size 60)', 'Medium box (size 80)', 'Large box (size 100)']) expect(t, s).toContain(s);
+  });
+});
+
+// ───────────── 段3-B：英語のお問い合わせ（組み立て側。受け口と部品の単体は contact.test.mjs） ─────────────
+describe('段3-B 英語のお問い合わせフォーム（組み立て）', () => {
+  const formOf = () => {
+    const html = enHtml('/en/contact/');
+    const a = html.indexOf('<form');
+    return a < 0 ? '' : html.slice(a, html.indexOf('</form>', a));
+  };
+
+  test('T-7 ① /en/contact/ の種類の選択肢（空の案内の行を除く）が手書きの4つと並びまで一致（この4つが受け口に弾かれないことは contact.test.mjs ①）', () => {
+    const form = formOf();
+    expect(form.length, '/en/contact/ にフォームが無い').toBeGreaterThan(0);
+    const values = [...form.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]).filter((v) => v !== '');
+    expect(values).toEqual(['visit', 'media-research', 'purchase-domestic', 'other']);
+  });
+
+  test('T-7 /en/contact/ のフォームの入力欄は 名前・メール・種類・本文（＋隠しの欄）だけで、見積もり・希望商品・希望日は無い', () => {
+    const names = [...formOf().matchAll(/\bname="([^"]+)"/g)].map((m) => m[1]);
+    for (const n of ['name', 'email', 'inquiryType', 'message']) expect(names, n).toContain(n);
+    for (const n of ['productInfo', 'desiredDate']) expect(names, n).not.toContain(n);
   });
 });
