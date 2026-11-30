@@ -95,8 +95,7 @@ describe('T-7 ②b lang は追加情報の欄として通知に出ない', () =>
     expect(gas.sent.length).toBeGreaterThan(0);
     const body = gas.sent[0].body;
     expect(body).toContain('Jane Doe'); // 通知の本文を見ている確かめ
-    expect(body.split('
-').some((l) => /^lang\s*:/i.test(l))).toBe(false);
+    expect(body.split(String.fromCharCode(10)).some((l) => /^lang\s*:/i.test(l))).toBe(false);
     expect(body).not.toContain('--- 詳細情報 ---');
   });
 });
