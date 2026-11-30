@@ -586,10 +586,10 @@ describe('段3-C T-9 構造化データ', () => {
     expect(articles[0].author).toEqual({ '@id': PERSON_ID });
   });
 
-  test('T-9 /en/ の LocalBusiness の availableLanguage は ["Japanese","English"]', () => {
+  test('T-9 /en/ の LocalBusiness の連絡先（contactPoint）の availableLanguage は ["Japanese","English"]', () => {
     const biz = ldObjects(enHtml('/en/')).filter((o) => [].concat(o['@type']).includes('LocalBusiness'));
     expect(biz.length).toBeGreaterThan(0);
-    expect(biz[0].availableLanguage).toEqual(['Japanese', 'English']);
+    expect(biz[0].contactPoint.availableLanguage).toEqual(['Japanese', 'English']);
   });
 });
 
