@@ -5,19 +5,19 @@
  */
 import Layout from '../../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
-import LaterList from '../../../components/products/catalog/LaterList.astro';
-import PastStrip from '../../../components/products/catalog/PastStrip.astro';
-import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
 import marketHeroImage from '../../../assets/images/products/market-hero.jpg';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
 import PageHero from '../../../components/products/catalog/PageHero.astro';
 import PageIntro from '../../../components/products/catalog/PageIntro.astro';
+import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
+import LaterList from '../../../components/products/catalog/LaterList.astro';
+import PastStrip from '../../../components/products/catalog/PastStrip.astro';
 import InfoRows from '../../../components/products/catalog/InfoRows.astro';
 import InfoRow from '../../../components/products/catalog/InfoRow.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
+import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
 // 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）
 const marketProducts = byCategory(await getCollection('products'), 'market');
 const { shelf, later, past } = splitByStatus(marketProducts);

@@ -5,10 +5,6 @@
  */
 import Layout from '../../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
-import LaterList from '../../../components/products/catalog/LaterList.astro';
-import PastStrip from '../../../components/products/catalog/PastStrip.astro';
-import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
 import lossFlowerHeroImage from '../../../assets/images/products/loss-flower-hero.jpg';
 import { SITE_CONFIG } from '../../../config/site';
 import NoteLinkCard from '../../../components/NoteLinkCard.astro';
@@ -16,6 +12,9 @@ import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
 import PageHero from '../../../components/products/catalog/PageHero.astro';
 import PageIntro from '../../../components/products/catalog/PageIntro.astro';
+import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
+import LaterList from '../../../components/products/catalog/LaterList.astro';
+import PastStrip from '../../../components/products/catalog/PastStrip.astro';
 import InfoRows from '../../../components/products/catalog/InfoRows.astro';
 import InfoRow from '../../../components/products/catalog/InfoRow.astro';
 import InfoPriceTable from '../../../components/products/catalog/InfoPriceTable.astro';
@@ -25,6 +24,7 @@ import InfoNotice from '../../../components/products/catalog/InfoNotice.astro';
 import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
+import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
 
 import lossFlowerPricing from '../../../data/lossFlowerPricing.json';
 

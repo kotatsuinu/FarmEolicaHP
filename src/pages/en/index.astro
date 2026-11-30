@@ -7,6 +7,8 @@ import type { ImageMetadata } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import { SITE_CONFIG, FORECAST_PUBLISHED } from '../../config/site';
 import PageShell from '../../components/products/catalog/PageShell.astro';
+import ProductShelf from '../../components/products/catalog/ProductShelf.astro';
+import { getCollection } from 'astro:content';
 import ContactBand from '../../components/products/catalog/ContactBand.astro';
 
 import heroImage from '../../assets/images/top/hero.jpg';
@@ -26,6 +28,17 @@ const instagramImageModules = import.meta.glob<{ default: ImageMetadata }>(
 const instagramImages = Object.keys(instagramImageModules)
   .sort((a, b) => a.localeCompare(b))
   .map((path) => instagramImageModules[path].default);
+
+// 日本語のトップと同じ取り出し・並び（いま買える花）
+const categoryOrder = ['bouquet', 'imperfect', 'loss_flower', 'dried_flower', 'market'];
+const rank = (c: string) => {
+  const i = categoryOrder.indexOf(c);
+  return i === -1 ? categoryOrder.length : i;
+};
+const buyable = (await getCollection('products'))
+  .filter((p) => p.data.saleStatus === 'available' || p.data.saleStatus === 'seasonal')
+  .sort((a, b) => rank(a.data.category) - rank(b.data.category) || a.slug.localeCompare(b.slug));
+const count = buyable.length;
 
 const tiles = [
   { title: 'Bouquets & table flowers', note: 'For your home, or as a gift', href: '/en/products/bouquet/', image: bouquetImage },
@@ -115,7 +128,7 @@ const igTop = instagramImages.slice(0, 9);
           </div>
         </section>
 
-        {/* 段3：商品の棚（ProductShelf・いま買える花） */}
+        {count > 0 && <ProductShelf items={buyable} heading="Flowers on sale now" lang="en" />}
         <section class="m-sec m-in">
           <div class="sh"><h2>Products</h2><a class="more" href="/en/products/">All products & systems →</a></div>
           <div class="m-cats">
@@ -208,7 +221,7 @@ const igTop = instagramImages.slice(0, 9);
             <p class="all"><a class="more" href="/en/products/">See all products & systems →</a></p>
           </div>
         </section>
-        {/* 段3：商品の棚（ProductShelf・いま買える花） */}
+        {count > 0 && <ProductShelf items={buyable} heading="Flowers on sale now" lang="en" airy />}
 
         <section class="d-biz plx">
           <Image src={forecastImage} alt="" widths={[1280, 1920]} sizes="100vw" loading="lazy" />

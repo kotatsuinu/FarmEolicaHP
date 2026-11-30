@@ -37,7 +37,7 @@ const label = (s: string) => (s === 'preparing' ? (en ? 'Coming soon' : '準備�
         <div class="row" data-product={p.slug}>
           <span class="nm">{e.name}<small>{label(p.data.saleStatus)}</small></span>
           {showPrice && p.data.price && (
-            <span class="pr">{formatPrice(p.data.price)} <small>/ {formatUnit(p.data.unit)}</small></span>
+            <span class="pr">{formatPrice(p.data.price)}{' '}<small>/ {formatUnit(p.data.unit)}</small></span>
           )}
         </div>
         );

@@ -96,7 +96,7 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
             <h3>{e.name}</h3>
             {e.flowerType && <span class="sub">{e.flowerType}</span>}
             {showPrice && p.data.price && (
-              <span class="price">{formatPrice(p.data.price)} <small>/ {formatUnit(p.data.unit)}</small></span>
+              <span class="price">{formatPrice(p.data.price)}{' '}<small>/ {formatUnit(p.data.unit)}</small></span>
             )}
           </div>
           );

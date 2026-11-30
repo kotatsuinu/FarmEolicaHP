@@ -29,7 +29,7 @@ const priced = items.filter((p) => p.data.price);
       return (
       <div class="li" data-product={p.slug}>
         <span>{e.name}</span>
-        <span class="pr">{formatPrice(p.data.price!)} <small>/ {formatUnit(p.data.unit)}</small></span>
+        <span class="pr">{formatPrice(p.data.price!)}{' '}<small>/ {formatUnit(p.data.unit)}</small></span>
       </div>
       );
     })}
