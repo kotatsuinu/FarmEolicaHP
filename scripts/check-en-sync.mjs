@@ -41,7 +41,7 @@ function staleReason(root, { ja, en }) {
   if (!j) return null;
   if (!e) return '英語のファイルがコミットされていない';
   if (j.hash === e.hash) return null;
-  if (isAncestor(root, e.hash, j.hash)) return j.time - e.time < 86400 ? null : '日本語の方が後のコミット';
+  if (isAncestor(root, e.hash, j.hash)) return '日本語の方が後のコミット';
   if (isAncestor(root, j.hash, e.hash)) return null;
   return j.time > e.time ? '日本語の方が後のコミット（時刻で比較）' : null;
 }
