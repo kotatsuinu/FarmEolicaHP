@@ -1,0 +1,174 @@
+---
+/**
+ * GENIAC-PRIZE 2026 応募の特設ページ（日本語のみ・英語ページは作らない）
+ * 上から：題の写真 → 応募の報告 → デモ動画 → 応募の概要 → 関連する note 記事 → これから → 戻るリンク
+ * 関連記事と動画 ID は src/data/geniac-prize-2026.ts に持つ（ここは並べるだけ）。
+ */
+import Layout from '../../../layouts/Layout.astro';
+import technologyImage from '../../../assets/images/about/technology.jpg';
+import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
+import NoteLinkCard from '../../../components/NoteLinkCard.astro';
+import PageShell from '../../../components/products/catalog/PageShell.astro';
+import PageHero from '../../../components/products/catalog/PageHero.astro';
+import { GENIAC_VIDEO_ID, GENIAC_OFFICIAL_URL, geniacArticleGroups } from '../../../data/geniac-prize-2026';
+
+const embedUrl = `https://www.youtube-nocookie.com/embed/${GENIAC_VIDEO_ID}`;
+const watchUrl = `https://www.youtube.com/watch?v=${GENIAC_VIDEO_ID}`;
+
+const effects = [
+  { num: '7字→87字', cap: '1日に残るメモの字数（中央値）' },
+  { num: '3.5件→4.7件', cap: '1日に残る作業記録（記録のある日）' },
+  { num: '6.0件→11.0件', cap: '営農の記録全部（手入力は労務の帳面ができた2026年3〜5月）' },
+  { num: '69日', cap: '話した記録が毎日残った日（作業・労務）' },
+  { num: '畑以外の仕事も残る', cap: '事務・営業・運転・セミナーまで残り、時間の使い方を見直せる' },
+];
+
+const h2 = 'font-serif text-xl md:text-2xl font-semibold text-wet-soil leading-relaxed mb-4';
+const h3 = 'font-serif text-base font-semibold text-eolica-green mt-8 mb-2';
+const p = 'font-serif text-[14.5px] leading-[1.9] text-wet-soil';
+const link = 'font-serif text-sm text-eolica-green underline underline-offset-4 hover:text-old-copper transition-colors duration-300';
+---
+
+<Layout
+  title="GENIAC-PRIZE 2026 に応募しました | Farm Eolica (ファームエオリカ)"
+  description="NEDOの懸賞金活用型プログラム GENIAC-PRIZE 2026 に、提案「話すだけで残る栽培記録」で応募しました。提案の概要、デモ動画、関連するnote記事をご紹介します。"
+  image="/images/top/hero.jpg"
+  ogType="article"
+>
+  <BreadcrumbSchema items={[
+    { name: 'ホーム', url: '/' },
+    { name: '商品・仕組みづくり', url: '/products' },
+    { name: '農園の仕組みづくり', url: '/products/research' },
+    { name: 'GENIAC-PRIZE 2026 に応募しました', url: '/products/research/geniac-prize-2026' },
+  ]} />
+
+  <PageShell>
+    <PageHero
+      image={technologyImage}
+      title="GENIAC-PRIZE 2026 に応募しました"
+      lead="話すだけで残る栽培記録。1人で営む切り花農家の記録の仕事を、AIで変える提案です。"
+      crumb={[
+        { name: 'ホーム', url: '/' },
+        { name: '商品・仕組みづくり', url: '/products' },
+        { name: '農園の仕組みづくり', url: '/products/research' },
+        { name: 'GENIAC-PRIZE 2026' },
+      ]}
+    />
+
+    <div class="px-5 md:px-12 max-w-4xl mx-auto pb-16">
+      <!-- 応募の報告 -->
+      <section class="pt-10 md:pt-14">
+        <p class={p}>
+          NEDO（新エネルギー・産業技術総合開発機構）の懸賞金活用型プログラム GENIAC-PRIZE のテーマ1「エッセンシャルワーカーの人手不足解消に資するAIを活用した業務プロセス改革」に、提案「話すだけで残る栽培記録 ― 1人で営む切り花農家の記録の仕事をAIで変える」で応募しました。2026年11月に、提案書とデモ動画を提出しています。
+        </p>
+        <p class="mt-3">
+          <a href={GENIAC_OFFICIAL_URL} target="_blank" rel="noopener noreferrer" class={link}>GENIAC-PRIZE 公式サイト（テーマ1）→</a>
+        </p>
+      </section>
+
+      <!-- デモ動画 -->
+      <section class="pt-10 md:pt-14">
+        <h2 class={h2}>デモ動画（3分）</h2>
+        <div class="aspect-video w-full overflow-hidden bg-warm-gray-200">
+          <iframe
+            class="w-full h-full"
+            src={embedUrl}
+            title="GENIAC-PRIZE 2026 応募デモ動画（3分）"
+            loading="lazy"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <p class="mt-3">
+          <a href={watchUrl} target="_blank" rel="noopener noreferrer" class={link}>YouTube で見る →</a>
+        </p>
+      </section>
+
+      <!-- 応募の概要 -->
+      <section class="pt-10 md:pt-14">
+        <h2 class={h2}>応募の概要</h2>
+
+        <h3 class={h3}>課題</h3>
+        <p class={p}>個人経営の農家は、栽培・出荷・経理をひとりで担います。翌年の作付けを組む材料になる「いつ、どの品種に、どんな作業を、どれだけの時間をかけたか」の記録は、畑仕事の合間には書く時間がなく、残りにくいのが課題です。</p>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {['いつ', 'どの品種に', 'どんな作業を', 'どれだけの時間をかけたか'].map((t) => (
+            <li class="font-serif text-xs px-3 py-1 border border-eolica-green text-eolica-green rounded-full">{t}</li>
+          ))}
+        </ul>
+
+        <h3 class={h3}>現場の業務プロセスの変化</h3>
+        <p class={p}>畑で話すのは1日4.6分（中央値）、翌朝の確認は1〜5分（園主の実感）で、記録が残ります。</p>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          <div class="bg-stone-white p-5 border-l-4 border-warm-gray-400">
+            <p class="font-mono text-[10px] tracking-widest text-warm-gray-500 mb-2">BEFORE</p>
+            <p class="font-serif text-[15px] font-semibold text-wet-soil leading-relaxed">畑仕事のあと、アプリを開いて手で入力</p>
+            <ul class="mt-2 font-serif text-sm text-warm-gray-600 leading-relaxed list-disc pl-5">
+              <li>入れ忘れた分は残らない</li>
+              <li>後でまとめると時間や細かさがずれる</li>
+            </ul>
+          </div>
+          <div class="bg-stone-white p-5 border-l-4 border-old-copper">
+            <p class="font-mono text-[10px] tracking-widest text-warm-gray-500 mb-2">AFTER</p>
+            <ol class="font-serif text-[15px] text-wet-soil leading-relaxed space-y-1">
+              <li><b class="font-semibold">畑で話す</b>（1日4.6分）</li>
+              <li><b class="font-semibold">翌朝、確かめて登録</b>（1〜5分）</li>
+              <li><b class="font-semibold">栽培管理アプリにたまる</b></li>
+            </ol>
+          </div>
+        </div>
+
+        <h3 class={h3}>効果</h3>
+        <dl class="grid gap-3 md:grid-cols-2">
+          {effects.map((e) => (
+            <div class="bg-stone-white p-4 shadow-lab">
+              <dt class="font-serif text-xl font-semibold text-eolica-green leading-snug">{e.num}</dt>
+              <dd class="font-serif text-sm text-warm-gray-600 leading-relaxed mt-1">{e.cap}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="font-serif text-xs text-warm-gray-500 leading-relaxed mt-3">条件：園主1人・実際の畑の記録（689件を登録）。手入力は2024年4月〜2026年5月、話す記録は2026年9月20日〜11月27日。同じ9〜11月どうしでも2.7〜3.3件→4.7件</p>
+
+        <h3 class={h3}>AIでの解決方法と実証結果</h3>
+        <p class={p}>AIは、短い一言から「どの作付けの、いつの、何の作業か」を推計・復元する所に使い、登録の前に人が確かめます。記録の量・質ともに向上し、管理手法の見直しや作付け計画の作成に役立ちました。</p>
+        <p class={`${p} mt-3`}>国産のAIで回せるかを同じ10日分で比べました（人の正解との一致）。1日分を一度に任せる一発では、国産の小型モデル（14B）は10%でした。前半で1日の話を作業ごとに区切り、後半だけ任せる段分けでは、国産小型は75〜77%、国産APIは78〜83%で、全段Claude（82%）にほぼ並びました。</p>
+
+        <h3 class={h3}>経営体の概要</h3>
+        <p class={p}>Farm Eolica（ファームエオリカ）は、福島県で切り花を生産する個人経営（屋号）の農業経営体です。トルコギキョウ、スプレーマムなどを中心に、園主1人で栽培から出荷、経理までを担っています。ハウス5棟（約14a）のほか、露地でも栽培しています。作付け計画から帳簿、翌年の計画までを扱う仕組みを内製し、AIも使っています。スマートフォンや腕時計型端末に話した内容を、翌朝確かめて登録すれば記録に残る形にしました。2026年6月に発話による記録の構想を始め、9月20日から現応募の形で試験的実装と運用を開始しています。</p>
+
+        <h3 class={h3}>強み</h3>
+        <ul class={`${p} list-disc pl-5 space-y-1`}>
+          <li>作った本人が毎日使い、困った所をその日のうちに直せる</li>
+          <li>品種が多い、値段が毎日動く、出荷先が複数ある、事務の重い条件で、実際に回している</li>
+          <li>非エンジニアの農家が現場で実用できる仕組みを作れている（2024年8月から畑仕事の合間に自作）</li>
+        </ul>
+      </section>
+
+      <!-- 関連する note 記事 -->
+      <section class="pt-10 md:pt-14">
+        <h2 class={h2}>関連する note 記事</h2>
+        {geniacArticleGroups.map((g) => (
+          <div class="mt-6">
+            <h3 class="font-serif text-base font-semibold text-eolica-green mb-3">{g.heading}</h3>
+            <div class="grid gap-3">
+              {g.articles.map((a) => (
+                <NoteLinkCard variant="featured" url={a.url} title={a.title} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <!-- これから -->
+      <section class="pt-10 md:pt-14">
+        <h2 class={h2}>これから</h2>
+        <p class={p}>審査は2026年12月から2027年3月までです。1次審査、2次審査と進み、3月下旬に最終ピッチがあります。結果や開発の続きは、このページと note で順次お知らせします。</p>
+      </section>
+
+      <!-- 戻るリンク -->
+      <section class="pt-10 md:pt-14">
+        <a href="/products/research/" class="inline-block font-serif text-sm px-5 py-3 border border-eolica-green text-eolica-green rounded hover:bg-eolica-green hover:text-white transition-colors duration-300">← 農園の仕組みづくりへ戻る</a>
+      </section>
+    </div>
+  </PageShell>
+</Layout>

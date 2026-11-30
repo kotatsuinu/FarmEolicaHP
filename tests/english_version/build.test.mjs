@@ -374,8 +374,10 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
     expect(plain(enAreas(enProductsPage(c)))).toEqual(plain(jaAreas(jaProductsPage(c))));
   });
 
-  test.each(CATEGORIES)('T-13 /en/products/%s/ に商品ページへのリンク（href="/products/）が0件', (c) => {
-    expect(countOf(enProductsPage(c), 'href="/products/')).toBe(0);
+  // 切り替え（日本語版へ）の href="/products/<種類>/" は商品ページではないので数えない。商品ページ＝/products/<種類>/<商品>
+  test.each(CATEGORIES)('T-13 /en/products/%s/ に商品ページへのリンク（href="/products/<種類>/<商品>）が0件', (c) => {
+    const links = enProductsPage(c).match(/href="\/products\/[^"\/]+\/[^"\/]+/g) ?? [];
+    expect(links).toEqual([]);
   });
 
   test('T-13 陽性の確かめ：取り出し道具は区画・値段・リンクの有無を見分ける', () => {
@@ -399,6 +401,9 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
     );
     expect(plain(en)).toEqual({ shelf: [['a/01', 1200]], later: [['a/02', 2301]], past: [['a/03', null]], list: [] });
     expect(plain(en)).not.toEqual(plain(ja)); // 1円の違いを拾う
+    const re = /href="\/products\/[^"\/]+\/[^"\/]+/g;
+    expect('<a href="/products/bouquet/">日本語へ</a>'.match(re)).toBeNull(); // 切り替えのリンクは拾わない
+    expect('<a href="/products/bouquet/01_table-flower">x</a>'.match(re)).toHaveLength(1); // 商品ページへのリンクは拾う
   });
 
   test('T-13 手で読んだ：bouquet/01_table-flower は /en/products/bouquet/ の「これから」に在り ¥2,300 / set', () => {

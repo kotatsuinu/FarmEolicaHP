@@ -88,6 +88,19 @@ describe('T-7 ② 英語の問い合わせの件名に [EN] が付く', () => {
   });
 });
 
+describe('T-7 ②b lang は追加情報の欄として通知に出ない', () => {
+  it('lang=en で送った通知の本文に lang の行が無い（詳細情報の見出しも出ない）', () => {
+    const gas = loadGas();
+    gas.post({ lang: 'en', inquiryType: 'other', ...person });
+    expect(gas.sent.length).toBeGreaterThan(0);
+    const body = gas.sent[0].body;
+    expect(body).toContain('Jane Doe'); // 通知の本文を見ている確かめ
+    expect(body.split('
+').some((l) => /^lang\s*:/i.test(l))).toBe(false);
+    expect(body).not.toContain('--- 詳細情報 ---');
+  });
+});
+
 describe('T-7 ③ 日本語側は今のまま', () => {
   const ja = { inquiryType: 'purchase', name: '山田花子', email: 'hanako@example.com', message: 'こんにちは' };
 
