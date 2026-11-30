@@ -44,7 +44,7 @@ const methods = [
     <div class="inner form-wrap">
       <h2>Contact form</h2>
       <p class="intro">Please choose one of four types: farm visits, press / research / site visits, purchases within Japan, or other. We ship within Japan only.</p>
-      <ContactFormEn client:load />
+      <ContactFormEn client:load endpoint={SITE_CONFIG.contactForm.endpoint} />
     </div>
 
     <section class="inner others">

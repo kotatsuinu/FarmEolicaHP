@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { SITE_CONFIG } from '../config/site';
+// 送り先は英語ページから props で受け取る（site.ts をここで読み込むと、日本語フォームと共通の部品として切り出され、
+// 日本語のお問い合わせページの JS の束まで作り替わるため。2026-12-01 段3 の T-4 で実測）
 import {
   EN_INQUIRY_TYPES,
   EN_TEXT,
@@ -14,7 +15,7 @@ type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 const initialFormData = { name: '', email: '', inquiryType: '', message: '', honeypot: '' };
 
-export default function ContactFormEn() {
+export default function ContactFormEn({ endpoint }: { endpoint: string }) {
   const [formData, setFormData] = useState(initialFormData);
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errors, setErrors] = useState<EnFieldErrors>({});
@@ -45,7 +46,7 @@ export default function ContactFormEn() {
     setStatus('submitting');
 
     try {
-      await fetch(SITE_CONFIG.contactForm.endpoint, {
+      await fetch(endpoint, {
         method: 'POST',
         mode: 'no-cors',
         body: new URLSearchParams(buildEnContactPayload(formData)),
