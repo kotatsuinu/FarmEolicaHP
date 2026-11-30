@@ -1,6 +1,6 @@
 // 英語版 段3-A：T-10 書式（速い単体テスト）。期待値は手で書いたもの（実装から写さない）。
 import { describe, test, expect, vi, afterEach } from 'vitest';
-import { formatPrice, formatUnit, formatQuantity, formatYearMonth } from '../../src/lib/en/format.ts';
+import { formatPrice, formatUnit, formatQuantity, formatYearMonth, formatBoxSize, formatPriceNote } from '../../src/lib/en/format.ts';
 
 afterEach(() => vi.restoreAllMocks());
 const spyWarn = () => vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -60,5 +60,23 @@ describe('T-10 年月', () => {
     ['2027-01-15', 'Jan 2027'],
   ])('%s → %s', (iso, expected) => {
     expect(formatYearMonth(iso)).toBe(expected);
+  });
+});
+
+describe('T-10 箱の大きさ・値段表の注記（段3-A）', () => {
+  test.each([
+    ['小箱（60サイズ）', 'Small box (size 60)'],
+    ['中箱（80サイズ）', 'Medium box (size 80)'],
+    ['大箱（100サイズ）', 'Large box (size 100)'],
+  ])('%s → %s', (ja, en) => {
+    expect(formatBoxSize(ja)).toBe(en);
+  });
+
+  test('表にある注記は英語に、表に無い文は日本語のまま＋警告', () => {
+    const warn = spyWarn();
+    expect(formatPriceNote('単価18%お得')).toBe('18% cheaper per bloom');
+    expect(warn).not.toHaveBeenCalled();
+    expect(formatPriceNote('表に無い新しい注記')).toBe('表に無い新しい注記');
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

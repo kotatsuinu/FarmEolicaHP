@@ -364,6 +364,7 @@ describe('段3-A T-6 辞書に無い商品（組み立て側）', () => {
     expect(buildResult.status).toBe(0);
     expect(buildResult.output).not.toContain('[en] 英語名が無い商品');
     expect(buildResult.output).not.toContain('[en] 英語の単位が無い');
+    expect(buildResult.output).not.toMatch(/\[en\] 英語の(数の目安|箱の大きさ|文が無い|年月)/);
   });
 });
 
