@@ -4,6 +4,12 @@
  * Stage 3: shelf, later list, past strip, price list and per-product shipping list.
  */
 import Layout from '../../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
+import LaterList from '../../../components/products/catalog/LaterList.astro';
+import PastStrip from '../../../components/products/catalog/PastStrip.astro';
+import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
+import InfoPriceList from '../../../components/products/catalog/InfoPriceList.astro';
 import bouquetHeroImage from '../../../assets/images/products/bouquet-hero.jpg';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
@@ -16,6 +22,11 @@ import InfoNotice from '../../../components/products/catalog/InfoNotice.astro';
 import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
+
+// 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）
+const bouquetProducts = byCategory(await getCollection('products'), 'bouquet');
+const { shelf, later, past } = splitByStatus(bouquetProducts);
+const priced = [...shelf, ...later];
 
 const noticeItems = [
   {
@@ -75,18 +86,27 @@ const crumb = [
       <p>Arranged so you can enjoy them right away, to bring flowers into your life at home.</p>
     </PageIntro>
 
-    {/* 段3：商品の棚（英語名の辞書が入ってから）。「いま買える花束」の棚・これから出る花・これまでの花 */}
+    <ProductShelf
+      airy
+      items={shelf}
+      heading="Bouquets on sale now"
+      showPrice={true}
+      emptyText="We are not taking bouquet orders right now."
+      lang="en"
+    />
+    <LaterList items={later} noun="Bouquets" lang="en" />
+    <PastStrip items={past} lang="en" />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price" open>
         <p>Bouquet and table flower prices <b>vary by product</b>.</p>
         <p>The combination changes with the season and the flowers available, so the price is shown for each product.</p>
-        {/* 段3：商品の値段の一覧 */}
+        <InfoPriceList items={priced} lang="en" />
         <p class="note">Note: All prices shown include tax.</p>
       </InfoRow>
       <InfoRow title="Shipping">
         <p>Shipping fees vary by product (based on 80/100 size boxes).</p>
-        {/* 段3：商品ごとの送料への案内 */}
+        <p>For the shipping fee of each product, please <a href="/en/contact/">contact us</a>.</p>
       </InfoRow>
       <InfoRow title="After it arrives"><InfoCare lang="en" /></InfoRow>
       <InfoRow title="Please note"><InfoNotice items={noticeItems} /></InfoRow>

@@ -14,7 +14,23 @@ export const I18N_PAIRS: ReadonlyArray<readonly [ja: string, en: string]> = [
   ['/contact/', '/en/contact/'],
 ];
 
-const JA_TO_EN = new Map<string, string>(I18N_PAIRS);
+// ペアごとのページのファイル（根からの相対）。check:en が「英語が古いまま」を調べるのに使う（出力には影響しない）
+export const I18N_PAGE_FILES: ReadonlyArray<readonly [ja: string, en: string]> = [
+  ['src/pages/index.astro', 'src/pages/en/index.astro'],
+  ['src/pages/about.astro', 'src/pages/en/about.astro'],
+  ['src/pages/products/index.astro', 'src/pages/en/products/index.astro'],
+  ['src/pages/products/bouquet.astro', 'src/pages/en/products/bouquet.astro'],
+  ['src/pages/products/imperfect.astro', 'src/pages/en/products/imperfect.astro'],
+  ['src/pages/products/dry-flower.astro', 'src/pages/en/products/dry-flower.astro'],
+  ['src/pages/products/market.astro', 'src/pages/en/products/market.astro'],
+  ['src/pages/products/loss-flower.astro', 'src/pages/en/products/loss-flower.astro'],
+  ['src/pages/products/research.astro', 'src/pages/en/products/research.astro'],
+  ['src/pages/loss-flower.astro', 'src/pages/en/loss-flower.astro'],
+  ['src/pages/faq.astro', 'src/pages/en/faq.astro'],
+  ['src/pages/contact.astro', 'src/pages/en/contact.astro'],
+];
+
+const JA_TO_EN =new Map<string, string>(I18N_PAIRS);
 const EN_TO_JA = new Map<string, string>(I18N_PAIRS.map(([ja, en]) => [en, ja]));
 
 const withSlash = (p: string) => (p.endsWith('/') ? p : `${p}/`);

@@ -5,6 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
+import { englishProduct } from '../../../lib/en/products';
 
 interface Props {
   items: ProductEntry[];
@@ -18,18 +19,34 @@ const en = lang === 'en';
   <section class="sec inner">
     <h2>{en ? 'Flowers we have delivered' : 'これまでにお届けした花'}</h2>
     <div class="strip">
-      {items.map((p) => (
+      {items.map((p) => {
+        if (!en) return (
         <a class="pp" href={`/products/${p.slug}`}>
           <div class="pp-img">
             {p.data.image ? (
               <Image src={p.data.image} alt={p.data.name} width={240} height={240} sizes="120px" loading="lazy" />
             ) : (
-              <span class="noimg">{en ? 'Photo coming soon' : '画像準備中'}</span>
+              <span class="noimg">画像準備中</span>
             )}
           </div>
           <span class="pp-nm">{p.data.name}</span>
         </a>
-      ))}
+        );
+        // 英語：商品ページ（日本語のみ）へのリンクは付けない
+        const e = englishProduct(p.slug, p.data);
+        return (
+        <div class="pp" data-product={p.slug}>
+          <div class="pp-img">
+            {p.data.image ? (
+              <Image src={p.data.image} alt={e.name} width={240} height={240} sizes="120px" loading="lazy" />
+            ) : (
+              <span class="noimg">Photo coming soon</span>
+            )}
+          </div>
+          <span class="pp-nm">{e.name}</span>
+        </div>
+        );
+      })}
     </div>
   </section>
 )}

@@ -3,6 +3,8 @@
  * サイズ別の価格表（ロスフラワーの「値段」の行）。
  * 値は src/data/lossFlowerPricing.json から呼び出し側が渡す（ここに直書きしない）。
  */
+import { formatBoxSize, formatPrice, formatPriceNote, formatQuantity } from '../../../lib/en/format';
+
 interface PriceItem {
   size: string;
   quantity: string;
@@ -12,28 +14,30 @@ interface PriceItem {
 interface Props {
   prices: PriceItem[];
   note?: string;
+  lang?: 'ja' | 'en';
 }
-const { prices, note } = Astro.props;
+const { prices, note, lang = 'ja' } = Astro.props;
+const en = lang === 'en';
 ---
 
 <table>
   <thead>
-    <tr><th>サイズ</th><th>目安数量</th><th class="r">価格（税込）</th></tr>
+    <tr><th>{en ? 'Size' : 'サイズ'}</th><th>{en ? 'Approx. quantity' : '目安数量'}</th><th class="r">{en ? 'Price (tax incl.)' : '価格（税込）'}</th></tr>
   </thead>
   <tbody>
     {prices.map((p) => (
       <tr>
-        <td>{p.size}</td>
-        <td class="mono">{p.quantity}</td>
+        <td>{en ? formatBoxSize(p.size) : p.size}</td>
+        <td class="mono">{en ? formatQuantity(p.quantity) : p.quantity}</td>
         <td class="r">
-          <span class="mono">¥{p.price.toLocaleString()}</span>
-          {p.note && <small>{p.note}</small>}
+          <span class="mono">{en ? formatPrice(p.price) : `¥${p.price.toLocaleString()}`}</span>
+          {p.note && <small>{en ? formatPriceNote(p.note) : p.note}</small>}
         </td>
       </tr>
     ))}
   </tbody>
 </table>
-{note && <p class="note">{note}</p>}
+{note && <p class="note">{en ? formatPriceNote(note) : note}</p>}
 
 <style>
   table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; }

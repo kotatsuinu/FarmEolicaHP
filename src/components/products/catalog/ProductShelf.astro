@@ -7,6 +7,8 @@
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
 import { FORECAST_PUBLISHED } from '../../../config/site';
+import { englishProduct } from '../../../lib/en/products';
+import { formatPrice, formatUnit } from '../../../lib/en/format';
 
 interface Props {
   items: ProductEntry[];
@@ -44,9 +46,9 @@ const emptyTail = !forecastTail
   : FORECAST_PUBLISHED
     ? en ? 'See the shipment forecast (Japanese) for what blooms next.' : '次に咲く花は出荷予報でご覧いただけます。'
     : en ? 'The shipment forecast page is in preparation. Please contact us about available flowers and timing.' : '出荷予報のページは準備中です。いま出せる花や時期は、お問い合わせください。';
-const contactHref = en ? '/en/contact' : '/contact';
+const contactHref = en ? '/en/contact/' : '/contact';
 const href = emptyHref ?? (FORECAST_PUBLISHED ? '/cultivation' : contactHref);
-const cta = emptyCta ?? (FORECAST_PUBLISHED ? (en ? 'See shipment forecast →' : '出荷予報を見る →') : en ? 'Contact us →' : 'お問い合わせ →');
+const cta = emptyCta ?? (FORECAST_PUBLISHED ? (en ? 'See shipment forecast (Japanese) →' : '出荷予報を見る →') : en ? 'Contact us →' : 'お問い合わせ →');
 const count = items.length;
 const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : '季節限定') : en ? 'On sale' : '販売中');
 ---
@@ -61,13 +63,14 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
   {count > 0 ? (
     <>
       <div class="shelf">
-        {items.map((p) => (
+        {items.map((p) => {
+          if (!en) return (
           <a class="pc" href={`/products/${p.slug}`}>
             <div class="pc-img">
               {p.data.image ? (
                 <Image src={p.data.image} alt={p.data.name} width={600} height={750} sizes="(min-width: 768px) 25vw, 66vw" loading="lazy" />
               ) : (
-                <span class="noimg">{en ? 'Photo coming soon' : '画像準備中'}</span>
+                <span class="noimg">画像準備中</span>
               )}
               <span class="chip">{chip(p.data.saleStatus)}</span>
             </div>
@@ -77,12 +80,32 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
               <span class="price">¥{p.data.price.toLocaleString()} <small>／ {p.data.unit}</small></span>
             )}
           </a>
-        ))}
+          );
+          // 英語：商品ページ（日本語のみ）へのリンクは付けない。突き合わせ用に data-product を付ける
+          const e = englishProduct(p.slug, p.data);
+          return (
+          <div class="pc" data-product={p.slug}>
+            <div class="pc-img">
+              {p.data.image ? (
+                <Image src={p.data.image} alt={e.name} width={600} height={750} sizes="(min-width: 768px) 25vw, 66vw" loading="lazy" />
+              ) : (
+                <span class="noimg">Photo coming soon</span>
+              )}
+              <span class="chip">{chip(p.data.saleStatus)}</span>
+            </div>
+            <h3>{e.name}</h3>
+            {e.flowerType && <span class="sub">{e.flowerType}</span>}
+            {showPrice && p.data.price && (
+              <span class="price">{formatPrice(p.data.price)} <small>/ {formatUnit(p.data.unit)}</small></span>
+            )}
+          </div>
+          );
+        })}
         {FORECAST_PUBLISHED ? (
           <a class="pc-next" href="/cultivation">
             <b>{en ? 'Coming up' : 'これから出る花'}</b>
             <span>{en ? 'Flowers growing in the field and expected shipments' : '畑で育っている花と、出荷の見込み'}</span>
-            <i>{en ? 'See shipment forecast →' : '出荷予報を見る →'}</i>
+            <i>{en ? 'See shipment forecast (Japanese) →' : '出荷予報を見る →'}</i>
           </a>
         ) : (
           <a class="pc-next" href={contactHref}>

@@ -4,6 +4,11 @@
  * Stage 3: shelf, later list, past strip.
  */
 import Layout from '../../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import ProductShelf from '../../../components/products/catalog/ProductShelf.astro';
+import LaterList from '../../../components/products/catalog/LaterList.astro';
+import PastStrip from '../../../components/products/catalog/PastStrip.astro';
+import { byCategory, splitByStatus } from '../../../components/products/catalog/split';
 import imperfectHeroImage from '../../../assets/images/products/imperfect-hero.jpg';
 import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
 import PageShell from '../../../components/products/catalog/PageShell.astro';
@@ -18,6 +23,10 @@ import InfoNotice from '../../../components/products/catalog/InfoNotice.astro';
 import InfoBuy from '../../../components/products/catalog/InfoBuy.astro';
 import OtherCategories from '../../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../../components/products/catalog/ContactBand.astro';
+
+// 日本語ページと同じ取り出し・振り分け（棚／これから／これまで）
+const imperfectProducts = byCategory(await getCollection('products'), 'imperfect');
+const { shelf, later, past } = splitByStatus(imperfectProducts);
 
 const noticeItems = [
   {
@@ -81,7 +90,16 @@ const compareRows: [string, string, string][] = [
       <p>Their beauty is the same as market flowers. We send seasonal imperfect cut flowers directly to your home.</p>
     </PageIntro>
 
-    {/* 段3：商品の棚（英語名の辞書が入ってから）。「いま買える花」の棚・これから出る花・これまでの花 */}
+    <ProductShelf
+      airy
+      items={shelf}
+      heading="Flowers on sale now"
+      showPrice={false}
+      emptyText="We are not taking imperfect cut flower orders right now."
+      lang="en"
+    />
+    <LaterList items={later} noun="Cut flowers" showPrice={false} lang="en" />
+    <PastStrip items={past} lang="en" />
 
     <InfoRows heading="Before you buy" lang="en">
       <InfoRow title="Price" open>

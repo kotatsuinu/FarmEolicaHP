@@ -4,6 +4,8 @@
  * 0件なら何も出さない。各行は商品ページへのリンク。
  */
 import type { ProductEntry } from './split';
+import { englishProduct } from '../../../lib/en/products';
+import { formatPrice, formatUnit } from '../../../lib/en/format';
 
 interface Props {
   items: ProductEntry[];
@@ -20,14 +22,26 @@ const label = (s: string) => (s === 'preparing' ? (en ? 'Coming soon' : '準備�
   <section class="sec inner">
     <h2>{en ? `${noun} coming back in season` : `花の時期になったら出る${noun}`}</h2>
     <div class="rows">
-      {items.map((p) => (
+      {items.map((p) => {
+        if (!en) return (
         <a class="row" href={`/products/${p.slug}`}>
           <span class="nm">{p.data.name}<small>{label(p.data.saleStatus)}</small></span>
           {showPrice && p.data.price && (
             <span class="pr">¥{p.data.price.toLocaleString()} <small>／ {p.data.unit}</small></span>
           )}
         </a>
-      ))}
+        );
+        // 英語：商品ページ（日本語のみ）へのリンクは付けない
+        const e = englishProduct(p.slug, p.data);
+        return (
+        <div class="row" data-product={p.slug}>
+          <span class="nm">{e.name}<small>{label(p.data.saleStatus)}</small></span>
+          {showPrice && p.data.price && (
+            <span class="pr">{formatPrice(p.data.price)} <small>/ {formatUnit(p.data.unit)}</small></span>
+          )}
+        </div>
+        );
+      })}
     </div>
   </section>
 )}
