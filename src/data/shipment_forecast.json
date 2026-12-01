@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T04:00:07+09:00",
+  "generated_at": "2026-12-01T04:00:11+09:00",
   "items": [
     {
       "crop": "ストック",
@@ -33,7 +33,7 @@
           "harvest_from": "2027-01",
           "harvest_to": "2027-02",
           "status": "growing",
-          "section": "later",
+          "section": "soon",
           "count_label": "約2千本"
         },
         {
@@ -41,7 +41,7 @@
           "harvest_from": "2027-01",
           "harvest_to": "2027-02",
           "status": "growing",
-          "section": "later",
+          "section": "soon",
           "count_label": "約2千本"
         },
         {
@@ -49,7 +49,7 @@
           "harvest_from": "2027-01",
           "harvest_to": "2027-02",
           "status": "growing",
-          "section": "later",
+          "section": "soon",
           "count_label": "約2千本"
         },
         {
