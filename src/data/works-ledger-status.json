@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01",
+  "lastUpdated": "2026-12-06",
   "items": {
     "agri-eolica-system": {
       "status": "running",
@@ -136,6 +136,10 @@
       "noteUrls": []
     },
     "mkt-official-line": {
+      "status": "running",
+      "noteUrls": []
+    },
+    "mkt-shipment-forecast": {
       "status": "running",
       "noteUrls": []
     },
