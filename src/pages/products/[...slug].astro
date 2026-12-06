@@ -7,6 +7,7 @@ import { LOSS_FLOWER_BOX_PRICING } from '../../config/pricing';
 
 import EstimateCalculator from '../../components/products/EstimateCalculator';
 import QuantityEstimateCalculator from '../../components/products/QuantityEstimateCalculator';
+import ShippingRateNewTable from '../../components/products/ShippingRateNewTable.astro';
 import QualityGradeTabs from '../../components/products/QualityGradeTabs';
 import { ProductGalleryHero, ProductGalleryGrid } from '../../components/products/ProductGallery';
 import ProductSchema from '../../components/seo/ProductSchema.astro';
@@ -340,6 +341,11 @@ if (product.data.gallery && product.data.gallery.length > 0) {
               </div>
             )}
 
+            {/* 新しい送料表（shippingNew: true の商品だけ） */}
+            {isImperfect && product.data.shippingNew && (
+              <ShippingRateNewTable />
+            )}
+
             <!-- Legacy Price Table for Imperfect (旧サイズベース: priceTableのみの場合) -->
             {isImperfect && !product.data.priceTiers && product.data.priceTable && product.data.priceTable.length > 0 && (
               <div class="bg-stone-white/95 backdrop-blur-sm p-6 shadow-lab-lg mb-6">
@@ -511,6 +517,7 @@ if (product.data.gallery && product.data.gallery.length > 0) {
                   boxOptions={product.data.boxCapacity}
                   unit={product.data.unit}
                   defaultCool={false}
+                  useNewShipping={product.data.shippingNew === true}
                   productName={product.data.flowerType || product.data.name}
                 />
               </div>

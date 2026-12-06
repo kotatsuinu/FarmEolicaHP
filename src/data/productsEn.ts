@@ -16,6 +16,7 @@ export const PRODUCTS_EN: Record<string, { name: string; flowerType?: string }> 
   'imperfect/05_202605-eustoma-summer': { name: 'Summer lisianthus (in season)', flowerType: 'Lisianthus (Eustoma)' },
   'imperfect/06_202614-sunflower': { name: 'Sunflowers', flowerType: 'Sunflowers' },
   'imperfect/07_202607-spray-mum': { name: 'Spray chrysanthemums', flowerType: 'Spray chrysanthemums' },
+  'imperfect/08_202701-spray-stock': { name: 'Spray stock (Hi-Quartet)', flowerType: 'Spray stock' },
 
   'loss-flower/01_2025-07-lisianthus': { name: 'Lisianthus (Loss Flower)', flowerType: 'Lisianthus' },
   'loss-flower/02_2025-10-stock': { name: 'Spray stock (Loss Flower)', flowerType: 'Spray stock' },
@@ -29,4 +30,5 @@ export const PRODUCTS_EN: Record<string, { name: string; flowerType?: string }> 
   'market/04_202605-eustoma-summer': { name: 'Summer lisianthus (in season)', flowerType: 'Lisianthus (Eustoma)' },
   'market/05_202614-sunflower': { name: 'Sunflowers, autumn 2026, No. 202614', flowerType: 'Sunflowers' },
   'market/06_202607-spray-mum': { name: 'Spray chrysanthemums, autumn 2026, No. 202607', flowerType: 'Spray chrysanthemums' },
+  'market/07_202701-spray-stock': { name: 'Spray stock (Hi-Quartet), winter 2026, No. 202701', flowerType: 'Spray stock' },
 };

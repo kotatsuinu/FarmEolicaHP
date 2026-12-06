@@ -233,33 +233,35 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(metaOf(html)).toBe(forecast.generated_at);
   });
 
-  test('V26 環境変数なし・既定のファイルも無い（今の develop の形）：成功。今の「現在準備中です」・meta なし', () => {
-    const defaultFile = path.join(ROOT, 'src', 'data', 'shipment_forecast.json');
-    expect(fs.existsSync(defaultFile), '既定の場所にファイルがある（develop の形でない）').toBe(false);
-    const r = build({});
+  // 2026-11-30 本番公開（目印 FORECAST_PUBLISHED = true）に合わせて書き換え（Y-215・園主了承 12/2）。
+  // 公開前の「現在準備中です」の形は目印を戻さない限り出ないので、公開後の2つの形を見る。
+  test('V26 目印が「公開」・ファイル無し：成功。「出荷予報を準備しています」（missing）・公開前の準備中の文は出ない・meta なし', () => {
+    const missingFile = path.join(work, 'no_such_forecast.json');
+    expect(fs.existsSync(missingFile)).toBe(false);
+    const r = build({ FORECAST_DATA_FILE: missingFile });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
-    expect(html).toContain('Coming Soon');
-    expect(html).toContain('現在準備中です');
-    expect(html).not.toContain('data-forecast-state');
+    expect(html).toContain('data-forecast-state="missing"');
+    expect(html).toContain('出荷予報を準備しています');
+    expect(html).not.toContain('現在準備中です');
+    expect(html).not.toContain('Coming Soon');
     expect(countAttr(html, 'data-crop')).toBe(0);
     expect(metaOf(html)).toBeNull();
   });
 
-  test('V25 FORECAST_PREVIEW なし＋ファイルあり：今の「現在準備中です」のまま・品目名は出ない・meta はある', () => {
+  test('V25 目印が「公開」・FORECAST_PREVIEW なし＋ファイルあり：プレビューの切り替えなしで品目が出る・meta はある', () => {
     const { forecast, text } = realExport(baseSnapshot());
     const file = writeData('forecast_nopreview.json', text);
     const r = build({ FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
-    expect(html).toContain('Coming Soon');
-    expect(html).toContain('現在準備中です');
-    expect(html).not.toContain('data-forecast-state');
-    // 品目名の文字そのものはサイトの共通部分（案内・フッター）にも出うるので、表示部品の目印で見る
-    expect(countAttr(html, 'data-crop')).toBe(0);
-    expect(countAttr(html, 'data-row')).toBe(0);
-    expect(html).not.toContain('朝の時点');
+    expect(html).toContain('data-forecast-state="present"');
+    expect(html).not.toContain('現在準備中です');
+    expect(html).not.toContain('Coming Soon');
     expect(forecast.items.length).toBeGreaterThan(3);
+    expect(countAttr(html, 'data-crop')).toBeGreaterThanOrEqual(forecast.items.length);
+    expect(countAttr(html, 'data-row')).toBe(forecast.items.reduce((n, it) => n + it.rows.length, 0));
+    expect(html).toContain('朝の時点');
     expect(metaOf(html)).toBe(forecast.generated_at);
   });
 });

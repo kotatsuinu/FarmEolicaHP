@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { SHIPPING_RATES, PREFECTURES, COOL_FEES, type Size } from '../../data/shipping';
+import { SHIPPING_RATES_NEW } from '../../data/shippingNew';
 
 interface PriceTier {
   minQuantity: number;
@@ -19,6 +20,7 @@ interface QuantityEstimateCalculatorProps {
   unit?: string;
   defaultCool?: boolean;
   productName?: string;
+  useNewShipping?: boolean; // true のとき新しい送料表（shippingNew.ts）を使う
 }
 
 export default function QuantityEstimateCalculator({
@@ -27,6 +29,7 @@ export default function QuantityEstimateCalculator({
   unit = '本',
   defaultCool = false,
   productName,
+  useNewShipping = false,
 }: QuantityEstimateCalculatorProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [quantity, setQuantity] = useState<number>(priceTiers[0]?.minQuantity || 10);
@@ -59,7 +62,7 @@ export default function QuantityEstimateCalculator({
   useEffect(() => {
     if (!selectedPrefecture || !selectedBox) return;
 
-    const rate = SHIPPING_RATES.find(r => r.prefectures.includes(selectedPrefecture));
+    const rate = (useNewShipping ? SHIPPING_RATES_NEW : SHIPPING_RATES).find(r => r.prefectures.includes(selectedPrefecture));
     if (!rate) {
       setShippingFee(null);
       return;
@@ -72,7 +75,7 @@ export default function QuantityEstimateCalculator({
       const foundSize = sizes.find(s => s >= selectedBox.boxSize);
       baseFee = foundSize ? rate.prices[foundSize] : rate.prices[160];
     }
-    setShippingFee(baseFee);
+    setShippingFee(baseFee ?? null);
 
     if (isCool) {
       const cool = COOL_FEES[sizeKey] || COOL_FEES[140];
@@ -80,7 +83,7 @@ export default function QuantityEstimateCalculator({
     } else {
       setCoolFeeAmount(0);
     }
-  }, [selectedPrefecture, selectedBox, isCool]);
+  }, [selectedPrefecture, selectedBox, isCool, useNewShipping]);
 
   const totalPrice = shippingFee !== null ? productPrice + shippingFee + coolFeeAmount : null;
 
@@ -223,6 +226,8 @@ export default function QuantityEstimateCalculator({
               </div>
             </div>
 
+            {/* 新しい送料の商品は、夏のクール便加算が未決定のため選択肢を出さない */}
+            {!useNewShipping && (
             <div className="space-y-2">
               <label className="block font-mono text-xs text-warm-gray-500">&nbsp;</label>
               <label className="flex items-start gap-3 cursor-pointer group pt-1">
@@ -256,6 +261,7 @@ export default function QuantityEstimateCalculator({
                 </div>
               </label>
             </div>
+            )}
           </div>
 
           {/* Result */}
@@ -305,6 +311,11 @@ export default function QuantityEstimateCalculator({
               <p>
                 発送元: <span className="font-mono text-wet-soil">福島県</span>（佐川急便・通常宅配便）
               </p>
+              {useNewShipping ? (
+                <p>
+                  ※梱包資材込みの送料です。沖縄・離島は別途お見積りとなります。
+                </p>
+              ) : (
               <p>
                 ※サイズ・地域により異なります。詳細は
                 <a
@@ -317,6 +328,7 @@ export default function QuantityEstimateCalculator({
                 </a>
                 をご確認ください。
               </p>
+              )}
             </div>
           </div>
         </div>

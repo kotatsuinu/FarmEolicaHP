@@ -1,0 +1,43 @@
+---
+/**
+ * 新しい送料表（shippingNew: true の商品だけで表示）。
+ * データは src/data/shippingNew.ts（契約の金額×1.1＋梱包資材費（60・80＝200円／100＝300円／140＝500円）・10円単位に切り上げ・140サイズまで）。
+ */
+import { SHIPPING_RATES_NEW, NEW_SHIPPING_SIZES } from '../../data/shippingNew';
+---
+
+<div class="bg-stone-white/95 backdrop-blur-sm p-6 shadow-lab-lg mb-6">
+  <h3 class="font-mono text-xs tracking-widest text-warm-gray-500 mb-4">
+    SHIPPING <span class="font-serif">ー送料表（税込・梱包資材込み）ー</span>
+  </h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-warm-gray-200">
+          <th class="text-left py-2 font-mono text-xs text-warm-gray-500">お届け先</th>
+          {NEW_SHIPPING_SIZES.map((size) => (
+            <th class="text-right py-2 font-mono text-xs text-warm-gray-500">{size}サイズ</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {SHIPPING_RATES_NEW.map((rate, index) => (
+          <tr class:list={["border-b border-warm-gray-100", index === SHIPPING_RATES_NEW.length - 1 && "border-b-0"]}>
+            <td class="py-2 font-serif text-wet-soil">{rate.name}</td>
+            {NEW_SHIPPING_SIZES.map((size) => (
+              <td class="py-2 text-right font-mono text-old-copper">¥{rate.prices[size]?.toLocaleString()}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-4 pt-4 border-t border-warm-gray-200 space-y-2">
+    <p class="text-xs text-warm-gray-500">
+      ※発送元は福島県（佐川急便・通常宅配便）です。箱は140サイズまでとなります。
+    </p>
+    <p class="text-xs text-warm-gray-500">
+      ※沖縄・離島は別途お見積りとなります。
+    </p>
+  </div>
+</div>

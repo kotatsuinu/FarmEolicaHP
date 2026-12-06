@@ -62,6 +62,10 @@ const productsCollection = defineCollection({
       maxLength: z.number().optional(), // 切花長の上限（cm）
     })).optional(),
 
+    // 新しい送料表を使う（2026-12-06 決定）。true の商品だけ shippingNew.ts の送料（契約の金額×1.1＋梱包資材費（箱の大きさ別））を出す。
+    // 書かない商品は従来どおり shipping.ts（定価ベース）
+    shippingNew: z.boolean().optional(),
+
     // レガシー: 旧サイズベース価格表（ロスフラワー等で使用）
     priceTable: z.array(z.object({
       size: z.string(),

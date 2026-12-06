@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:webfeeds="http://webfeeds.org/rss/1.0" xmlns:note="https://note.com" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>FE_sekiguchi</title>
+    <description>「人生は一度きり、主体性をもって楽しんで生きていこう」がモットーの34歳農家。福島県浪江町で切り花栽培中。2歳児のパパ。前職は出版社営業→人生リスタートで新規就農。理系知識×ITスキルで農業をアップデート。失敗も成功もリアルに発信｜Farm Eolica｜</description>
+    <link>https://note.com/farm_eolica</link>
+    <atom:link rel="self" type="application/rss+xml" href="https://note.com/farm_eolica/rss/"/>
+    <copyright>FE_sekiguchi</copyright>
+    <webfeeds:icon>https://d2l930y2yx77uc.cloudfront.net/assets/default/default_note_logo_202212-f2394a9e5b60c49f48650eee13f6e75987c8c4f1cfa7555629a9697dc6015cd9.png</webfeeds:icon>
+    <webfeeds:logo>https://d2l930y2yx77uc.cloudfront.net/assets/default/default_note_logo_202212-f2394a9e5b60c49f48650eee13f6e75987c8c4f1cfa7555629a9697dc6015cd9.png</webfeeds:logo>
+    <webfeeds:accentColor>249F80</webfeeds:accentColor>
+    <webfeeds:related layout="card" target="browser"/>
+    <webfeeds:analytics id="UA-48687000-1" engine="GoogleAnalytics"/>
+    <language>ja</language>
+    <lastBuildDate>Mon, 07 Dec 2026 07:35:27 +0900</lastBuildDate>
+    <item>
+      <title>【農家自作アプリ全解剖】育てた花を、雰囲気ではなく数字で売れるようにしたかった｜CMS③ 収穫・出荷管理</title>
+      <media:thumbnail>https://assets.st-note.com/production/uploads/images/343547980/rectangle_large_type_2_25bd1156606d1f1fea3c22a8c819fdb1.png?width=800</media:thumbnail>
+      <description><![CDATA[<p name="642b737f-cb84-40d1-a460-b308eb406e19" id="642b737f-cb84-40d1-a460-b308eb406e19">この記事は、個人農家がIoT・クラウド・生成AIを活用して独自のスマート農業システムを構築する過程を発信する「農業DX挑戦シリーズ」の第11弾です。自作Webアプリ「<strong>Cultivation Manager System（CMS）</strong>」全解剖シリーズの第3回。</p><hr name="689833f8-bae6-415a-95fe-cd1ccc70f4b7" id="689833f8-bae6-415a-95fe-cd1ccc70f4b7"><br/><a href='https://note.com/farm_eolica/n/nba454fddc869'>続きをみる</a>]]></description>
+      <note:creatorImage>https://assets.st-note.com/production/uploads/images/256394970/profile_fff8b12c83d13fcd3c0d55e2eb20f39e.png?fit=bounds&amp;format=jpeg&amp;quality=85&amp;width=330</note:creatorImage>
+      <note:creatorName>FE_sekiguchi</note:creatorName>
+      <pubDate>Wed, 02 Dec 2026 08:10:13 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nba454fddc869</link>
+      <guid>https://note.com/farm_eolica/n/nba454fddc869</guid>
+    </item>
+    <item>
+      <title>FE Weekly Diary #21: GENIAC-PRIZEに応募して、12月出荷のストックが咲き始めた</title>
+      <media:thumbnail>https://assets.st-note.com/production/uploads/images/343535676/rectangle_large_type_2_45364bf795606bcae5b53a01da921a08.png?width=800</media:thumbnail>
+      <description><![CDATA[<h2 name="3918a858-c793-49e5-9136-84b2d3361f03" id="3918a858-c793-49e5-9136-84b2d3361f03">FE Weekly Diary — 農場からの週報 #21</h2><p name="6fdec6c7-e64a-4d27-be19-5c186e26d45d" id="6fdec6c7-e64a-4d27-be19-5c186e26d45d"><strong>W48 | 11/13（金）〜11/30（月）</strong></p><br/><a href='https://note.com/farm_eolica/n/n4a5d5f9e2964'>続きをみる</a>]]></description>
+      <note:creatorImage>https://assets.st-note.com/production/uploads/images/256394970/profile_fff8b12c83d13fcd3c0d55e2eb20f39e.png?fit=bounds&amp;format=jpeg&amp;quality=85&amp;width=330</note:creatorImage>
+      <note:creatorName>FE_sekiguchi</note:creatorName>
+      <pubDate>Wed, 02 Dec 2026 07:35:07 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n4a5d5f9e2964</link>
+      <guid>https://note.com/farm_eolica/n/n4a5d5f9e2964</guid>
+    </item>
+    <item>
+      <title>隣の畑のやり方が、うちの畑では再現できない｜個人農家から始める日本の農業とAI①</title>
+      <media:thumbnail>https://assets.st-note.com/production/uploads/images/341668166/rectangle_large_type_2_a3ecbbf22595115193a1a7e4c9f7888c.png?width=800</media:thumbnail>
+      <description><![CDATA[<h2 name="bf5d1033-87f4-4819-b10a-5bc7350c72ed" id="bf5d1033-87f4-4819-b10a-5bc7350c72ed">はじめに</h2><p name="61331990-869c-4b83-89f5-a2b0bb6e9905" id="61331990-869c-4b83-89f5-a2b0bb6e9905">こんにちは、福島県浪江町で切り花を育てている一人花農家、Farm Eolicaの関口です。</p><br/><a href='https://note.com/farm_eolica/n/n596f46297c02'>続きをみる</a>]]></description>
+      <note:creatorImage>https://assets.st-note.com/production/uploads/images/256394970/profile_fff8b12c83d13fcd3c0d55e2eb20f39e.png?fit=bounds&amp;format=jpeg&amp;quality=85&amp;width=330</note:creatorImage>
+      <note:creatorName>FE_sekiguchi</note:creatorName>
+      <pubDate>Sat, 28 Nov 2026 08:08:34 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n596f46297c02</link>
+      <guid>https://note.com/farm_eolica/n/n596f46297c02</guid>
+    </item>
+  </channel>
+</rss>
