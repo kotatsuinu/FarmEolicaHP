@@ -27,7 +27,7 @@ priceTiers:
   - minQuantity: 50
     unitPrice: 110
 
-# 要確認：前回の規格外ストック（2026年2月）の値を出発点にしている。今回の段ボール・本数は園主が確かめる
+# 箱ごとの本数と長さ（2026-12-07 園主確認。140サイズを追加）
 boxCapacity:
   - size: "80サイズ"
     boxSize: 80
@@ -41,6 +41,10 @@ boxCapacity:
     boxSize: 120
     maxStems: 80
     maxLength: 50
+  - size: "140サイズ"
+    boxSize: 140
+    maxStems: 100
+    maxLength: 60
 
 # 送料は新しい送料表を使う（src/data/shippingNew.ts）
 shippingNew: true

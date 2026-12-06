@@ -1,5 +1,6 @@
 // 新しい送料（2026-12-06 決定・ハウス5 スプレーストックの規格外品ページから適用）
-// 算式: 佐川急便との契約の金額（税抜）× 1.1 ＋ 梱包資材300円 を10円単位に切り上げ。
+// 算式: 佐川急便との契約の金額（税抜）× 1.1 ＋ 梱包資材費（箱の大きさ別） を10円単位に切り上げ。
+//   梱包資材費は段ボールを1枚ずつ買っている原価（会計の記録・税込）から決めた（2026-12-07 園主決定）。
 //   手間賃は送料に乗せない（花代に含める）。箱は140サイズまで（160サイズは使わない）。
 // 契約の金額の正本: farm-eolica-docs/02_business/shipping/reference_sagawa_shipping_rates.md 表1（陸便・税抜）
 // 適用範囲: frontmatter に shippingNew: true を書いた商品だけ。ほかの商品は shipping.ts（定価ベース）のまま。
@@ -13,7 +14,8 @@ export interface ShippingRateNew {
   prices: Partial<Record<Size, number>>;
 }
 
-export const PACKING_MATERIAL_FEE = 300; // 梱包資材（税込）
+// 梱包資材費（税込）。段ボール1枚の原価＋スリーブ・保水材・テープ
+export const PACKING_MATERIAL_FEES: Partial<Record<Size, number>> = { 60: 200, 80: 200, 100: 300, 140: 500 };
 export const NEW_SHIPPING_SIZES: Size[] = [60, 80, 100, 140];
 
 // 契約の金額（税抜）。順に 60 / 80 / 100 / 140 サイズ
@@ -34,8 +36,8 @@ const CONTRACT_FEES: { region: Region; name: string; prefectures: string[]; fees
 
 // 契約の金額（税抜）から新しい送料（税込）を出す。10円単位に切り上げ。
 // 整数のまま計算する（1.1 を掛けると浮動小数点の誤差が出るため ×11/10 の整数演算）
-export function calcNewShippingFee(contractFeeExTax: number): number {
-  const exact = Math.ceil((contractFeeExTax * 11) / 10) + PACKING_MATERIAL_FEE;
+export function calcNewShippingFee(contractFeeExTax: number, size: Size): number {
+  const exact = Math.ceil((contractFeeExTax * 11) / 10) + (PACKING_MATERIAL_FEES[size] ?? 0);
   return Math.ceil(exact / 10) * 10;
 }
 
@@ -43,5 +45,5 @@ export const SHIPPING_RATES_NEW: ShippingRateNew[] = CONTRACT_FEES.map((c) => ({
   region: c.region,
   name: c.name,
   prefectures: c.prefectures,
-  prices: Object.fromEntries(NEW_SHIPPING_SIZES.map((s, i) => [s, calcNewShippingFee(c.fees[i])])) as Partial<Record<Size, number>>,
+  prices: Object.fromEntries(NEW_SHIPPING_SIZES.map((s, i) => [s, calcNewShippingFee(c.fees[i], s)])) as Partial<Record<Size, number>>,
 }));
