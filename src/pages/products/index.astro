@@ -67,7 +67,7 @@ const tiles = [
     />
 
     <!-- いま買える花 -->
-    <ProductShelf items={buyable} heading="いま買える花">
+    <ProductShelf items={buyable} heading="いま買える花" groupSameCrop>
       <Fragment slot="empty">
         <div class="empty plx">
           <Image src={dialogueImage} alt="" width={1200} sizes="(min-width: 768px) 1100px, 100vw" loading="lazy" />
