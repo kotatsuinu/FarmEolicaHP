@@ -7,6 +7,9 @@
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
 import { FORECAST_PUBLISHED } from '../../../config/site';
+import { groupShelfItems, groupView } from '../../../lib/products/shelfGroup';
+import { loadForecastFile, resolveForecastSettings } from '../../../lib/shipmentForecast/load';
+import { buildUpcoming, jstYearMonth } from '../../../lib/shipmentForecast/upcoming';
 
 type EnView = { name: string; flowerType?: string; price?: string; unit?: string };
 
@@ -25,6 +28,8 @@ interface Props {
   lang?: 'ja' | 'en';
   /** 英語のときの表示用データ（slug → 名前・種類名・値段・単位）。英語ページが lib/en/catalog.ts で作って渡す */
   enItems?: Record<string, EnView>;
+  /** 同じ作付け（cultivationNo）の商品を1枚にまとめる。日本語のトップだけが付ける */
+  groupSameCrop?: boolean;
 }
 const {
   items,
@@ -39,6 +44,7 @@ const {
   airy = false,
   lang = 'ja',
   enItems = {},
+  groupSameCrop = false,
 } = Astro.props;
 const en = lang === 'en';
 const emptyText = emptyTextProp ?? (en ? 'We are not taking orders right now.' : 'いまは受付を休んでいます。');
@@ -52,7 +58,13 @@ const emptyTail = !forecastTail
 const contactHref = en ? '/en/contact/' : '/contact';
 const href = emptyHref ?? (FORECAST_PUBLISHED ? '/cultivation' : contactHref);
 const cta = emptyCta ?? (FORECAST_PUBLISHED ? (en ? 'See shipment forecast (Japanese) →' : '出荷予報を見る →') : en ? 'Contact us →' : 'お問い合わせ →');
-const count = items.length;
+const cards = groupSameCrop && !lang.startsWith('en') ? groupShelfItems(items) : items.map((item) => ({ kind: 'single' as const, item }));
+const count = groupSameCrop && lang === 'ja' ? cards.length : items.length;
+// 日本語で出荷予報を公開しているときは、「これから出る花」を出荷の暦にする
+const calendar = lang === 'ja' && FORECAST_PUBLISHED;
+const upcoming = calendar
+  ? buildUpcoming(loadForecastFile(resolveForecastSettings(process.env).dataFile), jstYearMonth(new Date()))
+  : [];
 const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : '季節限定') : en ? 'On sale' : '販売中');
 ---
 
