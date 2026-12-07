@@ -137,7 +137,7 @@ const igTop = instagramImages.slice(0, 9);
         </section>
 
         <!-- 商品 -->
-        {count > 0 && <ProductShelf items={buyable} heading="いま買える花" />}
+        {count > 0 && <ProductShelf items={buyable} heading="いま買える花" groupSameCrop />}
         <section class="m-sec m-in">
           <div class="sh"><h2>商品</h2><a class="more" href="/products/">すべての商品・仕組みづくりへ →</a></div>
           <div class="m-cats">
@@ -235,7 +235,7 @@ const igTop = instagramImages.slice(0, 9);
             <p class="all"><a class="more" href="/products/">商品・仕組みづくりをすべて見る →</a></p>
           </div>
         </section>
-        {count > 0 && <ProductShelf items={buyable} heading="いま買える花" airy />}
+        {count > 0 && <ProductShelf items={buyable} heading="いま買える花" airy groupSameCrop />}
 
         <!-- 市場・生花店の方へ -->
         <section class="d-biz plx">
