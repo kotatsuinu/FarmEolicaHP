@@ -68,18 +68,25 @@ export default function QuantityEstimateCalculator({
       return;
     }
 
-    const sizeKey = selectedBox.boxSize as Size;
+    let sizeKey = selectedBox.boxSize as Size;
     let baseFee = rate.prices[sizeKey];
     if (baseFee === undefined) {
       const sizes: Size[] = [60, 80, 100, 140, 160];
       const foundSize = sizes.find(s => s >= selectedBox.boxSize);
       baseFee = foundSize ? rate.prices[foundSize] : rate.prices[160];
+      sizeKey = foundSize ?? 160;
     }
     setShippingFee(baseFee ?? null);
 
     if (isCool) {
-      const cool = COOL_FEES[sizeKey] || COOL_FEES[140];
-      setCoolFeeAmount(cool);
+      if (useNewShipping) {
+        // 新しい送料：クール便込みの送料（契約の金額から計算）との差をクール便料金とする
+        const coolTotal = (rate as (typeof SHIPPING_RATES_NEW)[number]).coolPrices[sizeKey];
+        setCoolFeeAmount(coolTotal !== undefined && baseFee !== undefined ? coolTotal - baseFee : 0);
+      } else {
+        const cool = COOL_FEES[selectedBox.boxSize as Size] || COOL_FEES[140];
+        setCoolFeeAmount(cool);
+      }
     } else {
       setCoolFeeAmount(0);
     }
@@ -226,8 +233,6 @@ export default function QuantityEstimateCalculator({
               </div>
             </div>
 
-            {/* 新しい送料の商品は、夏のクール便加算が未決定のため選択肢を出さない */}
-            {!useNewShipping && (
             <div className="space-y-2">
               <label className="block font-mono text-xs text-warm-gray-500">&nbsp;</label>
               <label className="flex items-start gap-3 cursor-pointer group pt-1">
@@ -261,7 +266,6 @@ export default function QuantityEstimateCalculator({
                 </div>
               </label>
             </div>
-            )}
           </div>
 
           {/* Result */}

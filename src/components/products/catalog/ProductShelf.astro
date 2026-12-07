@@ -7,6 +7,9 @@
 import { Image } from 'astro:assets';
 import type { ProductEntry } from './split';
 import { FORECAST_PUBLISHED } from '../../../config/site';
+import { groupShelfItems, groupView } from '../../../lib/products/shelfGroup';
+import { loadForecastFile, resolveForecastSettings } from '../../../lib/shipmentForecast/load';
+import { buildUpcoming, jstYearMonth } from '../../../lib/shipmentForecast/upcoming';
 
 type EnView = { name: string; flowerType?: string; price?: string; unit?: string };
 
@@ -25,6 +28,8 @@ interface Props {
   lang?: 'ja' | 'en';
   /** 英語のときの表示用データ（slug → 名前・種類名・値段・単位）。英語ページが lib/en/catalog.ts で作って渡す */
   enItems?: Record<string, EnView>;
+  /** 同じ作付け（cultivationNo）の商品を1枚にまとめる。日本語のトップだけが付ける */
+  groupSameCrop?: boolean;
 }
 const {
   items,
@@ -39,6 +44,7 @@ const {
   airy = false,
   lang = 'ja',
   enItems = {},
+  groupSameCrop = false,
 } = Astro.props;
 const en = lang === 'en';
 const emptyText = emptyTextProp ?? (en ? 'We are not taking orders right now.' : 'いまは受付を休んでいます。');
@@ -52,7 +58,13 @@ const emptyTail = !forecastTail
 const contactHref = en ? '/en/contact/' : '/contact';
 const href = emptyHref ?? (FORECAST_PUBLISHED ? '/cultivation' : contactHref);
 const cta = emptyCta ?? (FORECAST_PUBLISHED ? (en ? 'See shipment forecast (Japanese) →' : '出荷予報を見る →') : en ? 'Contact us →' : 'お問い合わせ →');
-const count = items.length;
+const cards = groupSameCrop && !en ? groupShelfItems(items) : items.map((item) => ({ kind: 'single' as const, item }));
+const count = cards.length;
+// 日本語で出荷予報を公開しているときは、「これから出る花」を出荷の暦にする
+const calendar = lang === 'ja' && FORECAST_PUBLISHED;
+const upcoming = calendar
+  ? buildUpcoming(loadForecastFile(resolveForecastSettings(process.env).dataFile), jstYearMonth(new Date()))
+  : [];
 const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : '季節限定') : en ? 'On sale' : '販売中');
 ---
 
@@ -66,7 +78,37 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
   {count > 0 ? (
     <>
       <div class="shelf">
-        {items.map((p) => {
+        {cards.map((card) => {
+          if (card.kind === 'group') {
+            const g = groupView(card.items);
+            return (
+          <div class="pc pc-group">
+            <div class="pc-img">
+              {g.imageFrom.data.image ? (
+                <Image src={g.imageFrom.data.image} alt={g.name} width={600} height={750} sizes="(min-width: 768px) 25vw, 66vw" loading="lazy" />
+              ) : (
+                <span class="noimg">画像準備中</span>
+              )}
+              <span class="chip">出荷中</span>
+            </div>
+            <h3>{g.name}</h3>
+            {g.sub && <span class="sub">{g.sub}</span>}
+            <div class="pg-links">
+              {g.links.map((l) => (
+                <a class="pg-link" href={`/products/${l.slug}`}>
+                  <span class="pg-body">
+                    <small class:list={['pg-label', l.audience]}>{l.label}</small>
+                    <b class="pg-title">{l.title}</b>
+                    {l.detail && <span class:list={['pg-detail', l.detailKind]}>{l.detail}</span>}
+                  </span>
+                  <i class="pg-arrow">→</i>
+                </a>
+              ))}
+            </div>
+          </div>
+            );
+          }
+          const p = card.item;
           if (!en) return (
           <a class="pc" href={`/products/${p.slug}`}>
             <div class="pc-img">
@@ -104,7 +146,24 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
           </div>
           );
         })}
-        {FORECAST_PUBLISHED ? (
+        {calendar ? (
+          <a class="pc-next pc-cal" href="/cultivation">
+            <div class="cal-head"><em>COMING UP</em><b>これから出る花</b></div>
+            {upcoming.length > 0 ? (
+              <div class="cal-rows">
+                {upcoming.map((u) => (
+                  <div class="cal-row">
+                    <div class="cal-m">{u.months}</div>
+                    <div class="cal-t"><b>{u.crop}</b>{u.name && <small>{u.name}</small>}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="cal-empty">畑で育っている花と、出荷の見込み</div>
+            )}
+            <i>出荷予報を見る →</i>
+          </a>
+        ) : FORECAST_PUBLISHED ? (
           <a class="pc-next" href="/cultivation">
             <b>{en ? 'Coming up' : 'これから出る花'}</b>
             <span>{en ? 'Flowers growing in the field and expected shipments' : '畑で育っている花と、出荷の見込み'}</span>
@@ -162,6 +221,38 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
   .pc-next span { font-size: 12.5px; opacity: .85; line-height: 1.6; }
   .pc-next i { font-style: normal; font-family: theme('fontFamily.mono'); font-size: 13px; margin-top: 6px; }
   .swipe { font-size: 11px; color: #7D7B77; margin: 6px 0 0; }
+
+  /* まとめカード（同じ作付けの商品を1枚に。日本語のトップだけ） */
+  .pg-links { display: grid; margin-top: 6px; }
+  .pg-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 0; border-top: 1px solid #D5D3CF; color: inherit; }
+  .pg-link:last-child { border-bottom: 1px solid #D5D3CF; }
+  .pg-body { display: grid; gap: 1px; }
+  .pg-label { font-size: 11px; line-height: 1.5; }
+  .pg-label.market { color: #005243; }
+  .pg-label.home { color: #955A24; }
+  .pg-title { font-size: 14px; font-weight: 600; color: #33291F; line-height: 1.5; }
+  .pg-detail { font-size: 12px; color: #4A3B32; line-height: 1.5; }
+  .pg-detail.price, .pg-detail.tiers { font-family: theme('fontFamily.mono'); }
+  .pg-detail.market { color: #6B6966; }
+  .pg-arrow { font-style: normal; color: #4A3B32; }
+
+  /* 出荷の暦（日本語・出荷予報の公開時の「これから出る花」） */
+  .pc-next.pc-cal {
+    background: #FBFBF9; border: 1px solid #D5D3CF; color: #4A3B32 !important;
+    padding: 20px 18px 18px; justify-content: flex-start; gap: 0;
+    align-self: start; /* 隣のまとめカードの高さまで伸ばさない（写真と同じ 4:5 にそろえる） */
+  }
+  .cal-head { display: block; padding-bottom: 10px; border-bottom: 1px solid #4A3B32; }
+  .cal-head em { display: block; font-style: normal; font-family: theme('fontFamily.display'); font-size: 11px; letter-spacing: .18em; color: #005243; }
+  .pc-cal .cal-head b { display: block; font-size: 19px; font-weight: 600; margin-top: 2px; }
+  .cal-rows { display: grid; gap: 12px; margin-top: 14px; }
+  .cal-row { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; }
+  .cal-m { font-family: theme('fontFamily.mono'); font-size: 14px; color: #005243; }
+  .cal-t { display: grid; gap: 1px; }
+  .pc-cal .cal-t b { font-size: 15px; font-weight: 600; }
+  .cal-t small { font-size: 12px; color: #6B6966; }
+  .cal-empty { font-size: 12.5px; line-height: 1.6; margin-top: 14px; }
+  .pc-next.pc-cal > i { margin-top: auto; padding-top: 12px; font-family: inherit; font-size: 13px; font-weight: 600; color: #005243; }
 
   /* 0件のとき（入口ボックス） */
   .gate { border: 1px solid #E0DDD7; border-radius: 6px; background: #FBFBF9; padding: 20px; display: grid; gap: 10px; }
