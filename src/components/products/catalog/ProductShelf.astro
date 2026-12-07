@@ -240,6 +240,7 @@ const chip = (s: string) => chipLabel ?? (s === 'seasonal' ? (en ? 'Seasonal' : 
   .pc-next.pc-cal {
     background: #FBFBF9; border: 1px solid #D5D3CF; color: #4A3B32 !important;
     padding: 20px 18px 18px; justify-content: flex-start; gap: 0;
+    align-self: start; /* 隣のまとめカードの高さまで伸ばさない（写真と同じ 4:5 にそろえる） */
   }
   .cal-head { display: block; padding-bottom: 10px; border-bottom: 1px solid #4A3B32; }
   .cal-head em { display: block; font-style: normal; font-family: theme('fontFamily.display'); font-size: 11px; letter-spacing: .18em; color: #005243; }
