@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-07",
   "items": {
     "agri-eolica-system": {
       "status": "running",
@@ -11,7 +11,8 @@
       "status": "running",
       "noteUrls": [
         "https://note.com/farm_eolica/n/n2d6405fb21a2",
-        "https://note.com/farm_eolica/n/nd405add56ac4"
+        "https://note.com/farm_eolica/n/nd405add56ac4",
+        "https://note.com/farm_eolica/n/nba454fddc869"
       ]
     },
     "agri-soil-fertilizer": {
