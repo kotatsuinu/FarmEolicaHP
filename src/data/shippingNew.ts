@@ -12,6 +12,7 @@ export interface ShippingRateNew {
   name: string;
   prefectures: string[];
   prices: Partial<Record<Size, number>>;
+  coolPrices: Partial<Record<Size, number>>; // クール便込みの送料（税込）
 }
 
 // 梱包資材費（税込）。段ボール1枚の原価＋スリーブ・保水材・テープ
@@ -34,6 +35,24 @@ const CONTRACT_FEES: { region: Region; name: string; prefectures: string[]; fees
   { region: 'minami_kyushu', name: '南九州', prefectures: ['熊本県', '宮崎県', '鹿児島県'], fees: [1090, 1250, 1430, 1880] },
 ];
 
+// クール便（2026-12-07 園主決定）：クール便の運賃表（表2・地域別）＋クール付加料金（表3・重さ別）を足した額を原価とする。
+// 順に 60 / 80 / 100 / 140 サイズ。付加料金は 60=2kg / 80=5kg / 100=10kg / 140=20kg として当てる
+const COOL_CONTRACT_FEES: Partial<Record<Region, [number, number, number, number]>> = {
+  hokkaido: [950, 1160, 1630, 2336],
+  kita_tohoku: [670, 890, 1110, 1981],
+  minami_tohoku: [670, 890, 1110, 1981],
+  kanto: [670, 890, 1110, 1981],
+  shinetsu: [670, 890, 1110, 1981],
+  tokai: [760, 980, 1190, 2100],
+  hokuriku: [760, 980, 1190, 2100],
+  kansai: [860, 1070, 1270, 2218],
+  chugoku: [1050, 1260, 1460, 2463],
+  shikoku: [1150, 1340, 1550, 2572],
+  kita_kyushu: [1240, 1430, 1630, 2681],
+  minami_kyushu: [1240, 1430, 1630, 2681],
+};
+const COOL_ADDON_FEES: [number, number, number, number] = [250, 300, 400, 800];
+
 // 契約の金額（税抜）から新しい送料（税込）を出す。10円単位に切り上げ。
 // 整数のまま計算する（1.1 を掛けると浮動小数点の誤差が出るため ×11/10 の整数演算）
 export function calcNewShippingFee(contractFeeExTax: number, size: Size): number {
@@ -46,4 +65,10 @@ export const SHIPPING_RATES_NEW: ShippingRateNew[] = CONTRACT_FEES.map((c) => ({
   name: c.name,
   prefectures: c.prefectures,
   prices: Object.fromEntries(NEW_SHIPPING_SIZES.map((s, i) => [s, calcNewShippingFee(c.fees[i], s)])) as Partial<Record<Size, number>>,
+  coolPrices: Object.fromEntries(
+    NEW_SHIPPING_SIZES.map((s, i) => {
+      const cool = COOL_CONTRACT_FEES[c.region];
+      return [s, cool ? calcNewShippingFee(cool[i] + COOL_ADDON_FEES[i], s) : undefined];
+    }),
+  ) as Partial<Record<Size, number>>,
 }));
