@@ -11,6 +11,8 @@
 >
 > ここだけを直すと、次に反映の道具を使ったときにカタログの値へ**戻ります**（2026-11-13、5商品の「販売終了」がこの形でずれた。記録 → `farm-eolica-docs/03_system/product_catalog/incident_20261113_hp_status_edited_directly.md`）。
 > ここで直接直してよいのは、紹介文・写真・タグ・並び順・公開日などカタログが写さない欄だけです。
+>
+> **キャンドルの値段は `src/data/candlePrices.json`。直接直さない。** 形×大きさ×税込の値段の表で、カタログの `craft-candle-*` の行（`hp_target: candle_prices`）から反映の道具が丸ごと書きます。値段を変えるときはカタログを直してから反映の道具で写す。1点ずつのキャンドルの記録（`src/content/candles/`）の番号・写真・状態はこのリポジトリが正本で、道具は触りません（2026-12-09・設計 `farm-eolica-docs/05_sphere/candle_hp_listing_design.md` 6章）。
 
 ## フォルダ構成
 
