@@ -5,7 +5,7 @@ export const worksSystemsEn: Record<string, { title: string; description: string
   'agri-eolica-system': {
     title: 'Greenhouse climate control system (Eolica System)',
     description:
-      'An IoT system that monitors and controls temperature, ventilation and shade curtains remotely from a single phone screen. Built on Raspberry Pi, ESP32 and AWS IoT, it runs around the clock on its own and even recovers automatically from failures.',
+      'An IoT system that monitors and controls temperature, ventilation, shade curtains and heating remotely from a single phone screen. Built on Raspberry Pi, ESP32 and AWS IoT, it runs around the clock on its own and even recovers automatically from failures.',
   },
   'agri-cultivation-manager': {
     title: 'Growing management app (Cultivation Manager)',
