@@ -1,0 +1,16 @@
+[
+  {
+    "form": "LT",
+    "size": "大",
+    "yen": 2200,
+    "name": "ランタン（大）",
+    "status": "available"
+  },
+  {
+    "form": "MN",
+    "size": "",
+    "yen": 1100,
+    "name": "ミニキャンドル",
+    "status": "available"
+  }
+]
