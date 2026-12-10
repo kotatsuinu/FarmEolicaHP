@@ -1,5 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { SITE_CONFIG } from '../config/site';
+import { PREFECTURES } from '../data/shipping';
+import {
+  PURPOSES,
+  buildCandleMessage,
+  isMessageTooLong,
+  makeWish,
+  parseCandleParam,
+  summarizeProductInfo,
+  type CandleCandidate,
+} from '../lib/contact/candle';
+import { formatYen as formatCandleYen } from '../lib/candle/price';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -10,8 +21,21 @@ interface FormData {
   message: string;
   productInfo: string;
   desiredDate: string;
+  prefecture: string; // お住まいの地域（商品購入・見積もりで必須）
+  purpose: string; // ご用途（気になる物の箱があるとき必須）
   _honeypot: string;
 }
+
+type ErrorKey = keyof FormData | 'candle';
+
+// 地域を必須にする種別（設計書5章）
+const PREFECTURE_REQUIRED_TYPES = ['purchase', 'estimate'];
+
+// 「購入のお申し込みではありません」の表記（設計書5章のそのまま。表示だけで送る内容には入れない）
+const NOT_AN_ORDER_NOTICE =
+  'このお問い合わせは、購入のお申し込みではありません。在庫があるか、送料を含めたお見積もりの金額、そのほか必要なことを確かめたうえで、メールでやり取りをさせていただきます。送信後に farmeolica@gmail.com からメールが届きますので、受け取れるよう設定をご確認ください。';
+
+const UNAVAILABLE_TEXT = 'この物は現在選べません';
 
 const initialFormData: FormData = {
   name: '',
@@ -20,6 +44,8 @@ const initialFormData: FormData = {
   message: '',
   productInfo: '',
   desiredDate: '',
+  prefecture: '',
+  purpose: '',
   _honeypot: '',
 };
 
@@ -42,11 +68,38 @@ interface EstimateInfo {
 
 const formatYen = (n: number) => `${n.toLocaleString()}円`;
 
-export default function ContactForm() {
+interface ContactFormProps {
+  /** 気になる物の候補一覧（contact.astro がビルドで作る）。無ければ箱は出せない */
+  candles?: CandleCandidate[];
+}
+
+export default function ContactForm({ candles = [] }: ContactFormProps) {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [estimateInfo, setEstimateInfo] = useState<EstimateInfo | null>(null);
   const [status, setStatus] = useState<FormStatus>('idle');
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({});
+  const [boxNos, setBoxNos] = useState<string[]>([]); // 気になる物の箱（住所の ?candle= から）
+  const [wishNos, setWishNos] = useState<string[]>([]); // 「気になる」の保持（箱に足せる候補）
+
+  // 「気になる」の保持。保存が使えない環境でも、そのページの間は動く
+  const wish = useMemo(() => {
+    let storage: Storage | null = null;
+    try {
+      storage = typeof window !== 'undefined' ? window.localStorage : null;
+    } catch {
+      storage = null;
+    }
+    return makeWish(storage);
+  }, []);
+
+  // 箱の1件ずつ（候補に無い番号は「選べない」として残す＝黙って落とさない）
+  const boxRows = boxNos.map((no) => {
+    const c = candles.find((x) => x.no === no);
+    return c ? { ...c, missing: false } : { no, title: '', yen: 0, selectable: false, missing: true };
+  });
+  const hasBox = boxRows.length > 0;
+  const needsPrefecture = PREFECTURE_REQUIRED_TYPES.includes(formData.inquiryType);
+  const addableWish = wishNos.filter((no) => !boxNos.includes(no) && candles.some((c) => c.no === no && c.selectable));
 
   const inquiryTypes = SITE_CONFIG.contactForm.inquiryTypes;
 
@@ -58,6 +111,10 @@ export default function ContactForm() {
     const params = new URLSearchParams(window.location.search);
     const product = params.get('product');
     const productType = params.get('type');
+
+    const candleNos = parseCandleParam(window.location.search);
+    if (candleNos.length > 0) setBoxNos(candleNos);
+    setWishNos(wish.list());
 
     if (!product && !productType) return;
 
@@ -86,14 +143,34 @@ export default function ContactForm() {
 
     setFormData((prev) => ({
       ...prev,
-      inquiryType: productType === 'estimate' ? 'estimate' : prev.inquiryType,
+      inquiryType:
+        productType === 'estimate' ? 'estimate' : productType === 'purchase' ? 'purchase' : prev.inquiryType,
       productInfo: product || prev.productInfo,
+      // 見積もり計算機から来たときは、渡された地域をそのまま選んでおく（二重に聞かない）
+      prefecture: info.prefecture && PREFECTURES.includes(info.prefecture) ? info.prefecture : prev.prefecture,
     }));
     if (hasAnyInfo) setEstimateInfo(info);
   }, []);
 
+  // 送る本文。箱があるときは箱に出ている物から組み立てる（画面の一覧＝送る一覧）。組み立てられなければ理由を返す
+  const composeMessage = (): { message: string; problem?: string } => {
+    if (!hasBox) return { message: formData.message.trim() };
+    try {
+      const message = buildCandleMessage({
+        items: boxRows,
+        purpose: formData.purpose,
+        prefecture: needsPrefecture ? formData.prefecture : '',
+        desiredDate: formData.desiredDate,
+        request: formData.message,
+      });
+      return { message };
+    } catch (e) {
+      return { message: '', problem: e instanceof Error ? e.message : String(e) };
+    }
+  };
+
   const validate = (): boolean => {
-    const newErrors: Partial<Record<keyof FormData, string>> = {};
+    const newErrors: Partial<Record<ErrorKey, string>> = {};
 
     if (!formData.name.trim()) {
       newErrors.name = 'お名前を入力してください';
@@ -109,8 +186,30 @@ export default function ContactForm() {
       newErrors.inquiryType = 'お問い合わせ種別を選択してください';
     }
 
-    if (!formData.message.trim()) {
+    if (!hasBox && !formData.message.trim()) {
       newErrors.message = 'メッセージを入力してください';
+    }
+
+    if (needsPrefecture && !formData.prefecture) {
+      newErrors.prefecture = 'お住まいの地域を選んでください（送料の計算に必要です）';
+    }
+
+    if (hasBox) {
+      if (!formData.purpose) newErrors.purpose = 'ご用途を選んでください';
+      if (boxRows.some((r) => !r.selectable)) {
+        newErrors.candle = `${UNAVAILABLE_TEXT}。箱の「外す」で外してから送ってください`;
+      } else if (formData.purpose) {
+        const composed = composeMessage();
+        if (composed.problem) newErrors.candle = `気になる物の一覧を作れませんでした（${composed.problem}）`;
+      }
+    }
+
+    // 受け口は本文5,000字を超えると黙って受け付けない（送りっぱなしなので画面は成功に見える）。送る前に止める
+    if (!newErrors.message && !newErrors.candle && !newErrors.purpose) {
+      const composed = composeMessage();
+      if (!composed.problem && isMessageTooLong(composed.message)) {
+        newErrors.message = `文章が長すぎて送れません（${composed.message.length}字。5,000字までです）。内容を短くしてください`;
+      }
     }
 
     setErrors(newErrors);
@@ -122,7 +221,7 @@ export default function ContactForm() {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name as keyof FormData]) {
+    if (errors[name as ErrorKey]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
@@ -145,12 +244,20 @@ export default function ContactForm() {
         name: formData.name.trim(),
         email: formData.email.trim(),
         inquiryType: formData.inquiryType,
-        message: formData.message.trim(),
+        message: composeMessage().message,
       };
 
-      if (formData.inquiryType === 'estimate') {
-        if (formData.productInfo.trim()) submitParams.productInfo = formData.productInfo.trim();
+      // 気になる物の箱があるときは、番号の要約（500字以内）と届けてほしい日を追加欄にも送る（全文は本文に入っている）
+      if (hasBox) {
+        submitParams.productInfo = summarizeProductInfo(boxRows.map((r) => r.no));
         if (formData.desiredDate) submitParams.desiredDate = formData.desiredDate;
+      }
+
+      if (formData.inquiryType === 'estimate') {
+        if (!hasBox) {
+          if (formData.productInfo.trim()) submitParams.productInfo = formData.productInfo.trim();
+          if (formData.desiredDate) submitParams.desiredDate = formData.desiredDate;
+        }
 
         // 見積もり計算機から引き継いだ価格内訳をフィールド化して送信
         // → GAS 側 (contact_form.gs) で FIELD_LABEL_MAP により日本語ラベル化される
@@ -159,7 +266,7 @@ export default function ContactForm() {
           if (estimateInfo.quantity) submitParams.quantity = estimateInfo.quantity;
           if (estimateInfo.unitPrice) submitParams.unitPrice = estimateInfo.unitPrice;
           if (estimateInfo.boxSize) submitParams.boxSize = estimateInfo.boxSize;
-          if (estimateInfo.prefecture) submitParams.prefecture = estimateInfo.prefecture;
+          if (estimateInfo.prefecture) submitParams.prefecture = formData.prefecture || estimateInfo.prefecture;
           if (estimateInfo.shippingMode) submitParams.shippingMode = estimateInfo.shippingMode;
           if (estimateInfo.coolOption) submitParams.coolOption = estimateInfo.coolOption;
           if (estimateInfo.productSubtotal !== undefined) {
@@ -177,6 +284,11 @@ export default function ContactForm() {
         }
       }
 
+      // 地域が必須の種別では、地域を追加欄（お届け先）に送る（計算機から渡された分は上で入っている）
+      if (needsPrefecture && submitParams.prefecture === undefined && formData.prefecture) {
+        submitParams.prefecture = formData.prefecture;
+      }
+
       await fetch(SITE_CONFIG.contactForm.endpoint, {
         method: 'POST',
         mode: 'no-cors',
@@ -186,6 +298,15 @@ export default function ContactForm() {
       // no-cors: response is opaque, treat as success if no network error
       setStatus('success');
       setFormData(initialFormData);
+
+      // 送れたので「気になる」を空にする。消せなくても送れた事実は隠さない
+      try {
+        wish.clear();
+      } catch {
+        /* 保存が使えない環境。成功の表示はそのまま */
+      }
+      setBoxNos([]);
+      setWishNos([]);
 
       // GA4: contact form submit event
       if (typeof window !== 'undefined' && (window as any).gtag) {
@@ -203,6 +324,7 @@ export default function ContactForm() {
     setFormData(initialFormData);
     setEstimateInfo(null);
     setErrors({});
+    setBoxNos([]);
   };
 
   // Success state
@@ -326,9 +448,128 @@ export default function ContactForm() {
           {errors.inquiryType && <p className={errorClass}>{errors.inquiryType}</p>}
         </div>
 
+        {/* 気になる物の箱（キャンドルのページから ?candle= で来たとき） */}
+        {hasBox && (
+          <div data-candle-box className="mb-6 bg-warm-gray-50 border border-warm-gray-200 p-5">
+            <h3 data-candle-box-heading className="font-serif text-base text-wet-soil mb-3">
+              気になる物 {boxRows.length}点
+            </h3>
+            <ul className="space-y-2">
+              {boxRows.map((r) => (
+                <li
+                  key={r.no}
+                  data-candle-item={r.no}
+                  data-candle-unavailable={r.selectable ? undefined : 'true'}
+                  className="flex flex-wrap items-center justify-between gap-2 text-sm font-serif text-warm-gray-700"
+                >
+                  <span>
+                    {r.title && <span className="mr-2">{r.title}</span>}
+                    <span className="font-mono text-xs mr-2">{r.no}</span>
+                    {!r.missing && <span>{formatCandleYen(r.yen)}</span>}
+                    {!r.selectable && <span className="ml-3 text-red-600">{UNAVAILABLE_TEXT}</span>}
+                  </span>
+                  <button
+                    type="button"
+                    data-candle-remove={r.no}
+                    onClick={() => setBoxNos((prev) => prev.filter((n) => n !== r.no))}
+                    className="text-xs underline text-old-copper"
+                  >
+                    外す
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {addableWish.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-warm-gray-200">
+                <p className="text-xs text-warm-gray-500 mb-2">ほかに気になっている物を足せます</p>
+                <ul className="space-y-1">
+                  {addableWish.map((no) => {
+                    const c = candles.find((x) => x.no === no);
+                    return (
+                      <li key={no}>
+                        <button
+                          type="button"
+                          data-candle-add={no}
+                          onClick={() => setBoxNos((prev) => (prev.includes(no) ? prev : [...prev, no]))}
+                          className="text-sm font-serif underline text-old-copper"
+                        >
+                          {c?.title} {no} を足す
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {errors.candle && (
+              <p data-error="candle" className={errorClass}>
+                {errors.candle}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* ご用途（気になる物の箱があるとき） */}
+        {hasBox && (
+          <div className="space-y-1 mb-6">
+            <label htmlFor="contact-purpose" className={labelClass}>
+              ご用途 <span className="text-old-copper">*</span>
+            </label>
+            <select
+              id="contact-purpose"
+              name="purpose"
+              value={formData.purpose}
+              onChange={handleChange}
+              className={`${inputClass} cursor-pointer ${errors.purpose ? 'border-red-400' : 'border-warm-gray-200'}`}
+            >
+              <option value="">選択してください</option>
+              {PURPOSES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            {errors.purpose && (
+              <p data-error="purpose" className={errorClass}>
+                {errors.purpose}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* お住まいの地域（商品購入・見積もり・大容量で必須。送料の計算に使う） */}
+        {needsPrefecture && (
+          <div className="space-y-1 mb-6">
+            <label htmlFor="contact-prefecture" className={labelClass}>
+              お住まいの地域（都道府県） <span className="text-old-copper">*</span>
+            </label>
+            <select
+              id="contact-prefecture"
+              name="prefecture"
+              value={formData.prefecture}
+              onChange={handleChange}
+              className={`${inputClass} cursor-pointer ${errors.prefecture ? 'border-red-400' : 'border-warm-gray-200'}`}
+            >
+              <option value="">選択してください</option>
+              {PREFECTURES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-warm-gray-500 font-serif">送料の計算に必要です</p>
+            {errors.prefecture && (
+              <p data-error="prefecture" className={errorClass}>
+                {errors.prefecture}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Estimate-specific fields */}
         {formData.inquiryType === 'estimate' && (
           <>
+            {!hasBox && (
             <div className="space-y-1 mb-6">
               <label htmlFor="productInfo" className="block text-sm font-serif text-wet-soil mb-2">
                 ご希望商品
@@ -343,6 +584,7 @@ export default function ContactForm() {
                 placeholder="例: カンパニュラのドライフラワー（ヘッド）30個"
               />
             </div>
+            )}
 
             {/* 見積もり計算機から引き継いだ内容（読み取り専用） */}
             {estimateInfo && (
@@ -428,6 +670,7 @@ export default function ContactForm() {
               </div>
             )}
 
+            {!hasBox && (
             <div className="space-y-1 mb-6">
               <label htmlFor="desiredDate" className="block text-sm font-serif text-wet-soil mb-2">
                 到着希望日
@@ -441,13 +684,37 @@ export default function ContactForm() {
                 className="w-full px-4 py-3 bg-stone-white border border-warm-gray-200 text-base font-serif text-wet-soil focus:outline-none focus:border-old-copper transition-colors"
               />
             </div>
+            )}
           </>
+        )}
+
+        {/* 届けてほしい日（気になる物の箱があるとき。任意） */}
+        {hasBox && (
+          <div className="space-y-1 mb-6">
+            <label htmlFor="desiredDate" className={labelClass}>
+              届けてほしい日（任意）
+            </label>
+            <input
+              type="date"
+              id="desiredDate"
+              name="desiredDate"
+              value={formData.desiredDate}
+              onChange={handleChange}
+              className={`${inputClass} border-warm-gray-200`}
+            />
+          </div>
         )}
 
         {/* Message */}
         <div className="space-y-1 mb-8">
           <label htmlFor="contact-message" className={labelClass}>
-            メッセージ <span className="text-old-copper">*</span>
+            {hasBox ? (
+              'ご要望（任意）'
+            ) : (
+              <>
+                メッセージ <span className="text-old-copper">*</span>
+              </>
+            )}
           </label>
           <textarea
             id="contact-message"
@@ -455,10 +722,14 @@ export default function ContactForm() {
             value={formData.message}
             onChange={handleChange}
             rows={5}
-            placeholder="お問い合わせ内容をご記入ください"
+            placeholder={hasBox ? 'ご要望があればご記入ください' : 'お問い合わせ内容をご記入ください'}
             className={`${inputClass} resize-y min-h-[120px] ${errors.message ? 'border-red-400' : 'border-warm-gray-200'}`}
           />
-          {errors.message && <p className={errorClass}>{errors.message}</p>}
+          {errors.message && (
+            <p data-error="message" className={errorClass}>
+              {errors.message}
+            </p>
+          )}
         </div>
 
         {/* Honeypot (hidden from humans, bots fill it) */}
@@ -485,6 +756,16 @@ export default function ContactForm() {
             迷惑メールフォルダをご確認いただくか、InstagramなどSNSのDMよりご連絡いただけると助かります。
           </p>
         </div>
+
+        {/* 購入のお申し込みではないことの表記（商品購入・見積もりのときだけ。表示だけで送る内容には入れない） */}
+        {needsPrefecture && (
+          <p
+            data-candle-notice
+            className="bg-warm-gray-50 border border-warm-gray-200 p-4 mb-6 text-sm font-serif text-warm-gray-600 leading-relaxed"
+          >
+            {NOT_AN_ORDER_NOTICE}
+          </p>
+        )}
 
         {/* Submit */}
         <div>

@@ -4,6 +4,15 @@ import { SITE_CONFIG } from '../config/site';
 import PlainHero from '../components/PlainHero.astro';
 import PageShell from '../components/products/catalog/PageShell.astro';
 import ContactForm from '../components/ContactForm';
+import { getCollection } from 'astro:content';
+import { CANDLE_FORMS } from '../data/candleForms';
+import candlePrices from '../data/candlePrices.json';
+import { buildCandidates } from '../lib/contact/candle';
+
+// 問い合わせの「気になる物」の候補一覧（番号・題・値段・選べるか）。キャンドルの記録が0件なら空
+const candleItems = (await getCollection('candles')).map((e) => ({ ...e.data, folder: e.id }));
+const candleSeries = (await getCollection('candle-series')).map((e) => ({ ...e.data, id: e.id }));
+const candles = buildCandidates(candleItems, candleSeries, CANDLE_FORMS, candlePrices);
 
 const methods = [
   {
@@ -38,7 +47,7 @@ const methods = [
     <PlainHero title="お問い合わせ" description="ご質問・ご要望がございましたら、以下のフォームよりお気軽にお問い合わせください。" />
 
     <div class="inner form-wrap">
-      <ContactForm client:load />
+      <ContactForm client:load candles={candles} />
     </div>
 
     <section class="inner others">

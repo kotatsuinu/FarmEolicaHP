@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run --project scripts --project page --project candle",
+    "test": "vitest run --project scripts --project page --project candle --project candle-ui",
     "test:build": "vitest run --project page-build --project en-build",
     "check:en": "node scripts/check-en-sync.mjs"
   },
@@ -26,8 +26,11 @@
     "typescript": "^5.6.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "jsdom": "^31.1.0",
     "vitest": "^3.2.7"
   }
 }
