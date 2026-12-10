@@ -9,7 +9,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run --project scripts --project page",
+    "test": "vitest run --project scripts --project page --project candle",
     "test:build": "vitest run --project page-build --project en-build",
     "check:en": "node scripts/check-en-sync.mjs"
   },

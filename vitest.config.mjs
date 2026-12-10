@@ -1,4 +1,5 @@
 // テストの設定。3つの層に分ける（2026-11-25）。
+//  candle     : キャンドル掲載の純関数。速い
 //  scripts    : 出荷予報の書き出し部品（段1）。速い
 //  page       : 出荷予報の画面の部品（段2）。速い（Astro の Container API）
 //  page-build : 本物のビルドを回す層（段2）。遅い・重い。`npm run test:build` で単独に流す
@@ -11,6 +12,14 @@ export default defineConfig({
         test: {
           name: 'scripts',
           include: ['tests/shipment_forecast/**/*.test.mjs'],
+          environment: 'node',
+        },
+      },
+      // candle : キャンドル掲載の純関数（番号の検査・並び・絞り込み・値段）。速い（2026-12-10）
+      {
+        test: {
+          name: 'candle',
+          include: ['tests/candle/**/*.test.mjs'],
           environment: 'node',
         },
       },

@@ -144,6 +144,43 @@ const productsCollection = defineCollection({
   }),
 });
 
+/**
+ * キャンドルの記録（1点＝1フォルダ。src/content/candles/<番号>/index.md ＋ 写真3枚）
+ * 花の商品（products）とは別のコレクション。番号の形・3枚ちょうど・状態の組み合わせ・台帳などの
+ * 厳しい検査は src/lib/candle/validate.ts でやる（日本語1行のメッセージを出すため）。ここは型の確かめだけ。
+ */
+const candlesCollection = defineCollection({
+  type: 'content',
+  schema: ({ image }) => z.object({
+    no: z.string(),
+    series: z.string(),
+    form: z.string(),
+    size: z.string().optional(),
+    colors: z.array(z.string()),
+    kind: z.string(),
+    state: z.enum(['available', 'sold', 'ok', 'few', 'none']),
+    photos: z.array(image()),
+    alt: z.string().optional(),
+    order: z.number().optional(),
+  }),
+});
+
+/** キャンドルのシリーズ（色と世界観）。src/content/candle-series/<id>/index.md ＋ cover.jpg */
+const candleSeriesCollection = defineCollection({
+  type: 'content',
+  schema: ({ image }) => z.object({
+    name: z.string(),
+    yomi: z.string(),
+    head: z.string(),
+    desc: z.string(),
+    order: z.number().optional(),
+    rep: z.boolean().default(false),
+    cover: image(),
+  }),
+});
+
 export const collections = {
   products: productsCollection,
+  candles: candlesCollection,
+  'candle-series': candleSeriesCollection,
 };
