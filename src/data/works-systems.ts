@@ -24,7 +24,7 @@ export const worksSystems: WorksSystemCategory[] = [
     label: '農業・営農DX',
     labelEn: 'AGRI & FARMING',
     items: [
-      { key: 'agri-eolica-system', title: 'ハウス環境制御システム（Eolica System）', description: '温度・換気・遮光カーテンをスマホ一画面で遠隔監視・制御するIoTシステム。ラズパイ×ESP32×AWS IoTで24時間自律稼働・自動復旧まで実装済み。' },
+      { key: 'agri-eolica-system', title: 'ハウス環境制御システム（Eolica System）', description: '温度・換気・遮光カーテン・暖房をスマホ一画面で遠隔監視・制御するIoTシステム。ラズパイ×ESP32×AWS IoTで24時間自律稼働・自動復旧まで実装済み。' },
       { key: 'agri-cultivation-manager', title: '栽培管理アプリ（Cultivation Manager）', description: '作付けから収穫・出荷まで全データをスマホで一元管理するWebアプリ。作業テンプレートの自動展開・タスク管理・BQ分析連携までひとつのアプリで完結。' },
       { key: 'agri-soil-fertilizer', title: '土壌分析・施肥設計エンジン', description: '土壌分析値を入力すると福島県施肥基準準拠の処方箋を自動計算。Ca:Mg:Kバランス・pH目標・資材選定を7ステップで一括提案。' },
       { key: 'agri-new-crop-selection', title: '新規品目選定・栽培計画支援', description: '市場価格・原価・気候の相性を掛け合わせ、新しく育てる花を選ぶ判断を助ける。作付け計画の意思決定を、数字で後押しする。' },

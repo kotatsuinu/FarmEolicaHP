@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-11",
   "items": {
     "agri-eolica-system": {
       "status": "running",
@@ -162,7 +162,9 @@
     },
     "dev-knowledge-base": {
       "status": "running",
-      "noteUrls": []
+      "noteUrls": [
+        "https://note.com/farm_eolica/n/nab9678de2ca6"
+      ]
     },
     "dev-agri-chat": {
       "status": "planned",
