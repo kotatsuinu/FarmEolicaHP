@@ -1,0 +1,74 @@
+---
+/** 選んだ1点（最初は hidden）。選べる物1点ごとに写真の入れ物と説明の入れ物を作る（選べない物の分は作らない） */
+import { Image } from 'astro:assets';
+import CandleWish from './CandleWish.astro';
+import { buildCandleContactUrl } from '../../lib/contact/candle';
+import type { ItemVM } from './vm';
+
+interface Props {
+  items: ItemVM[];
+}
+const { items } = Astro.props;
+const NOT_AN_ORDER = 'お問い合わせは購入のお申し込みではありません。在庫や送料を確かめてから、メールでご案内します。';
+---
+
+<div class="cd-panel" data-candle-panel hidden>
+  <div>
+    {items.map((vm) => (
+      <div data-panel-photos={vm.no}>
+        <div class="cd-big">
+          {vm.photos.map((p, k) => (
+            <Image src={p} alt={vm.alt} data-panel-big hidden={k > 0} widths={[440, 880]} sizes="(max-width: 860px) 100vw, 440px" loading="lazy" />
+          ))}
+        </div>
+        <div class="cd-th">
+          {vm.photos.map((p, k) => (
+            <button type="button" data-thumb={String(k)} aria-label={`写真${k + 1}`} aria-current={k === 0 ? 'true' : 'false'}>
+              <Image src={p} alt="" widths={[88, 176]} sizes="88px" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="cd-info">
+    {items.map((vm) => (
+      <div data-panel-info={vm.no}>
+        <p class="cd-ty">{vm.title}</p>
+        <p class="cd-pno">{vm.no}</p>
+        <p class="cd-ppr">{vm.priceText}</p>
+        {vm.label ? <p class="cd-st" data-state-label>{vm.label}</p> : null}
+        <p class="cd-nt">{vm.note}</p>
+        <CandleWish no={vm.no} selectable={vm.selectable} large />
+        <a class="cd-ask" data-ask-one href={buildCandleContactUrl([vm.no]) ?? undefined}>この1点について問い合わせる →</a>
+      </div>
+    ))}
+    <p class="cd-notice">{NOT_AN_ORDER}</p>
+  </div>
+</div>
+
+<style>
+  .cd-panel { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 64px; margin-top: 56px; align-items: start; scroll-margin-top: 110px; }
+  .cd-big { aspect-ratio: 4 / 5; padding: 6px; border: 1px solid var(--frame); overflow: hidden; }
+  .cd-big :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cd-th { display: flex; gap: 12px; margin-top: 14px; }
+  .cd-th button { all: unset; box-sizing: border-box; cursor: pointer; width: 88px; height: 88px; padding: 3px; border: 1px solid var(--frame); opacity: .7; overflow: hidden; }
+  .cd-th button :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cd-th button[aria-current="true"] { opacity: 1; border: 2px solid var(--flame); padding: 2px; }
+  .cd-th button:focus-visible { outline: 2px solid var(--flame); outline-offset: 3px; }
+  .cd-info { padding-top: 6px; }
+  .cd-ty { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.4; }
+  .cd-pno { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: .06em; margin: 4px 0 0; color: var(--moon2); }
+  .cd-ppr { margin: 14px 0 0; font-size: 18px; }
+  .cd-st { margin: 2px 0 0; font-size: 16px; color: var(--flame); }
+  .cd-nt { margin: 16px 0 0; font-size: 16px; line-height: 1.85; color: var(--moon2); max-width: 24em; }
+  .cd-ask { display: inline-block; margin-top: 20px; color: var(--flame); font-size: 17px; text-decoration: none; border-bottom: 1px solid var(--flame); padding-bottom: 3px; }
+  .cd-ask:hover { color: #F4C48F; }
+  .cd-ask:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
+  .cd-notice { margin: 18px 0 0; font-size: 14px; line-height: 1.8; color: var(--moon2); max-width: 28em; }
+  @media (max-width: 860px) {
+    .cd-panel { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
+    .cd-th button { width: 76px; height: 76px; }
+    .cd-ty { font-size: 22px; }
+  }
+</style>

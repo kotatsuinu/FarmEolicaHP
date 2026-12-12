@@ -4,6 +4,8 @@
 //  scripts    : 出荷予報の書き出し部品（段1）。速い
 //  page       : 出荷予報の画面の部品（段2）。速い（Astro の Container API）
 //  page-build : 本物のビルドを回す層（段2）。遅い・重い。`npm run test:build` で単独に流す
+//  en-build   : 英語版の本物のビルド（groupOrder 1）
+//  candle-build : キャンドルの詳しいページの本物のビルド（段4・groupOrder 2。英語版の後）。遅い・重い
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -63,6 +65,19 @@ export default defineConfig({
           testTimeout: 600000,
           hookTimeout: 600000,
           sequence: { groupOrder: 1 },
+        },
+      },
+      // candle-build : キャンドルの詳しいページ（段4・2026-12-12）。作業用コピーで本物のビルドを5回回し、出来上がりを開いて数える。
+      //                groupOrder 2 で英語版の後に回し、ビルドを同時に走らせない。遅い・重い
+      {
+        test: {
+          name: 'candle-build',
+          include: ['tests/candle-build/**/*.test.mjs'],
+          environment: 'node',
+          fileParallelism: false,
+          testTimeout: 900000,
+          hookTimeout: 900000,
+          sequence: { groupOrder: 2 },
         },
       },
     ],

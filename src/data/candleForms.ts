@@ -5,6 +5,7 @@ export interface CandleForm {
   name: string; // 表示名
   h: number; // 高さの比（ランタン＝1）
   note: string; // 種類ごとの説明
+  img?: string; // 種類ごとの説明で使う写真の名前（src/assets/images/candle/ の form-lantern／form-mini）。ページ側で名前→画像を引き、無ければビルドを止める
 }
 
 export const CANDLE_FORMS: CandleForm[] = [
@@ -13,11 +14,13 @@ export const CANDLE_FORMS: CandleForm[] = [
     name: 'ランタン',
     h: 1,
     note: 'ティーキャンドルを中に入れて灯します。ティーキャンドル付き。',
+    img: 'form-lantern',
   },
   {
     code: 'MN',
     name: 'ミニキャンドル',
     h: 0.62,
     note: '香りつき・木の芯・約80g。そのまま火をつけます。',
+    img: 'form-mini',
   },
 ];

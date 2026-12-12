@@ -1,0 +1,24 @@
+---
+/** 「気になる」の箱。選べない物は箱を視覚的に隠し、「選べません」の文字だけ見せる（押せない＝disabled） */
+interface Props {
+  no: string;
+  selectable: boolean;
+  large?: boolean;
+}
+const { no, selectable, large = false } = Astro.props;
+---
+
+{selectable ? (
+  <label class:list={['cd-chk', { 'cd-lg': large }]}><input type="checkbox" data-wish={no} /> 気になる</label>
+) : (
+  <label class="cd-chk cd-chkoff"><input type="checkbox" data-wish={no} disabled class="cd-vh" /> 選べません</label>
+)}
+
+<style>
+  .cd-chk { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; color: var(--moon2); cursor: pointer; }
+  .cd-chk input { width: 18px; height: 18px; accent-color: var(--flame); margin: 0; cursor: pointer; }
+  .cd-chk input:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
+  .cd-lg { margin-top: 24px; font-size: 17px; }
+  .cd-chkoff { cursor: default; color: #8a948f; font-size: 13.5px; }
+  .cd-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

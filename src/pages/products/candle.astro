@@ -1,0 +1,764 @@
+---
+/**
+ * ボタニカルキャンドルの詳しいページ（/products/candle/）
+ * 記録・シリーズ・形・値段の表からビルドで全部作る（React は使わない）。動き（選ぶ・絞り込む・気になる）は下の script。
+ * 誤りがあればここでビルドを止める（assertCandles）。0点のときだけ警告を1行出して続ける。
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BreadcrumbSchema from '../../components/seo/BreadcrumbSchema.astro';
+import CandleTile from '../../components/candle/CandleTile.astro';
+import CandlePanel from '../../components/candle/CandlePanel.astro';
+import { makeVM } from '../../components/candle/vm';
+import { SITE_CONFIG } from '../../config/site';
+import { loadCandles } from '../../lib/candle/load';
+import { assertCandles } from '../../lib/candle/validate';
+import { formsWithItems, shelvesOf, sortItems, visibleSeries } from '../../lib/candle/order';
+import { PRICE_BOUNDARY, colorOptions, formOptions } from '../../lib/candle/filter';
+import { formatYen, priceOf } from '../../lib/candle/price';
+import type { CandleLedgerRow, CandlePriceRow } from '../../lib/candle/types';
+import { CANDLE_FORMS } from '../../data/candleForms';
+import { CANDLE_COLORS } from '../../data/candleColors';
+import candlePricesJson from '../../data/candlePrices.json';
+import candleNumbersJson from '../../data/candleNumbers.json';
+import heroImage from '../../assets/images/candle/hero.jpg';
+import driedPetals from '../../assets/images/candle/dried-petals.jpg';
+import lanternLit from '../../assets/images/candle/lantern-lit.jpg';
+import formLantern from '../../assets/images/candle/form-lantern.jpg';
+import formMini from '../../assets/images/candle/form-mini.jpg';
+
+const prices = candlePricesJson as CandlePriceRow[];
+const ledger = candleNumbersJson as CandleLedgerRow[];
+const { items, series } = await loadCandles();
+
+// 検査：誤りがあれば全部まとめて投げてビルドを止める。警告（選べる物が0点）は1行ずつ出して続ける
+const checked = assertCandles({ items, series, forms: CANDLE_FORMS, colors: CANDLE_COLORS, prices, ledger });
+for (const w of checked.warnings) console.warn(w);
+
+// 種類ごとの説明で使う写真：形の表の img（写真の名前）から引く。見つからなければ止める
+const FORM_IMAGES: Record<string, ImageMetadata> = { 'form-lantern': formLantern, 'form-mini': formMini };
+
+const ctx = { series, forms: CANDLE_FORMS };
+const shownSeries = visibleSeries(items, series) as typeof series;
+const rep = shownSeries.find((s) => s.rep === true);
+const seriesName = (id: string) => series.find((s) => s.id === id)?.name ?? id;
+const vmOf = (it: (typeof items)[number]) => makeVM(it, seriesName(it.series), CANDLE_FORMS, prices);
+const gridVMs = sortItems(items, ctx).map((it) => vmOf(it));
+const panelVMs = gridVMs.filter((v) => v.selectable);
+const hasItems = items.length > 0;
+const noneSelectable = checked.noSelectable;
+
+// 種類ごとの説明：1点以上ある形だけ
+const kinds = formsWithItems(items, CANDLE_FORMS).map((f) => {
+  const img = f.img ? FORM_IMAGES[f.img] : undefined;
+  if (!img) throw new Error(`形 ${f.code}: 説明用の写真の指定（img）が無い、または写真の名前 ${f.img ?? '(なし)'} が見つかりません`);
+  const row = prices.find((r) => r.form === f.code);
+  if (!row) throw new Error(`形 ${f.code}: 値段の表に行がありません`);
+  return {
+    form: f,
+    img,
+    label: row.size ? `${f.name}（${row.size}）` : f.name,
+    price: `${formatYen(row.yen)}（税込）`,
+  };
+});
+
+// 棚の見出しの値段（形の線ごとの先頭の物の値段）
+const lineYen = (it: (typeof items)[number]) => `${formatYen(priceOf(it, prices))}（税込）`;
+
+// 絞り込みの選択肢：実際にある物だけ。値段の文言は境目の定数から作る
+const filters = [
+  { key: 'price', label: '値段', opts: [['lo', `〜${formatYen(PRICE_BOUNDARY)}`], ['hi', `${formatYen(PRICE_BOUNDARY)}〜`]] as [string, string][] },
+  { key: 'form', label: '形', opts: formOptions(items, CANDLE_FORMS).map((f) => [f.code, f.name] as [string, string]) },
+  { key: 'color', label: '色', opts: colorOptions(items, CANDLE_COLORS).map((c) => [c.id, c.name] as [string, string]) },
+];
+const filterOrder = ['form', 'color', 'price'];
+filters.sort((a, b) => filterOrder.indexOf(a.key) - filterOrder.indexOf(b.key));
+
+// 動きに要る最小のデータ（絞り込みと並びの関数がそのまま使う形）
+const pageData = {
+  items: items.map((it) => ({ no: it.no, series: it.series, form: it.form, size: it.size, colors: it.colors, kind: it.kind, state: it.state, order: it.order })),
+  series: series.map((s) => ({ id: s.id, name: s.name, head: s.head, order: s.order, rep: s.rep })),
+  forms: CANDLE_FORMS.map((f) => ({ code: f.code, name: f.name, h: f.h, note: f.note })),
+  prices,
+};
+const pageJson = JSON.stringify(pageData).replace(/</g, '\\u003c');
+
+const TITLE = 'ボタニカルキャンドル | Farm Eolica (ファームエオリカ)';
+const LEAD = '昼のあいだに摘んで、乾かして、ロウに閉じ込めた、ストックの花のキャンドルです。夜、火を灯すと、花の色がロウを通して透けます。';
+const NOT_AN_ORDER = 'お問い合わせは購入のお申し込みではありません。在庫や送料を確かめてから、メールでご案内します。';
+const crumb = [
+  { name: 'ホーム', url: '/' },
+  { name: '商品・仕組みづくり', url: '/products' },
+  { name: 'キャンドル・ドライフラワー', url: '/products/dry-flower' },
+  { name: 'ボタニカルキャンドル', url: '/products/candle' },
+];
+---
+
+<Layout title={TITLE} description={LEAD} image={heroImage.src} ogType="website">
+  <BreadcrumbSchema items={crumb} />
+
+  <div class="cd-page" data-candle-page>
+    <div class="cd-day">
+      <div class="cd-wrap cd-crumb">
+        <Breadcrumb items={crumb} />
+      </div>
+
+      <div class="cd-wrap">
+        <header class="cd-hero">
+          <div>
+            <h1>ボタニカル<br />キャンドル</h1>
+            <p class="cd-lead">{LEAD}</p>
+            <p class="cd-sign">福島県浪江町　Farm Eolica 園主　関口 卓磨</p>
+          </div>
+          <div class="cd-ph">
+            <Image
+              src={heroImage}
+              alt="昼の光の中、木の台に重ねて置いた、麻ひもと札つきのボタニカルキャンドルランタン"
+              widths={[650, 1300]}
+              sizes="(max-width: 860px) 100vw, 650px"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        </header>
+
+        <section class="cd-story">
+          <h2>作った理由</h2>
+          <div>
+            <p class="cd-quote">捨てられるはずだった、<br />最初の一輪。</p>
+            <div class="cd-cols">
+              <p>ストックは、育てる途中でいちばん最初に咲く花（頂花〈ちょうか〉）を摘み取ります。市場には出せない花ですが、一輪ずつ見ると、とてもきれいなものもあります。</p>
+              <p>花農家として、捨てる花はできるだけ出したくない。そのまま捨ててしまうのは忍びなくて、別の形で残せないかと考えました。</p>
+              <p>摘んだ花は乾かしてドライフラワーにして、ロウに閉じ込めています。それがこのキャンドルです。</p>
+            </div>
+            <p class="cd-voice">一輪ずつ花を選び、ひとつずつ手で作っています。灯したときの光の透け方、ロウの流れた跡、小さな気泡。どれも表情が違います。作るたびに、花の色がいちばんきれいに残る形を探しています。</p>
+          </div>
+        </section>
+
+        <section class="cd-mat">
+          <div>
+            <h2>使っている材料</h2>
+            <dl>
+              <div class="cd-row"><dt>花</dt><dd>ストックの頂花。畑で摘んだものを、そのまま使います。</dd></div>
+              <div class="cd-row"><dt>乾かし方</dt><dd>フードドライヤーで、低い温度のまま時間をかけて乾かします。色が抜けないようにするためです。</dd></div>
+              <div class="cd-row"><dt>ロウ</dt><dd>パラフィンとステアリン酸を合わせたロウに、花を閉じ込めています。</dd></div>
+              <div class="cd-row"><dt>火のもと</dt><dd>ランタンは、ティーキャンドルを入れて灯します（ティーキャンドル付き）。ミニキャンドルは木の芯で、香りつき。そのまま火をつけます。</dd></div>
+            </dl>
+          </div>
+          <div class="cd-ph cd-ph-mat">
+            <Image src={driedPetals} alt="乾かしたストックの花" widths={[380, 760]} sizes="(max-width: 860px) 100vw, 380px" loading="lazy" />
+          </div>
+        </section>
+      </div>
+
+      <div class="cd-dusk"><div class="cd-wrap cd-dusk-in"><p>日が暮れたら、灯します。</p></div></div>
+    </div>
+
+    <div class="cd-night">
+      <div class="cd-wrap cd-night-in">
+        <section id="lineup" class="cd-lineup" aria-labelledby="cd-lh">
+          <h2 id="cd-lh">現在の販売中ラインナップ</h2>
+          {noneSelectable ? <p class="cd-none" data-candle-none>いま選べる物はありません。</p> : null}
+          {!noneSelectable ? <p class="cd-lede">色と世界観から選ぶか、値段・形・色で探せます。気になる物にチェックを付けると、まとめて問い合わせられます。</p> : null}
+
+          {hasItems ? (
+            <Fragment>
+              {rep ? (
+                <div class="cd-rep">
+                  <div>
+                    <div class="cd-im"><Image src={rep.cover} alt={`${rep.name}のイメージ写真`} widths={[560, 1120]} sizes="(max-width: 860px) 100vw, 560px" loading="lazy" /></div>
+                  </div>
+                  <div>
+                    <p class="cd-lb">代表作</p>
+                    <div class="cd-nm"><b>{rep.name}</b><span>{rep.yomi}</span></div>
+                    <p class="cd-ds">{rep.desc}</p>
+                    <button class="cd-lk" type="button" data-open-series={rep.id} data-js-only hidden>{rep.name}の中を見る →</button>
+                  </div>
+                </div>
+              ) : null}
+
+              <div class="cd-entabs" role="tablist" aria-label="探し方" data-js-only hidden>
+                <button type="button" role="tab" data-e="1" id="cd-t1" aria-controls="cd-e1" aria-selected="true">色と世界観から選ぶ</button>
+                <button type="button" role="tab" data-e="2" id="cd-t2" aria-controls="cd-e2" aria-selected="false">値段・形・色で探す</button>
+              </div>
+
+              <div id="cd-e1" role="tabpanel" aria-labelledby="cd-t1" data-e-panel="1">
+                <div class="cd-pick" data-candle-pick data-js-only hidden>
+                  {shownSeries.map((s) => (
+                    <button class="cd-card" type="button" data-open-series={s.id}>
+                      <div class="cd-im"><Image src={s.cover} alt={`${s.name}のイメージ写真`} widths={[340, 680]} sizes="(max-width: 860px) 78vw, 340px" loading="lazy" /></div>
+                      <div class="cd-nm"><b>{s.name}</b><span>{s.yomi}</span></div>
+                      <p class="cd-ds">{s.desc}</p>
+                      <span class="cd-go">この世界観の中を見る →</span>
+                    </button>
+                  ))}
+                </div>
+                <div data-candle-view>
+                  <div class="cd-vhead" data-view-head data-js-only hidden>
+                    <button class="cd-back" type="button" data-back>シリーズ選びに戻る</button>
+                    <div class="cd-stabs">
+                      {shownSeries.map((s) => (
+                        <button type="button" data-open-series={s.id} aria-current="false">{s.name}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div data-candle-shelves>
+                    {shownSeries.map((s) => (
+                      <div class="cd-sblock" data-series={s.id}>
+                        <p class="cd-sname">{s.name}<span>{s.yomi}</span></p>
+                        <p class="cd-sdesc">{s.desc}</p>
+                        {shelvesOf(items, s.id, ctx).map((shelf) => {
+                          const form = CANDLE_FORMS.find((f) => f.code === shelf.form)!;
+                          return (
+                            <div class="cd-fblock" data-form={shelf.form}>
+                              <h3 class="cd-kh">{form.name}<small>{lineYen(shelf.items[0])}</small></h3>
+                              <div class="cd-rack">
+                                <div class="cd-srow" style={`--m:${form.h}`}>
+                                  {shelf.items.map((it) => <CandleTile vm={vmOf(it)} variant="shelf" />)}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div id="cd-e2" role="tabpanel" aria-labelledby="cd-t2" data-e-panel="2">
+                <dl class="cd-flt" data-js-only hidden>
+                  {filters.map((g) => (
+                    <div class="cd-fg">
+                      <dt>{g.label}</dt>
+                      <dd>
+                        <button type="button" data-flt={g.key} data-v="" aria-pressed="true">すべて</button>
+                        {g.opts.map(([v, name]) => <button type="button" data-flt={g.key} data-v={v} aria-pressed="false">{name}</button>)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p class="cd-cnt" data-count aria-live="polite" data-js-only hidden></p>
+                <div class="cd-gr" data-candle-grid>
+                  {gridVMs.map((vm) => <CandleTile vm={vm} variant="grid" />)}
+                </div>
+                <p class="cd-empty" data-candle-empty hidden>該当する物はありません。</p>
+              </div>
+
+              {panelVMs.length > 0 ? <CandlePanel items={panelVMs} /> : null}
+            </Fragment>
+          ) : null}
+        </section>
+
+        {kinds.length > 0 ? (
+          <section class="cd-kinds" aria-labelledby="cd-kh">
+            <h2 id="cd-kh">種類ごとの説明</h2>
+            <div>
+              <div class="cd-kstage">
+                {kinds.map((k) => (
+                  <div class:list={['cd-kcol', { 'cd-s': k.form.h < 1 }]} style={`--h:${k.form.h}`}>
+                    <span class="cd-ksp"><Image src={k.img} alt={k.form.name} widths={[240, 480]} sizes="240px" loading="lazy" /></span>
+                    <span class="cd-knm">{k.label}</span>
+                    <span class="cd-kp">{k.price}</span>
+                    <span class="cd-kt">{k.form.note}</span>
+                  </div>
+                ))}
+              </div>
+              <div class="cd-knotes">
+                {kinds.map((k) => <p><b>{k.label}</b>　{k.form.note}</p>)}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <section class="cd-lit">
+          <div class="cd-ph cd-ph-lit">
+            <Image class="cd-dark" src={lanternLit} alt="火を灯したランタン" widths={[520, 1040]} sizes="(max-width: 860px) 100vw, 520px" loading="lazy" />
+          </div>
+          <div>
+            <h2>灯して、眺める</h2>
+            <p>ランタンは、ティーキャンドルを入れて火をつけます。花の色が、ロウを通ってやわらかく広がります。</p>
+            <p>ミニキャンドルは、木の芯にそのまま火をつけます。香りつきです。</p>
+            <p>火を灯さない日も、そのまま飾れます。</p>
+          </div>
+        </section>
+
+        <section class="cd-care">
+          <h2>取扱いの注意</h2>
+          <ol>
+            <li>火をつけている間は、そばを離れないでください。</li>
+            <li>燃えやすい物の近くや、風の当たる所では使わないでください。</li>
+            <li>中の花の色は、少しずつあせていきます。</li>
+          </ol>
+        </section>
+
+        <section class="cd-send">
+          <h2>お届け</h2>
+          <p>お届け方法と送料は、お問い合わせのときにご相談ください。</p>
+        </section>
+
+        <section class="cd-ask2">
+          <h2>お問い合わせ</h2>
+          <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer">公式LINEで聞く <span>メッセージを送る →</span></a>
+          <a href="/contact">問い合わせフォームで聞く <span>フォームを開く →</span></a>
+        </section>
+      </div>
+    </div>
+
+    <div class="cd-bar" data-wish-bar hidden>
+      <span>気になる物 <b data-wish-count>0</b>点</span>
+      <span aria-hidden="true">｜</span>
+      <a href="/contact?type=purchase&candle=" data-ask-many>まとめて問い合わせる</a>
+      <span class="cd-bar-note">{NOT_AN_ORDER}</span>
+    </div>
+  </div>
+
+  {hasItems ? <script is:inline type="application/json" id="candle-data" set:html={pageJson} /> : null}
+</Layout>
+
+<style>
+  .cd-page {
+    --paper: #F2F2F0; --ink: #33291F; --soil: #4A3B32; --green: #005243; --gray: #7D7B77; --line-day: #cfccc6;
+    --night: #17211D; --night2: #1F2C27; --night-line: #3A4A43; --moon: #E8E6E3; --moon2: #B8B6B2;
+    --flame: #E3A35F; --shelf-line: #7F9088; --frame: #55675F; --u: 300px;
+    font-family: 'Shippori Mincho', serif; color: var(--ink); font-size: 17px; line-height: 1.9;
+  }
+  .cd-page :global([hidden]) { display: none !important; }
+  .cd-page button:focus-visible, .cd-page a:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
+  .cd-page :global(img) { display: block; max-width: 100%; }
+  .cd-wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+  /* ===== 昼 ===== */
+  .cd-day { background: var(--paper); }
+  .cd-crumb { padding-top: 128px; }
+  .cd-hero { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding: 28px 0 96px; align-items: end; }
+  .cd-hero h1 { font-size: clamp(38px, 5.4vw, 68px); line-height: 1.14; margin: 0 0 36px; font-weight: 600; color: var(--soil); letter-spacing: .02em; }
+  .cd-lead { font-size: 21px; line-height: 2; max-width: 25em; margin: 0; }
+  .cd-sign { margin: 28px 0 0; font-size: 15px; color: var(--gray); }
+  .cd-ph { overflow: hidden; }
+  .cd-hero .cd-ph { aspect-ratio: 4 / 5; margin-bottom: -8px; }
+  .cd-ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cd-hero .cd-ph :global(img) { object-position: 50% 52%; }
+
+  .cd-story { display: grid; grid-template-columns: 3fr 8fr; gap: 56px; padding: 40px 0 100px; }
+  .cd-story h2 { margin: 0; font-size: 15px; font-weight: 500; color: var(--green); letter-spacing: .2em; writing-mode: vertical-rl; border-right: 1px solid var(--green); padding-right: 14px; height: max-content; }
+  .cd-quote { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.5; font-weight: 600; color: var(--soil); margin: 0 0 44px; }
+  .cd-cols { columns: 2; column-gap: 44px; font-size: 17px; }
+  .cd-cols p { margin: 0 0 1.4em; break-inside: avoid; }
+  .cd-voice { margin: 10px 0 0 12%; font-size: 18px; }
+
+  .cd-mat { display: grid; grid-template-columns: 5fr 3fr; gap: 72px; padding: 0 0 130px; align-items: start; }
+  .cd-mat h2 { font-size: 34px; margin: 0 0 30px; color: var(--soil); font-weight: 600; }
+  .cd-mat dl { margin: 0; border-top: 2px solid var(--soil); }
+  .cd-row { display: grid; grid-template-columns: 7.5em 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line-day); }
+  .cd-mat dt { font-weight: 600; color: var(--green); font-size: 18px; }
+  .cd-mat dd { margin: 0; font-size: 17px; }
+  .cd-ph-mat { aspect-ratio: 3 / 4.6; margin-top: 60px; }
+
+  /* ===== 日暮れ（昼から夜へ・1回だけ） ===== */
+  .cd-dusk { height: 340px; background: linear-gradient(180deg, #F2F2F0 0%, #DCCFBF 22%, #8B7765 48%, #3C3A34 72%, #17211D 100%); position: relative; }
+  .cd-dusk-in { position: relative; height: 100%; }
+  .cd-dusk p { position: absolute; left: 32px; right: 0; bottom: 46px; margin: 0; font-size: clamp(22px, 3vw, 34px); color: var(--moon); letter-spacing: .08em; }
+
+  /* ===== 夜（共通フッターの緑までつながる） ===== */
+  .cd-night { background: var(--night); color: var(--moon); position: relative; overflow: hidden; }
+  .cd-night::before { content: ""; position: absolute; left: 50%; top: 140px; width: 1100px; height: 900px; transform: translateX(-50%); background: radial-gradient(ellipse closest-side at 50% 50%, rgba(227, 163, 95, .13), transparent 100%); pointer-events: none; }
+  .cd-night-in { position: relative; padding-top: 20px; }
+  .cd-night h2 { font-size: clamp(30px, 4vw, 46px); margin: 0 0 10px; font-weight: 600; }
+  .cd-lede { margin: 0 0 48px; color: var(--moon2); font-size: 17px; }
+  .cd-none { margin: 0 0 48px; color: var(--moon2); font-size: 18px; }
+  .cd-lineup, .cd-entabs, .cd-vhead { scroll-margin-top: 120px; }
+
+  /* 代表作 */
+  .cd-rep { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: end; margin: 0 0 84px; }
+  .cd-im { aspect-ratio: 4 / 3; padding: 6px; border: 1px solid var(--frame); overflow: hidden; }
+  .cd-im :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cd-lb { margin: 0 0 6px; color: var(--flame); font-size: 15px; letter-spacing: .16em; }
+  .cd-nm { display: flex; align-items: baseline; gap: 16px; border-top: 1px solid var(--night-line); padding-top: 16px; }
+  .cd-nm b { font-size: clamp(40px, 5vw, 60px); line-height: 1; font-weight: 600; }
+  .cd-nm span { color: var(--flame); font-size: 16px; letter-spacing: .12em; }
+  .cd-ds { margin: 12px 0 0; color: var(--moon2); font-size: 17px; line-height: 1.85; }
+  .cd-lk { background: none; border: 0; border-bottom: 1px solid var(--flame); color: var(--flame); font: inherit; font-size: 16.5px; padding: 0 0 3px; margin-top: 18px; cursor: pointer; }
+  .cd-lk:hover { color: #F4C48F; border-color: #F4C48F; }
+
+  /* 入口の切り替え */
+  .cd-entabs { display: flex; flex-wrap: wrap; gap: 6px 36px; border-bottom: 1px solid var(--night-line); margin: 0 0 40px; }
+  .cd-entabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: #8a948f; font: inherit; font-size: 21px; font-weight: 600; padding: 0 0 10px; margin-bottom: -1px; cursor: pointer; }
+  .cd-entabs button[aria-selected="true"] { color: var(--moon); border-color: var(--flame); }
+
+  /* 入口①：シリーズ選び */
+  .cd-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  .cd-card { display: flex; flex-direction: column; justify-content: flex-start; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+  .cd-card .cd-im { aspect-ratio: 4 / 5; padding: 5px; }
+  .cd-card :global(img) { transition: transform .8s; }
+  .cd-card:hover :global(img) { transform: scale(1.03); }
+  .cd-card:hover .cd-im, .cd-card:focus-visible .cd-im { border-color: #9AABA3; }
+  .cd-card .cd-nm { margin-top: 16px; gap: 14px; padding-top: 14px; }
+  .cd-card .cd-nm b { font-size: clamp(30px, 3.4vw, 42px); }
+  .cd-card .cd-nm span { font-size: 15px; }
+  .cd-card .cd-ds { margin-top: 8px; font-size: 15.5px; line-height: 1.8; }
+  .cd-go { align-self: flex-start; margin-top: 10px; color: var(--flame); font-size: 15.5px; border-bottom: 1px solid var(--flame); }
+
+  /* 1本線の棚（形ごとに1本） */
+  .cd-vhead { display: flex; flex-wrap: wrap; gap: 8px 34px; align-items: baseline; margin-bottom: 34px; }
+  .cd-back { background: none; border: 0; color: var(--moon2); font: inherit; font-size: 16px; cursor: pointer; border-bottom: 1px solid var(--night-line); padding: 0 0 2px; }
+  .cd-stabs { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+  .cd-stabs button { background: none; border: 0; font: inherit; font-size: 30px; font-weight: 600; color: #8a948f; cursor: pointer; padding: 0 0 4px; border-bottom: 2px solid transparent; }
+  .cd-stabs button[aria-current="true"] { color: var(--moon); border-color: var(--flame); }
+  .cd-sname { margin: 0 0 6px; font-size: 30px; font-weight: 600; color: var(--moon); }
+  .cd-sname span { margin-left: 14px; color: var(--flame); font-size: 15px; letter-spacing: .12em; }
+  .cd-sdesc { margin: 0 0 36px; color: var(--moon2); font-size: 16.5px; }
+  .cd-js .cd-sname { display: none; }
+  .cd-js .cd-sdesc { margin-top: -10px; }
+  .cd-sblock + .cd-sblock { margin-top: 72px; }
+  .cd-kh { margin: 44px 0 18px; font-size: 20px; font-weight: 600; color: var(--moon); }
+  .cd-kh small { font-size: 14.5px; font-weight: 400; color: var(--moon2); margin-left: 14px; }
+  .cd-rack { overflow-x: auto; padding: 0 0 14px; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; }
+  .cd-srow { position: relative; display: flex; gap: 34px; align-items: flex-start; width: max-content; min-width: 100%; }
+  .cd-srow::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--m) * var(--u)); height: 2px; background: var(--shelf-line); }
+
+  /* 入口②：絞り込み＋一覧 */
+  .cd-flt { display: grid; gap: 14px; margin: 0 0 36px; }
+  .cd-fg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+  .cd-fg dt { width: 3.2em; color: var(--moon2); font-size: 15px; }
+  .cd-fg dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .cd-fg button { background: none; border: 0; border-bottom: 1px solid transparent; color: #9aa5a0; font: inherit; font-size: 16.5px; padding: 0 0 2px; cursor: pointer; }
+  .cd-fg button[aria-pressed="true"] { color: var(--moon); border-color: var(--flame); }
+  .cd-cnt { margin: 0 0 22px; color: var(--moon2); font-size: 15px; }
+  .cd-gr { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 44px 30px; }
+  .cd-empty { color: var(--moon2); }
+
+  /* 種類ごとの説明：同じ線の上に実物の比で */
+  .cd-kinds { margin: 110px 0 0; display: grid; grid-template-columns: 4fr 8fr; gap: 56px; align-items: start; --u: 340px; }
+  .cd-kinds h2 { font-size: 28px; margin: 0; }
+  .cd-kstage { display: flex; gap: 48px; align-items: flex-start; position: relative; width: max-content; max-width: 100%; }
+  .cd-kstage::after { content: ""; position: absolute; left: 0; right: 0; top: var(--u); height: 2px; background: var(--shelf-line); }
+  .cd-kcol { position: relative; z-index: 1; display: block; min-width: 150px; width: calc(var(--h) * var(--u) * .8); }
+  .cd-ksp { display: block; box-sizing: border-box; width: 100%; height: calc(var(--h) * var(--u)); margin-top: calc((1 - var(--h)) * var(--u)); padding: 5px; border: 1px solid var(--frame); overflow: hidden; }
+  .cd-ksp :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cd-knm { display: block; margin-top: 16px; font-size: 20px; font-weight: 600; line-height: 1.5; }
+  .cd-kp { display: block; font-size: 19px; color: var(--flame); }
+  .cd-kt { display: block; margin-top: 6px; color: var(--moon2); font-size: 16px; line-height: 1.8; }
+  .cd-s .cd-kt { max-width: 11em; }
+  .cd-knotes { display: none; margin-top: 22px; }
+  .cd-knotes p { margin: 0 0 .7em; font-size: 16px; color: var(--moon2); line-height: 1.8; }
+  .cd-knotes b { color: var(--moon); font-weight: 600; }
+
+  .cd-lit { display: grid; grid-template-columns: 5fr 6fr; gap: 60px; margin-top: 140px; align-items: center; }
+  .cd-ph-lit { aspect-ratio: 4 / 5; }
+  /* 灯して、眺める：写真の周りを夜の地になじませる */
+  .cd-dark { mix-blend-mode: lighten; -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse closest-side at 50% 50%, #000 52%, transparent 100%); }
+  .cd-lit h2 { margin-bottom: 22px; }
+  .cd-lit p { margin: 0 0 1.2em; font-size: 18px; }
+
+  .cd-care { margin-top: 130px; display: grid; grid-template-columns: 3fr 7fr; gap: 60px; }
+  .cd-care h2 { font-size: 28px; }
+  .cd-care ol { margin: 0; padding: 0; list-style: none; counter-reset: c; border-top: 1px solid var(--night-line); }
+  .cd-care li { counter-increment: c; padding: 20px 0 20px 58px; border-bottom: 1px solid var(--night-line); position: relative; font-size: 18px; }
+  .cd-care li::before { content: counter(c); position: absolute; left: 0; top: 14px; font-family: 'Cinzel', serif; font-size: 30px; color: var(--flame); }
+
+  .cd-send { margin-top: 110px; display: grid; grid-template-columns: 3fr 7fr; gap: 60px; }
+  .cd-send h2 { font-size: 28px; }
+  .cd-send p { margin: 0; font-size: 19px; }
+
+  .cd-ask2 { margin: 120px 0 0; padding-bottom: 90px; }
+  .cd-ask2 h2 { margin-bottom: 34px; }
+  .cd-ask2 a { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--night-line); text-decoration: none; color: inherit; font-size: 26px; font-weight: 600; transition: padding .25s, color .25s; }
+  .cd-ask2 a:last-child { border-bottom: 1px solid var(--night-line); }
+  .cd-ask2 a:hover { padding-left: 14px; color: var(--flame); }
+  .cd-ask2 a span { color: var(--flame); font-size: 16px; font-weight: 400; }
+
+  /* 気になる物の帯（script が body の直下へ移す。移っても崩れないよう、色は自分で持つ） */
+  .cd-bar { --flame: #E3A35F; --moon: #E8E6E3; --moon2: #B8B6B2; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #0F1714; border-top: 1px solid var(--flame); color: var(--moon); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 14px; padding: 11px 16px; font-family: 'Shippori Mincho', serif; font-size: 16px; line-height: 1.6; }
+  .cd-bar[hidden] { display: none; }
+  .cd-bar a { color: var(--flame); text-decoration: none; border-bottom: 1px solid var(--flame); }
+  .cd-bar a:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; }
+  .cd-bar-note { flex-basis: 100%; text-align: center; font-size: 12.5px; color: var(--moon2); }
+
+  @media (max-width: 860px) {
+    .cd-page { font-size: 16.5px; --u: 184px; }
+    .cd-wrap { padding: 0 22px; }
+    .cd-crumb { padding-top: 112px; }
+    .cd-hero { grid-template-columns: 1fr; gap: 30px; padding-bottom: 60px; }
+    .cd-hero .cd-ph { order: -1; aspect-ratio: 1 / 1.08; margin: 0 -22px; }
+    .cd-lead { font-size: 19px; }
+    .cd-story, .cd-mat, .cd-lit, .cd-care, .cd-send { grid-template-columns: 1fr; gap: 26px; }
+    .cd-story { padding-bottom: 64px; }
+    .cd-story h2 { writing-mode: horizontal-tb; border-right: 0; border-bottom: 1px solid var(--green); padding: 0 0 8px; width: max-content; }
+    .cd-cols { columns: 1; }
+    .cd-voice { margin-left: 0; }
+    .cd-mat { padding-bottom: 80px; }
+    .cd-row { grid-template-columns: 5.5em 1fr; gap: 14px; }
+    .cd-ph-mat { aspect-ratio: 4 / 3; margin-top: 0; order: -1; }
+    .cd-dusk { height: 240px; }
+    .cd-dusk p { left: 22px; }
+    .cd-night h2 { font-size: 26px; }
+    .cd-rep { grid-template-columns: 1fr; gap: 20px; margin-bottom: 56px; }
+    .cd-entabs { gap: 6px 22px; }
+    .cd-entabs button { font-size: 17px; }
+    .cd-pick { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; gap: 16px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 14px; }
+    .cd-rack { margin: 0 -22px; padding: 0 22px 14px; }
+    .cd-srow { gap: 16px; }
+    .cd-stabs button { font-size: 24px; }
+    .cd-gr { grid-template-columns: repeat(2, 1fr); gap: 30px 16px; }
+    .cd-fg dt { width: 100%; }
+    .cd-kinds { grid-template-columns: 1fr; gap: 28px; margin-top: 80px; --u: 220px; }
+    .cd-kstage { gap: 16px; }
+    .cd-knm { font-size: 16px; white-space: nowrap; }
+    .cd-kp { font-size: 15px; white-space: nowrap; }
+    .cd-kcol { min-width: 150px; }
+    .cd-kt { display: none; }
+    .cd-knotes { display: block; }
+    .cd-lit { margin-top: 90px; }
+    .cd-care { margin-top: 90px; }
+    .cd-send { margin-top: 80px; }
+    .cd-ask2 a { font-size: 22px; flex-wrap: wrap; }
+    .cd-bar { font-size: 14.5px; gap: 2px 10px; padding: 10px 12px; }
+  }
+</style>
+
+<script>
+  import { buildCandleContactUrl, makeWish, WISH_KEY } from '../../lib/contact/candle';
+  import type { StorageLike } from '../../lib/contact/candle';
+  import { filterItems } from '../../lib/candle/filter';
+  import type { PriceBucket } from '../../lib/candle/filter';
+  import type { CandleItem, CandlePriceRow, CandleSeries } from '../../lib/candle/types';
+  import type { CandleForm } from '../../data/candleForms';
+
+  interface PageData {
+    items: CandleItem[];
+    series: CandleSeries[];
+    forms: CandleForm[];
+    prices: CandlePriceRow[];
+  }
+
+  function boot(): void {
+    const root = document.querySelector<HTMLElement>('[data-candle-page]');
+    const dataEl = document.getElementById('candle-data');
+    if (!root || !dataEl || !dataEl.textContent) return;
+    const data = JSON.parse(dataEl.textContent) as PageData;
+    const ctx = { series: data.series, forms: data.forms, prices: data.prices };
+
+    const all = <T extends HTMLElement>(sel: string): T[] => Array.from(root.querySelectorAll<T>(sel));
+    const one = <T extends HTMLElement>(sel: string): T | null => root.querySelector<T>(sel);
+    const behavior = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+    const entabs = one('.cd-entabs');
+    const viewHead = one('[data-view-head]');
+    const tabs = all('[data-e]');
+    const ePanels = all('[data-e-panel]');
+    const pick = one('[data-candle-pick]');
+    const view = one('[data-candle-view]');
+    const blocks = all('[data-candle-shelves] [data-series]');
+    const headTabs = all('[data-view-head] [data-open-series]');
+    const gridTiles = all('[data-candle-grid] [data-no]');
+    const count = one('[data-count]');
+    const empty = one('[data-candle-empty]');
+    const panel = one('[data-candle-panel]');
+    const panelPhotos = all('[data-panel-photos]');
+    const panelInfos = all('[data-panel-info]');
+    const bar = one('[data-wish-bar]');
+    if (!entabs || !viewHead || !pick || !view || !count || !empty || !bar) return;
+
+    // ---- 動き出した印：ここから、スクリプトが無いと使えない部品を出し、棚をシリーズ選びの形にする
+    root.classList.add('cd-js');
+    all('[data-js-only]').forEach((el) => { el.hidden = false; });
+
+    // ---- 選んだ1点
+    let sel: string | null = null;
+    let entrance: 1 | 2 = 1;
+
+    const readHash = (): string => {
+      try {
+        return decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return '';
+      }
+    };
+    const setHash = (no: string | null): void => {
+      try {
+        if (no) history.replaceState(null, '', location.pathname + location.search + '#' + encodeURIComponent(no));
+        else if (data.items.some((i) => i.no === readHash())) history.replaceState(null, '', location.pathname + location.search);
+      } catch {
+        /* 住所を書き換えられない環境では、選ぶだけ */
+      }
+    };
+    const setPhoto = (no: string, k: number): void => {
+      const el = panelPhotos.find((e) => e.dataset.panelPhotos === no);
+      if (!el) return;
+      el.querySelectorAll<HTMLElement>('[data-panel-big]').forEach((img, i) => { img.hidden = i !== k; });
+      el.querySelectorAll<HTMLElement>('[data-thumb]').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.thumb) === k)));
+    };
+    const markOn = (): void => {
+      root.querySelectorAll<HTMLElement>('[data-no]').forEach((t) => t.classList.toggle('cd-on', sel !== null && t.dataset.no === sel));
+      root.querySelectorAll<HTMLElement>('[data-choose]').forEach((b) => b.setAttribute('aria-pressed', String(sel !== null && b.dataset.choose === sel)));
+    };
+    const select = (no: string | null): void => {
+      sel = no;
+      if (panel) {
+        panel.hidden = no === null;
+        if (no !== null) {
+          panelPhotos.forEach((e) => { e.hidden = e.dataset.panelPhotos !== no; });
+          panelInfos.forEach((e) => { e.hidden = e.dataset.panelInfo !== no; });
+          setPhoto(no, 0);
+        }
+      }
+      setHash(no);
+      markOn();
+    };
+
+    // ---- 入口の切り替え
+    const enter = (n: 1 | 2): void => {
+      entrance = n;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.e === String(n))));
+      ePanels.forEach((p) => { p.hidden = p.dataset.ePanel !== String(n); });
+    };
+    const showPick = (): void => {
+      pick.hidden = false;
+      view.hidden = true;
+    };
+
+    // ---- 絞り込み
+    const flt: Record<string, string> = { form: '', color: '', price: '' };
+    const applyFilter = (): void => {
+      const hits = filterItems(
+        data.items,
+        {
+          forms: flt.form ? [flt.form] : [],
+          colors: flt.color ? [flt.color] : [],
+          prices: flt.price ? [flt.price as PriceBucket] : [],
+        },
+        ctx,
+      );
+      const set = new Set(hits.map((i) => i.no));
+      gridTiles.forEach((t) => { t.hidden = !set.has(t.dataset.no ?? ''); });
+      count.textContent = `${hits.length}点`;
+      empty.hidden = hits.length !== 0;
+      if (sel !== null && entrance === 2 && !set.has(sel)) select(null);
+    };
+
+    const setEntrance = (n: 1 | 2): void => {
+      enter(n);
+      select(null);
+      if (n === 1) showPick();
+      else applyFilter();
+    };
+    const openSeries = (id: string, scroll: boolean): void => {
+      enter(1);
+      pick.hidden = true;
+      view.hidden = false;
+      blocks.forEach((b) => { b.hidden = b.dataset.series !== id; });
+      headTabs.forEach((b) => b.setAttribute('aria-current', String(b.dataset.openSeries === id)));
+      const block = blocks.find((b) => b.dataset.series === id);
+      const first = block?.querySelector<HTMLElement>('[data-no]:not([data-off])') ?? null;
+      select(first ? first.dataset.no ?? null : null);
+      // 見出しまで戻すと開いた棚が画面の外に残るので、棚の頭（シリーズの切り替え）へ送る
+      if (scroll) viewHead.scrollIntoView({ block: 'start', behavior: behavior() });
+    };
+
+    // ---- 気になる
+    let ls: StorageLike | null = null;
+    try {
+      ls = window.localStorage;
+    } catch {
+      ls = null;
+    }
+    let wish = makeWish(ls);
+    const countEl = bar.querySelector<HTMLElement>('[data-wish-count]');
+    const many = bar.querySelector<HTMLAnchorElement>('a[data-ask-many]');
+    const fitBar = (): void => {
+      document.body.style.paddingBottom = bar.hidden ? '' : `${bar.offsetHeight}px`;
+    };
+    const syncWish = (): void => {
+      const held = wish.list();
+      root.querySelectorAll<HTMLInputElement>('input[data-wish]').forEach((b) => {
+        b.checked = !b.disabled && held.includes(b.dataset.wish ?? '');
+      });
+      if (countEl) countEl.textContent = String(held.length);
+      const url = buildCandleContactUrl(held);
+      if (many && url) many.setAttribute('href', url);
+      bar.hidden = held.length === 0;
+      fitBar();
+    };
+    const reloadWish = (): void => {
+      if (ls) wish = makeWish(ls);
+      syncWish();
+    };
+    // 帯は固定表示。main の中のままだと後ろのフッターに隠れるので body の直下へ移す
+    document.body.appendChild(bar);
+
+    // ---- 操作
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const choose = t.closest<HTMLButtonElement>('[data-choose]');
+      if (choose) {
+        if (choose.disabled) return;
+        select(choose.dataset.choose ?? null);
+        panel?.scrollIntoView({ block: 'nearest', behavior: behavior() });
+        return;
+      }
+      const thumb = t.closest<HTMLElement>('[data-thumb]');
+      if (thumb) {
+        const no = thumb.closest<HTMLElement>('[data-panel-photos]')?.dataset.panelPhotos;
+        if (no) setPhoto(no, Number(thumb.dataset.thumb));
+        return;
+      }
+      const open = t.closest<HTMLElement>('[data-open-series]');
+      if (open) {
+        openSeries(open.dataset.openSeries ?? '', true);
+        return;
+      }
+      if (t.closest('[data-back]')) {
+        setEntrance(1);
+        entabs.scrollIntoView({ block: 'start', behavior: behavior() });
+        return;
+      }
+      const tab = t.closest<HTMLElement>('[data-e]');
+      if (tab) {
+        setEntrance(tab.dataset.e === '2' ? 2 : 1);
+        return;
+      }
+      const f = t.closest<HTMLElement>('[data-flt]');
+      if (f) {
+        const key = f.dataset.flt ?? '';
+        flt[key] = f.dataset.v ?? '';
+        root.querySelectorAll<HTMLElement>(`[data-flt="${key}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === f)));
+        applyFilter();
+      }
+    });
+    root.addEventListener('change', (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLInputElement>('input[data-wish]');
+      if (!c) return;
+      const no = c.dataset.wish ?? '';
+      if (c.checked) wish.add(no);
+      else wish.remove(no);
+      syncWish();
+    });
+    window.addEventListener('pageshow', reloadWish);
+    window.addEventListener('storage', (e) => {
+      if (e.key === null || e.key === WISH_KEY) reloadWish();
+    });
+    window.addEventListener('resize', fitBar);
+
+    // ---- 最初の形：シリーズ選び。住所の後ろに番号があれば、その物のシリーズの棚を開く
+    enter(1);
+    showPick();
+    if (panel) panel.hidden = true;
+    syncWish();
+    const target = data.items.find((i) => i.no === readHash());
+    if (target) {
+      openSeries(target.series, false);
+      const selectable = all('[data-panel-info]').some((p) => p.dataset.panelInfo === target.no);
+      if (selectable) select(target.no);
+      else select(null);
+      requestAnimationFrame(() => {
+        const el = selectable ? panel : viewHead;
+        el?.scrollIntoView({ block: 'start', behavior: 'auto' });
+      });
+    }
+  }
+
+  boot();
+</script>

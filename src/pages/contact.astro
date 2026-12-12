@@ -4,14 +4,13 @@ import { SITE_CONFIG } from '../config/site';
 import PlainHero from '../components/PlainHero.astro';
 import PageShell from '../components/products/catalog/PageShell.astro';
 import ContactForm from '../components/ContactForm';
-import { getCollection } from 'astro:content';
+import { loadCandles } from '../lib/candle/load';
 import { CANDLE_FORMS } from '../data/candleForms';
 import candlePrices from '../data/candlePrices.json';
 import { buildCandidates } from '../lib/contact/candle';
 
 // 問い合わせの「気になる物」の候補一覧（番号・題・値段・選べるか）。キャンドルの記録が0件なら空
-const candleItems = (await getCollection('candles')).map((e) => ({ ...e.data, folder: e.id }));
-const candleSeries = (await getCollection('candle-series')).map((e) => ({ ...e.data, id: e.id }));
+const { items: candleItems, series: candleSeries } = await loadCandles();
 const candles = buildCandidates(candleItems, candleSeries, CANDLE_FORMS, candlePrices);
 
 const methods = [
