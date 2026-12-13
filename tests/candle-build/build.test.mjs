@@ -616,6 +616,23 @@ describe('まとめページ /products/dry-flower/（段5・A-B1 の出力）', 
     expect(new Set(imgs.map((i) => i.getAttribute('src'))).size).toBe(3);
     for (const i of imgs) expect(squash(i.getAttribute('alt') ?? '').length).toBeGreaterThan(0);
   });
+
+  // 12/14 に実際に起きた：商品ページと同じ中身の写真をまとめページで使うと、組み立ての道具が元の写真を消し、商品ページの写真が欠ける
+  test('I-15 まとめページの写真のせいで、ほかのページの写真が欠けない（全ページの /_astro/ の写真が実在する）', () => {
+    // 段5より前から欠けている2枚（トルコギキョウのロスフラワー2ページ。キャンドルとは別の話）だけは名指しで外す。直ったら消す
+    const KNOWN = [/\/sub5\.[^/]*\.jpg$/, /\/hero\.DWM8rSgV\.jpg$/];
+    const missing = new Map();
+    let seen = 0;
+    for (const f of walkFiles(b1.outDir).filter((x) => x.endsWith('.html'))) {
+      for (const [u] of fs.readFileSync(f, 'utf8').matchAll(/\/_astro\/[^"'\s)<>\\&,]+\.(?:jpe?g|png|webp|avif|svg)/g)) {
+        seen++;
+        if (exists(b1.outDir, decodeURIComponent(u.slice(1))) || KNOWN.some((k) => k.test(u))) continue;
+        missing.set(u, path.relative(b1.outDir, f));
+      }
+    }
+    expect(seen, '写真の参照が少なすぎる（空の緑を防ぐ）').toBeGreaterThan(100);
+    expect([...missing]).toEqual([]);
+  });
 });
 
 // ---------------------------------------------------------------- D 花に混ざらない
