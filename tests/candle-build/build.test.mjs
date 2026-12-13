@@ -9,6 +9,7 @@ import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { jaAreas, enAreas, plain } from '../english_version/helpers/products_compare.mjs';
 import { createWorkCopy, SAMPLE_RECORDS, SAMPLE_SERIES, SAMPLE_PRICES, walkFiles, REPO_ROOT } from './helpers/work_copy.mjs';
 
 // ---------------------------------------------------------------- 手で書いた期待（取り決めの表・付録 A の読み替え）
@@ -478,6 +479,142 @@ describe('C-11・E-08・E-09・F-704（A-B1 の出力）', () => {
     expect(countOf(read(b1.outDir, PAGE), NOT_AN_ORDER)).toBe(2);
     expect(countOf(doc().querySelector('[data-wish-bar]').textContent, NOT_AN_ORDER)).toBe(1);
     expect(countOf(doc().querySelector('[data-candle-panel]').textContent, NOT_AN_ORDER)).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------- まとめページ /products/dry-flower/（段5）
+
+describe('まとめページ /products/dry-flower/（段5・A-B1 の出力）', () => {
+  const PAGE = 'products/dry-flower/index.html';
+  const doc = () => docOf(b1.outDir, PAGE);
+  const story = () => doc().querySelector('[data-candle-story]');
+  const squash = (s) => s.replace(/\s+/g, '');
+  const mainText = () => squash(doc().querySelector('main').textContent);
+
+  test('I-11 題：h1 がちょうど1つで「キャンドル・ドライフラワー」・title の頭・canonical', () => {
+    const h1s = [...doc().querySelectorAll('h1')];
+    expect(h1s.length).toBe(1);
+    expect(squash(h1s[0].textContent)).toBe('キャンドル・ドライフラワー');
+    expect(doc().title.startsWith('キャンドル・ドライフラワー')).toBe(true);
+    expect(doc().querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://farmeolica.com/products/dry-flower/');
+  });
+
+  test('I-11 流れ：[data-candle-story] の h2 が 摘む・乾かす・ロウに閉じ込める の順に3つちょうど・流れはドライフラワーの見出しより前', () => {
+    expect(story(), '[data-candle-story] がありません').not.toBeNull();
+    expect([...story().querySelectorAll('h2')].map((h) => squash(h.textContent))).toEqual(['摘む', '乾かす', 'ロウに閉じ込める']);
+    const h2s = [...doc().querySelectorAll('main h2')];
+    const dryIdx = h2s.findIndex((h) => squash(h.textContent) === 'ドライフラワー');
+    expect(dryIdx, 'h2「ドライフラワー」がありません').toBeGreaterThanOrEqual(0);
+    const first = h2s.findIndex((h) => story() && story().contains(h));
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(first).toBeLessThan(dryIdx);
+    expect(story().compareDocumentPosition(h2s[dryIdx]) & 4, '流れが見出しより後ろにある').toBeTruthy();
+  });
+
+  test('I-11 入口：/products/candle/ へのリンクが流れの3つ目の段の中に1つ・先のファイルが出来ている', () => {
+    expect(story(), '[data-candle-story] がありません').not.toBeNull();
+    const links = [...story().querySelectorAll('a[href="/products/candle/"]')];
+    expect(links.length).toBe(1);
+    const h2s = [...story().querySelectorAll('h2')];
+    expect(h2s.length).toBe(3);
+    // 3つ目の h2 と同じ段（同じ親）の中にあること
+    const step = h2s[2].parentElement;
+    expect(step.contains(links[0]), 'リンクが3つ目の段の外にあります').toBe(true);
+    expect(step.contains(h2s[0])).toBe(false);
+    expect(exists(b1.outDir, 'products/candle/index.html')).toBe(true);
+  });
+
+  test('D-04 流れが1つあり、中に class pc/row/pp/li が0個・/products/<a>/<b> 形のリンクが0個', () => {
+    expect(doc().querySelectorAll('[data-candle-story]').length).toBe(1);
+    const s = story();
+    const bad = [...s.querySelectorAll('.pc, .row, .pp, .li')];
+    expect(bad.length).toBe(0);
+    const all = [...s.querySelectorAll('a[href]')];
+    expect(all.length, '流れの中にリンクが無い（空の緑を防ぐ）').toBeGreaterThan(0);
+    expect(all.filter((a) => /^\/products\/[^/]+\/[^/]+\/?$/.test(a.getAttribute('href'))).length).toBe(0);
+  });
+
+  test('D-03 商品の組：日本語の区画＝英語ページの区画・content のフォルダ名の組＝日本語の棚＋これから＋これまで・0件でない', () => {
+    const ja = plain(jaAreas(read(b1.outDir, PAGE)));
+    const en = plain(enAreas(read(b1.outDir, 'en/products/dry-flower/index.html')));
+    expect(ja).toEqual(en);
+    const dir = path.join(REPO_ROOT, 'src', 'content', 'products', 'dry-flower');
+    const folders = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('_')).map((d) => `dry-flower/${d.name}`);
+    expect(folders.length, '商品のフォルダが0件（空の緑を防ぐ）').toBeGreaterThan(0);
+    const inPage = [...ja.shelf, ...ja.later, ...ja.past].map(([slug]) => slug);
+    expect(sorted(inPage)).toEqual(sorted(folders));
+  });
+
+  test('I-13 ドライフラワーの文が作り替えで消えていない', () => {
+    const must = [
+      '咲き終わりじゃない、ここからが美しい。',
+      '花農家には、出荷できない花があります。市場の規格に満たなかった花を、風通しの良い暗所で数週間かけてじっくり自然乾燥。生花とは違う、静かな美しさが引き出されます。',
+      'クラフト素材に、インテリアに、スワッグに。農場から直接お届けします。',
+      'ヘッド（花頭のみ）',
+      '花頭だけを乾燥させた詰め合わせ。レジン封入・ハーバリウム・ポプリなどクラフト素材に。¥700〜（送料別）',
+      'ロングステム（茎付き）',
+      '40〜50cm規格の茎付き。花瓶に挿してインテリアに、スワッグやリースにも。¥88/本〜（送料別）',
+      '値段と配送',
+      '価格について',
+      '商品価格（花代＋梱包料込）に送料が別途加算されます。品目・サイズ・色の詳細は各商品ページをご覧ください。',
+      'ヘッド商品の配送',
+      'クリックポストにて、全国一律¥185でお届けします。',
+      '厚さ3cmまでのハードケースで発送',
+      'お受け取り時のご在宅不要（郵便ポストへ投函）',
+      '追跡番号付き、緩衝材で花を保護',
+      '到着日時のご指定はできません',
+      'ロングステム商品の配送',
+      '宅配便80サイズでお届けします。送料は地域別運賃、日時指定可能。',
+      '規格外切花の出荷規格に準じ、80サイズ箱で発送するため茎長30cmで切り揃え',
+      '茎付きで厚みがあるためクリックポスト対象外',
+      '緩衝材で花と茎を保護してダンボールに梱包',
+      '到着後はすみやかに取り出し風通しの良い場所へ',
+      '大容量のご相談',
+      '業務用・イベント用などの大容量注文は別途お見積もりいたします。大容量・業務用のご相談 →',
+      '活用アイデア',
+      'クラフト素材（ヘッド）：レジン・アクセサリー・ハーバリウムに',
+      'インテリア（ロングステム）：花瓶に挿してナチュラルな空間づくりに',
+      'スワッグ・リース（ヘッド・ロングステム）：壁飾りや贈り物の素材として',
+      'ご注意',
+      '商品特性',
+      '自然素材のため、色味・形状・大きさに個体差があります',
+      '農場での収穫量・乾燥状態により、在庫に限りがあります',
+      'ドライ加工品のため、デリケートな取り扱いをお願いします',
+      '保管方法',
+      '直射日光・高湿度を避け、風通しの良い場所で保管してください。湿気が多い場所ではカビの原因になりますのでご注意ください。',
+      '梱包方法',
+      'ハードケースに入れ、緩衝材で花を保護した上でクリックポスト用ダンボールに梱包してお届けします。到着後はすみやかに取り出し、風通しの良い場所に保管してください。',
+      'クリックポスト配送について',
+      '厚さ3cmまでのハードケースに梱包し、郵便ポストへ投函します',
+      'お受け取り時のご在宅は不要です（対面受取なし）',
+      '日時指定はできません（クリックポスト仕様のため）',
+      '追跡番号を発送完了時にお知らせします',
+      'ロングステム商品は対象外となります（宅配便80サイズで別途お届け）',
+      'お支払い・ご購入の流れ',
+    ];
+    const text = mainText();
+    const missing = must.filter((m) => !text.includes(squash(m)));
+    expect(missing).toEqual([]);
+  });
+
+  test('I-14 参照する画像が全部実在・流れの3枚は別ファイルで alt が空でない', () => {
+    const refs = new Set();
+    for (const img of doc().querySelectorAll('img')) {
+      const src = img.getAttribute('src');
+      if (src) refs.add(src);
+      for (const part of (img.getAttribute('srcset') ?? '').split(',')) {
+        const u = part.trim().split(/\s+/)[0];
+        if (u) refs.add(u);
+      }
+    }
+    expect(refs.size, '画像が0枚（空の緑を防ぐ）').toBeGreaterThan(0);
+    const missing = [...refs].filter((u) => u.startsWith('/') && !exists(b1.outDir, decodeURIComponent(u.split('?')[0].slice(1))));
+    expect(missing).toEqual([]);
+    expect(story(), '[data-candle-story] がありません').not.toBeNull();
+    const imgs = [...story().querySelectorAll('img')];
+    expect(imgs.length).toBe(3);
+    expect(new Set(imgs.map((i) => i.getAttribute('src'))).size).toBe(3);
+    for (const i of imgs) expect(squash(i.getAttribute('alt') ?? '').length).toBeGreaterThan(0);
   });
 });
 

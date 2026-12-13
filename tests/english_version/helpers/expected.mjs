@@ -96,9 +96,11 @@ export const BASELINE_PAGE_COUNT = 60;
 export const BASELINE_PRODUCT_DETAIL_COUNT = 24;
 
 // 段3の基準 ja_v2（12/1 develop bbdd9ac で取り直し）：段0の60枚＋GENIAC 応募の紹介ページ /products/research/geniac-prize-2026/（別の会話が12/1に新設・日本語だけ）
-export const V2_JA_PAGE_COUNT = 61;
+// 2026-12-14 取り直し（キャンドル掲載の段5）：61枚＋/products/candle/＋スプレーストック2枚（imperfect/08・market/07）＋/sekiguchi/＝65枚
+export const V2_JA_PAGE_COUNT = 65;
 // 「商品1つずつ」と同じ形のアドレス（/products/<種類>/<名前>/）の数。商品24件＋GENIAC の紹介ページ1枚（形が同じなので切り替えの行き先も /en/products/）
-export const V2_PRODUCT_DETAIL_LIKE_COUNT = 25;
+// 2026-12-14：スプレーストック2枚が増えて27（/products/candle/ は下に1階層しか無いので数に入らない）
+export const V2_PRODUCT_DETAIL_LIKE_COUNT = 27;
 
 // ── 段2：英語ページ（あらすじ T-1・T-2 英語側・T-3・T-5 英語側・T-11）──
 

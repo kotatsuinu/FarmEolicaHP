@@ -1,0 +1,140 @@
+---
+/**
+ * 「花がキャンドルになるまで」の3つの流れ（まとめページ /products/dry-flower/ の入口）。
+ * 写真3枚が下の線をそろえて順に大きくなり、3つ目だけ夜の色。HTML の並びは 写真→文 を3回（読み上げ・スマホ用）、
+ * 広い画面では grid-template-areas で横に並べる。見本: candle_hp_mock/shiage2。
+ * 商品の棚の部品（pc・row・pp・li）と /products/<a>/<b> 形のリンクは使わない。
+ */
+import { Image } from 'astro:assets';
+import pickImg from '../../assets/images/candle/story-pick.jpg';
+import dryImg from '../../assets/images/candle/story-dry.jpg';
+import litImg from '../../assets/images/candle/story-lit.jpg';
+---
+
+<section class="cs" data-candle-story aria-label="花がキャンドルになるまで">
+  <div class="cs-grid">
+    <div class="cs-fp cs-fp1">
+      <Image
+        src={pickImg}
+        alt="畑の通路に置いたバケツいっぱいの、摘み取ったストックの花"
+        widths={[420, 840]}
+        sizes="(max-width: 860px) 100vw, 360px"
+        loading="eager"
+      />
+    </div>
+    <div class="cs-step cs-t1">
+      <p class="cs-n" aria-hidden="true">1</p>
+      <h2>摘む</h2>
+      <p>ストックは育てる途中で、最初に咲く花（頂花）を摘み取ります。市場には出せない花です。</p>
+    </div>
+    <div class="cs-fp cs-fp2">
+      <Image
+        src={dryImg}
+        alt="色ごとに重なった、乾かしたストックの花"
+        widths={[420, 840]}
+        sizes="(max-width: 860px) 100vw, 400px"
+        loading="lazy"
+      />
+    </div>
+    <div class="cs-step cs-t2">
+      <p class="cs-n" aria-hidden="true">2</p>
+      <h2>乾かす</h2>
+      <p>低い温度のまま、時間をかけて。色が抜けないようにドライフラワーにします。</p>
+    </div>
+    <div class="cs-fp cs-fp3">
+      <Image
+        src={litImg}
+        alt="火を灯した二つのキャンドル"
+        widths={[480, 960]}
+        sizes="(max-width: 860px) 100vw, 480px"
+        loading="lazy"
+      />
+    </div>
+    <div class="cs-step cs-t3">
+      <p class="cs-n" aria-hidden="true">3</p>
+      <h2>ロウに閉じ込める</h2>
+      <p>灯すと、花の色がロウを通して透けるキャンドルになります。ひとつずつ手で作っています。</p>
+      <a href="/products/candle/">キャンドルの詳しいページへ →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cs {
+    --cs-ink: #33291F; --cs-soil: #4A3B32; --cs-copper: #B87333;
+    --cs-night: #17211D; --cs-moon: #E8E6E3; --cs-moon2: #B8B6B2; --cs-flame: #E3A35F;
+    padding-left: 20px; padding-right: 20px; margin-bottom: 80px; color: var(--cs-ink);
+  }
+  .cs-grid {
+    display: grid; grid-template-columns: 1fr; align-items: end;
+    grid-template-areas: "p1" "t1" "p2" "t2" "p3" "t3";
+  }
+  .cs-fp { overflow: hidden; position: relative; }
+  .cs-fp :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cs-fp1 { grid-area: p1; height: 190px; border-bottom: 2px solid var(--cs-soil); }
+  .cs-fp2 { grid-area: p2; height: 260px; border-bottom: 2px solid var(--cs-soil); }
+  .cs-fp1 :global(img) { object-position: 50% 85%; }
+  .cs-fp2 :global(img) { object-position: 50% 40%; }
+  /* 3つ目は夜の面。画面の端まで届かせる */
+  .cs-fp3 {
+    grid-area: p3; height: 340px; background: var(--cs-night);
+    margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+  }
+  .cs-fp3 :global(img) {
+    mix-blend-mode: lighten; object-position: 50% 60%;
+    -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 52%, #000 58%, transparent 100%);
+    mask-image: radial-gradient(ellipse closest-side at 50% 52%, #000 58%, transparent 100%);
+  }
+  .cs-step { padding: 16px 0 38px; }
+  .cs-t1 { grid-area: t1; align-self: start; }
+  .cs-t2 { grid-area: t2; align-self: start; }
+  .cs-t3 {
+    grid-area: t3; background: var(--cs-night); color: var(--cs-moon); align-self: stretch;
+    margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+    padding: 6px 20px 34px;
+  }
+  .cs-n { font-family: theme('fontFamily.display'); font-size: 34px; line-height: 1; color: var(--cs-copper); margin: 0 0 10px; }
+  .cs-step h2 { font-size: 25px; margin: 0 0 8px; color: var(--cs-soil); line-height: 1.3; font-weight: 700; }
+  .cs-step p:not(.cs-n) { margin: 0; font-size: 16px; line-height: 1.85; }
+  .cs-t3 .cs-n { color: var(--cs-flame); }
+  .cs-t3 h2 { color: var(--cs-moon); }
+  .cs-t3 p:not(.cs-n) { color: var(--cs-moon2); }
+  .cs-t3 a {
+    display: inline-block; margin-top: 22px; color: var(--cs-flame); text-decoration: none;
+    border-bottom: 1px solid var(--cs-flame); padding-bottom: 3px; font-size: 16px; width: max-content;
+  }
+  .cs-t3 a:hover { color: #F4C48F; }
+  .cs-t3 a:focus-visible { outline: 2px solid var(--cs-flame); outline-offset: 4px; }
+
+  /* タブレット幅の縦並び：横長に切れすぎて被写体が欠けないように */
+  @media (min-width: 560px) and (max-width: 860px) {
+    .cs-fp1 { height: 320px; }
+    .cs-fp2 { height: 360px; }
+    .cs-fp3 { height: 500px; }
+    .cs-fp3 :global(img) { width: 470px; margin: 0 auto; }
+  }
+  @media (min-width: 768px) and (max-width: 860px) {
+    .cs { padding-left: 48px; padding-right: 48px; }
+    .cs-t3 { padding-left: 48px; padding-right: 48px; }
+  }
+  @media (min-width: 768px) {
+    .cs { padding-left: max(48px, calc(50% - 552px)); padding-right: max(48px, calc(50% - 552px)); }
+  }
+  @media (min-width: 861px) {
+    .cs { margin-bottom: 120px; }
+    .cs-grid {
+      grid-template-columns: 1fr 1.1fr 1.35fr;
+      grid-template-areas: "p1 p2 p3" "t1 t2 t3";
+    }
+    .cs-fp1 { height: 290px; margin-right: 24px; }
+    .cs-fp2 { height: 400px; margin-right: 24px; }
+    .cs-fp3 { height: 480px; margin: -30px 0 0; }
+    .cs-step { padding: 22px 24px 0 0; }
+    .cs-t3 { margin: 0 0 -30px; padding: 6px 34px 34px; }
+    .cs-n { font-size: 42px; }
+    .cs-step h2 { font-size: 30px; }
+    .cs-t3 h2 { font-size: 34px; }
+    .cs-step p:not(.cs-n) { font-size: 16.5px; }
+    .cs-t3 a { font-size: 17px; }
+  }
+</style>

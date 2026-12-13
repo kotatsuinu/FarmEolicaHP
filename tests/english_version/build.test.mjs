@@ -94,6 +94,9 @@ describe('前提：写しと組み立て', () => {
 //   段1・段2の増分（切り替え・hreflang・og:locale:alternate）は ja_v2 に含まれる。段2の完了時点（3897018）で ja_before と突き合わせて緑、
 //   その後に入ったのは英語版と無関係の3ファイル（出荷予報の公開の印・llms.txt の1行・実績の数字）だけ（git diff 3897018..abdb277 で確認）。
 //   段3は日本語ページを1文字も変えない＝増分の許しは無し。英語版と無関係の変更が develop に入ったら、同じ確かめをしてから ja_v2 を取り直す
+// 2026-12-14（キャンドル掲載の段5）：枝 feature/candle-page では、キャンドル専用の基準を渡して流す
+//   HP_EN_BASELINE_ROOT=D:/GitHub/_hp_en_baseline HP_EN_BASELINE_V2=D:/GitHub/_worktrees/_candle_baseline/ja_stage5 npx vitest run --project en-build
+//   枝を develop に入れるときは、差を確かめてから共用の ja_v2 を取り直す（それまで develop では枚数が合わず赤になる）
 const BASE_V2_DIR = process.env.HP_EN_BASELINE_V2 || path.join(BASE_ROOT, 'ja_v2');
 // 名指しで突き合わせから外すページ：別の会話（GENIAC 応募）が12/1に新設し、いまも直している日本語だけのページ。
 //   英語版の作業はこのページも、このページが使う部品・データ（src/pages/products/research/geniac-prize-2026.astro・src/data/geniac-prize-2026.ts）も触らない
@@ -103,7 +106,7 @@ const OTHER_SESSION_PAGES = new Set(['products/research/geniac-prize-2026/index.
 const SEARCH_OUTPUT_FILES = ['sitemap-0.xml', 'llms.txt'];
 
 describe('T-4 日本語ページの出力が直す前と同じ（許す差だけ）', () => {
-  test('T-4 基準の写し ja_v2 があり、日本語60枚・商品1つずつ24件・英語12枚', () => {
+  test('T-4 基準の写し ja_v2 があり、日本語65枚・商品1つずつと同じ形27件・英語12枚', () => {
     expect(fs.existsSync(BASE_V2_DIR), `写しが無い: ${BASE_V2_DIR}`).toBe(true);
     const ja = htmlPages(BASE_V2_DIR);
     expect(ja.length).toBe(V2_JA_PAGE_COUNT);
