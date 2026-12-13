@@ -22,6 +22,19 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      // site-images : 参照先の無い写真の見張り（2026-12-14）。本物のビルドを1回回して全ページの写真の参照先を数える。遅い・重い。
+      //               `npm run test:build` に入れ、groupOrder -1 で最初に回す（同じフォルダで同時に組み立てると .astro を取り合って落ちる。page-build が通信の時間切れで終わると後の層は流れないため先頭に置く）
+      {
+        test: {
+          name: 'site-images',
+          include: ['tests/site_images/**/*.test.mjs'],
+          environment: 'node',
+          fileParallelism: false,
+          testTimeout: 600000,
+          hookTimeout: 600000,
+          sequence: { groupOrder: -1 },
+        },
+      },
       {
         test: {
           name: 'page-build',
