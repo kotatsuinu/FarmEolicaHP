@@ -22,12 +22,24 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      // site-images : 参照先の無い写真の見張り（2026-12-14）。本物のビルドを1回回して全ページの写真の参照先を数える。遅い・重い。
+      //               `npm run test:build` に入れ、groupOrder -1 で最初に回す（同じフォルダで同時に組み立てると .astro を取り合って落ちる。page-build が通信の時間切れで終わると後の層は流れないため先頭に置く）
+      {
+        test: {
+          name: 'site-images',
+          include: ['tests/site_images/**/*.test.mjs'],
+          environment: 'node',
+          fileParallelism: false,
+          testTimeout: 600000,
+          hookTimeout: 600000,
+          sequence: { groupOrder: -1 },
+        },
+      },
       {
         test: {
           name: 'page-build',
-          include: ['tests/shipment_forecast_page/build.test.mjs', 'tests/site_images/build.test.mjs'], // site_images＝参照先の無い写真の見張り
+          include: ['tests/shipment_forecast_page/build.test.mjs'],
           environment: 'node',
-          poolOptions: { forks: { singleFork: true } }, // 2ファイルを順に流す（fileParallelism は層ごとには効かず、同時に組み立てると .astro を取り合って落ちる）
           fileParallelism: false,
           testTimeout: 600000,
           hookTimeout: 600000,

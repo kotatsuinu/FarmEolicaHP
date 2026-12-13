@@ -1,5 +1,5 @@
 // 参照先の無い写真の見張り：本物のビルドを1回回し、全ページが指している /_astro/ の写真が、出来上がりに実在するかを数える。遅い・重い層。
-//   流し方: npx vitest run --project page-build tests/site_images（`npm run test:build` にも入っている）
+//   流し方: npx vitest run --project site-images（`npm run test:build` にも入っている）
 // ・きっかけ（2026-12-14）：ロスフラワーの商品ページ2枚で写真が欠けたまま公開されていた。
 //   商品ページは元の写真をそのまま読む。同じ中身の写真が別の場所で <Image> に使われると、Astro が組み立ての最後に元の写真を消す
 // ・赤になったら：欠けた写真と中身が同じ写真を <Image> で使っているページで、keepOriginals（src/lib/images/keepOriginals.ts）に渡す
