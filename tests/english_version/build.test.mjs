@@ -375,10 +375,10 @@ describe('段3-A T-6 辞書に無い商品（組み立て側）', () => {
 });
 
 describe('段3-A T-13 英語の種類ページの値段・販売状態が日本語と一致', () => {
-  test('T-13 日本語の写しから商品を取り出せる：区画の合計24件（棚＋これから＋これまで）・これから3件（花束）・販売中0件', () => {
+  test('T-13 日本語の写しから商品を取り出せる：区画の合計26件（棚＋これから＋これまで）・これから3件（花束）・販売中2件（スプレーストック：規格外と市場）', () => {
     const all = CATEGORIES.map((c) => jaAreas(jaProductsPage(c)));
-    expect(all.reduce((n, a) => n + countProducts(a), 0)).toBe(24); // 空振りで緑にしない
-    expect(all.reduce((n, a) => n + a.shelf.size, 0)).toBe(0);
+    expect(all.reduce((n, a) => n + countProducts(a), 0)).toBe(26); // 空振りで緑にしない
+    expect(all.reduce((n, a) => n + a.shelf.size, 0)).toBe(2);
     expect(all.reduce((n, a) => n + a.later.size, 0)).toBe(3);
     expect(all.reduce((n, a) => n + a.past.size, 0)).toBe(21);
   });
@@ -440,12 +440,16 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
     expect(textOfProduct(html, 'market/06_202607-spray-mum')).toMatch(/spray chrysanthemum/i);
   });
 
-  test('T-13 トップ（/en/）と商品一覧（/en/products/）：日本語に「いま買える花」の棚が無い（販売中0件）なら、英語にも棚が無い', () => {
+  // 2026-12-14：スプレーストックの販売が始まり「販売中0件なら棚が無い」では見られなくなったので、両方の棚の商品の組が同じことを見る。
+  //   日本語は同じ作付けの商品を1枚にまとめたカード（中のリンクは class pg-link）、英語は1件ずつのカード
+  test('T-13 トップ（/en/）と商品一覧（/en/products/）：「いま買える花」の棚の商品の組が日本語と英語で同じ（スプレーストック2件）', () => {
+    const jaShelf = (html) => [
+      ...new Set([...jaAreas(html).shelf.keys(), ...[...html.matchAll(/<a class="pg-link[^"]*" href="\/products\/([^"]+)"/g)].map((m) => m[1])]),
+    ].sort();
+    const want = ['imperfect/08_202701-spray-stock', 'market/07_202701-spray-stock'];
     for (const [jaRel, enRel] of [['index.html', 'en/index.html'], ['products/index.html', 'en/products/index.html']]) {
-      const ja = read(BASE_V2_DIR, jaRel);
-      expect(ja.length).toBeGreaterThan(1000);
-      expect(jaAreas(ja).shelf.size, `${jaRel} に棚がある`).toBe(0);
-      expect(enAreas(read(out, enRel)).shelf.size, `${enRel} に棚がある`).toBe(0);
+      expect(jaShelf(read(BASE_V2_DIR, jaRel)), jaRel).toEqual(want);
+      expect([...enAreas(read(out, enRel)).shelf.keys()].sort(), enRel).toEqual(want);
     }
   });
 
@@ -548,7 +552,8 @@ describe('段3-C T-9 サイトマップ', () => {
 
 describe('段3-C T-9 llms.txt', () => {
   const cur = () => read(out, 'llms.txt');
-  const ja = () => read(BASE_V2_DIR, 'llms.txt').trimEnd();
+  // 基準の写しは英語の節も含むので（2026-12-14 取り直し）、日本語の部分だけを取り出す
+  const ja = () => read(BASE_V2_DIR, 'llms.txt').split('## English pages')[0].trimEnd();
 
   test('T-9 日本語の部分は基準の llms.txt と1文字も変わらず先頭にある', () => {
     expect(ja().length).toBeGreaterThan(1000);
