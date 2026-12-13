@@ -27,6 +27,7 @@ export default defineConfig({
           name: 'page-build',
           include: ['tests/shipment_forecast_page/build.test.mjs', 'tests/site_images/build.test.mjs'], // site_images＝参照先の無い写真の見張り
           environment: 'node',
+          poolOptions: { forks: { singleFork: true } }, // 2ファイルを順に流す（fileParallelism は層ごとには効かず、同時に組み立てると .astro を取り合って落ちる）
           fileParallelism: false,
           testTimeout: 600000,
           hookTimeout: 600000,
