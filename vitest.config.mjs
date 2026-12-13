@@ -25,7 +25,7 @@ export default defineConfig({
       {
         test: {
           name: 'page-build',
-          include: ['tests/shipment_forecast_page/build.test.mjs'],
+          include: ['tests/shipment_forecast_page/build.test.mjs', 'tests/site_images/build.test.mjs'], // site_images＝参照先の無い写真の見張り
           environment: 'node',
           fileParallelism: false,
           testTimeout: 600000,

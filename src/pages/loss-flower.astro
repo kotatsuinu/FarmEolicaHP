@@ -21,6 +21,11 @@ import heroImage from '../assets/images/loss-flower/hero.jpg';
 import rulerImage from '../assets/images/loss-flower/ruler.jpg';
 import { SITE_CONFIG } from '../config/site';
 import lossFlowerHeroImage from '../assets/images/products/loss-flower-hero.jpg';
+import { keepOriginals } from '../lib/images/keepOriginals';
+
+// この2枚はロスフラワーの商品ページ（04_202602-eustoma-loss の sub5・05_202605-eustoma-summer の主の写真）と中身が同じ。
+// 残さないと、商品ページの写真が組み立ての最後に消える
+keepOriginals(heroImage, rulerImage);
 
 const title = 'ロスフラワー通販｜農家直送の花材をまとめ買い | Farm Eolica (ファームエオリカ)';
 const description = '農家直送のロスフラワー（規格外・余剰の切り花）を通販でお届け。ドライフラワー・レジン・撮影小物の花材に、新鮮なまま5本からまとめ買い。福島県浪江町の花農園から直送、法人の定期仕入れも相談可。';
