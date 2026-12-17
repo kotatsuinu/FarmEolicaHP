@@ -32,3 +32,20 @@ export class NoteMapStop extends Error {
     this.reason = reason;
   }
 }
+
+// 名簿の組み立て（段2）で止まった理由の種類。検査の理由（上の一覧）とは別の一覧にして、段1 の確かめを崩さない
+export const NOTE_MAP_SYNC_STOP_REASONS = Object.freeze({
+  feed_fetch_failed: 'feed_fetch_failed', // 農業DX の配信が HTTP 200 以外・通信の例外・時間切れ
+  feed_invalid: 'feed_invalid', // 配信が RSS でない（HTML・壊れた XML）
+  feed_empty: 'feed_empty', // 配信に有効な項目が0件
+  source_key_missing: 'source_key_missing', // 正本を読む鍵が無い・空
+  source_fetch_failed: 'source_fetch_failed', // 正本の取得が 200 以外・通信の例外・時間切れ・本文の途中切れ
+  source_invalid: 'source_invalid', // 取った正本のファイルが無い・JSON でない・形が違う
+  source_empty: 'source_empty', // 正本の記事が0件
+  previous_invalid: 'previous_invalid', // 前回の名簿が JSON として読めない
+  others_stale: 'others_stale', // ほかの読みものの前回値が4日以上前
+  others_unavailable: 'others_unavailable', // ほかの読みものが取れず、前回値も無い
+  write_failed: 'write_failed', // 名簿の書き込みに失敗
+  new_unplaced: 'new_unplaced', // 置き場所の付かない新着が公開から3日を超えた（最後の手順）
+  unexpected_error: 'unexpected_error', // 想定外の例外
+});
