@@ -1,0 +1,34 @@
+// 知識の木の名簿の検査：止まった理由の種類（1つの検査規則に1つ）
+// 値は英小文字と _ だけ。テスト側にも手書きの一覧があり、R0 で突き合わせる
+export const NOTE_MAP_STOP_REASONS = Object.freeze({
+  schema_version: 'schema_version', // schemaVersion が数の 1 でない
+  shape_invalid: 'shape_invalid', // 名簿・記事・前回の名簿の形が違う（オブジェクト／配列でない・必須の項目が欠ける）
+  id_invalid: 'id_invalid', // 記事の識別が n＋16進12桁でない／枝・取り組み・マガジンの id が [a-z0-9-] 以外
+  duplicate_id: 'duplicate_id', // 記事の識別が名簿の中で重複
+  unknown_branch: 'unknown_branch', // 記事の枝が定義に無い
+  unknown_unit: 'unknown_unit', // 記事の取り組みが定義に無い
+  unit_branch_mismatch: 'unit_branch_mismatch', // 取り組みの所属枝と記事の枝が食い違う
+  from_missing: 'from_missing', // from が名簿に無い
+  from_self: 'from_self', // from が自分自身
+  from_cycle: 'from_cycle', // from が循環
+  from_other_unit: 'from_other_unit', // from が別の取り組みの記事
+  url_invalid: 'url_invalid', // URL が https://note.com/farm_eolica/n/<識別> の形でない
+  url_id_mismatch: 'url_id_mismatch', // URL 末尾と識別が一致しない
+  date_invalid: 'date_invalid', // 日付が YYYY-MM-DD の実在の日でない
+  title_too_long: 'title_too_long', // 題が文字列でない・空・200字超
+  article_removed: 'article_removed', // 前回あった識別が今回に無い（指定なし）
+  remove_id_invalid: 'remove_id_invalid', // 消す識別の指定が不正（前回に無い・形が違う）
+  paid_invalid: 'paid_invalid', // paid・price の組み合わせが不正
+  state_invalid: 'state_invalid', // state の値・state と置き場所／有料の不明の整合が不正
+  thumb_invalid: 'thumb_invalid', // thumb が null でも /images/note-map/<自分の識別>.webp でもない
+  others_invalid: 'others_invalid', // ほかの読みもの（マガジン）の形・URL が不正
+  structure_invalid: 'structure_invalid', // 枝・取り組みの定義の食い違い（重複・所属枝なし・worksKeys 重複など）
+});
+
+export class NoteMapStop extends Error {
+  constructor(reason, message = reason) {
+    super(message);
+    this.name = 'NoteMapStop';
+    this.reason = reason;
+  }
+}

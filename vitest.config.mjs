@@ -1,6 +1,7 @@
 // テストの設定。3つの層に分ける（2026-11-25）。
 //  scripts    : 出荷予報の書き出し部品（段1）。速い
 //  page       : 出荷予報の画面の部品（段2）。速い（Astro の Container API）
+//  note_map   : 知識の木の名簿の検査・読み込み（段1）。速い
 //  page-build : 本物のビルドを回す層（段2）。遅い・重い。`npm run test:build` で単独に流す
 import { defineConfig } from 'vitest/config';
 
@@ -19,6 +20,14 @@ export default defineConfig({
           name: 'page',
           include: ['tests/shipment_forecast_page/**/*.test.mjs'],
           exclude: ['tests/shipment_forecast_page/build.test.mjs', '**/node_modules/**'],
+          environment: 'node',
+        },
+      },
+      // note_map : 知識の木の名簿の検査と読み込み（段1）。速い（外へ出ない）
+      {
+        test: {
+          name: 'note_map',
+          include: ['tests/note_map/**/*.test.mjs'],
           environment: 'node',
         },
       },

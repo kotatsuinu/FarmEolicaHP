@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:webfeeds="http://webfeeds.org/rss/1.0" xmlns:note="https://note.com" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>農業DX実践シリーズ</title>
+    <description></description>
+    <link>https://note.com/farm_eolica/m/mbcb8d61660c8</link>
+    <atom:link rel="self" type="application/rss+xml" href="https://note.com/farm_eolica/m/mbcb8d61660c8/rss/"/>
+    <copyright></copyright>
+    <webfeeds:icon></webfeeds:icon>
+    <webfeeds:logo></webfeeds:logo>
+    <webfeeds:accentColor></webfeeds:accentColor>
+    <webfeeds:related/>
+    <webfeeds:analytics id="UA-48687000-1" engine="GoogleAnalytics"/>
+    <language>ja</language>
+    <lastBuildDate>Thu, 17 Dec 2026 17:58:00 +0900</lastBuildDate>
+    <item>
+      <title>栽培ハウスにいかなくてもスマホで気温をチェック！DIYでセンシングからデータを蓄積するまで｜①着手編</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Wed, 16 Dec 2026 22:01:59 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n9b94d881407f</link>
+      <guid>https://note.com/farm_eolica/n/n9b94d881407f</guid>
+    </item>
+    <item>
+      <title>「あの写真」が探せない。説明カードを1枚ずつ付けて溜める、一人農家の写真の蔵｜共通写真基盤編</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Wed, 16 Dec 2026 06:52:59 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/neae4a039c065</link>
+      <guid>https://note.com/farm_eolica/n/neae4a039c065</guid>
+    </item>
+    <item>
+      <title>【農家自作アプリ全解剖】感覚で立てていた作付け計画を、植える前に粗利まで見える設計図にしたかった｜CMS④ 作付け計画</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Tue, 15 Dec 2026 07:28:29 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n7a895c79a9c5</link>
+      <guid>https://note.com/farm_eolica/n/n7a895c79a9c5</guid>
+    </item>
+    <item>
+      <title>AIは替えられる作りにしておく。月額プランのクレジットで、一人農家がGeminiからClaudeへ付け替えた記録</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Tue, 15 Dec 2026 07:10:51 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n7967814d9d2a</link>
+      <guid>https://note.com/farm_eolica/n/n7967814d9d2a</guid>
+    </item>
+    <item>
+      <title>使ったトークンの量より、何ができたかで AI を測りたい｜第1回</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Mon, 14 Dec 2026 07:35:25 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n786182d68776</link>
+      <guid>https://note.com/farm_eolica/n/n786182d68776</guid>
+    </item>
+    <item>
+      <title>スマホの写真が数千枚、整理は続かなかった。撮るだけでAIが仕分けて、SNSや記録へ回す仕組みを一人農家が作る｜全体構想編</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Fri, 11 Dec 2026 10:51:14 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nab9678de2ca6</link>
+      <guid>https://note.com/farm_eolica/n/nab9678de2ca6</guid>
+    </item>
+    <item>
+      <title>パソコンにしかない事業のデータを守るため、AIに相談してバックアップを自作しました</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Tue, 08 Dec 2026 07:26:53 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n6a7097acda5b</link>
+      <guid>https://note.com/farm_eolica/n/n6a7097acda5b</guid>
+    </item>
+    <item>
+      <title>【農家自作アプリ全解剖】育てた花を、雰囲気ではなく数字で売れるようにしたかった｜CMS③ 収穫・出荷管理</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Wed, 02 Dec 2026 08:10:13 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nba454fddc869</link>
+      <guid>https://note.com/farm_eolica/n/nba454fddc869</guid>
+    </item>
+    <item>
+      <title>隣の畑のやり方が、うちの畑では再現できない｜個人農家から始める日本の農業とAI①</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Sat, 28 Nov 2026 08:08:34 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n596f46297c02</link>
+      <guid>https://note.com/farm_eolica/n/n596f46297c02</guid>
+    </item>
+    <item>
+      <title>AIの窓口をもう一つ増やしてみました。MetaのMuseにSNS運用の受付を任せる設計の速報</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Thu, 12 Nov 2026 07:46:24 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nb9f414d7c309</link>
+      <guid>https://note.com/farm_eolica/n/nb9f414d7c309</guid>
+    </item>
+    <item>
+      <title>あなたは何％？ AIを使う量を7段に分けて、人数の分布を推計してみた</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Fri, 06 Nov 2026 21:32:00 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n2294e9dbc4d5</link>
+      <guid>https://note.com/farm_eolica/n/n2294e9dbc4d5</guid>
+    </item>
+    <item>
+      <title>録った声がドライブに届くと、何ができるのか。農家が自作した音声メモアプリ「temoco」をApp Storeで公開しました</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Tue, 27 Oct 2026 22:26:38 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nb2130f15dbdd</link>
+      <guid>https://note.com/farm_eolica/n/nb2130f15dbdd</guid>
+    </item>
+    <item>
+      <title>畑の遠隔自動制御システムを、一人農家が低コストで全て自作した話について</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Tue, 20 Oct 2026 07:47:51 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n6cb38b24dc84</link>
+      <guid>https://note.com/farm_eolica/n/n6cb38b24dc84</guid>
+    </item>
+    <item>
+      <title>AIで楽になるはずが、全然楽じゃない。活用レベル別「悩みあるある」を農家が完全主観でまとめました</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Thu, 08 Oct 2026 08:54:11 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/na63b3334cfd4</link>
+      <guid>https://note.com/farm_eolica/n/na63b3334cfd4</guid>
+    </item>
+    <item>
+      <title>軍手のまま、腕時計に話すだけ。一人農家がAIと作りはじめた、畑の音声メモアプリ｜temoco開発記</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Sat, 26 Sep 2026 13:03:59 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n43911aea4b62</link>
+      <guid>https://note.com/farm_eolica/n/n43911aea4b62</guid>
+    </item>
+    <item>
+      <title>【後編】ひとりごとが指示書に｜動いている仕組みの全公開と、自分のAIに組ませる手順書</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Fri, 25 Sep 2026 08:03:51 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n7b6c72694988</link>
+      <guid>https://note.com/farm_eolica/n/n7b6c72694988</guid>
+    </item>
+    <item>
+      <title>【前編】ひとりごとが指示書に｜スマホに喋ってボタンを押すだけで、アイデアドラフトが自動で整理され、AIへの指示まで済む仕組み</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Fri, 25 Sep 2026 08:03:15 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/neef73f307b81</link>
+      <guid>https://note.com/farm_eolica/n/neef73f307b81</guid>
+    </item>
+    <item>
+      <title>【③完成編】議事録作って満足ですか？｜動いている仕組みの全公開と、自分のAIに組ませる指示書</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Mon, 14 Sep 2026 12:53:19 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n9855ad9f24c9</link>
+      <guid>https://note.com/farm_eolica/n/n9855ad9f24c9</guid>
+    </item>
+    <item>
+      <title>【②設計編】議事録作って満足ですか？｜AIに会議を予習させ、議事録を栽培ガイドまで運ぶ設計</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Mon, 14 Sep 2026 12:51:51 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n3b19f11d49e1</link>
+      <guid>https://note.com/farm_eolica/n/n3b19f11d49e1</guid>
+    </item>
+    <item>
+      <title>【①着手編】議事録作って満足ですか？｜ChatGPTでも作れるのに、農家が自宅PCで仕組みにした理由</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Mon, 14 Sep 2026 12:50:50 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/na619a27af7e6</link>
+      <guid>https://note.com/farm_eolica/n/na619a27af7e6</guid>
+    </item>
+    <item>
+      <title>AIに、首輪をつける ― 渡すつもりのなかった.envが、そのまま文脈に入っていた</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Fri, 14 Aug 2026 14:09:02 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n3d49bc1f1180</link>
+      <guid>https://note.com/farm_eolica/n/n3d49bc1f1180</guid>
+    </item>
+    <item>
+      <title>Instagramを開かなくなった——畑から戻る前に、もう投稿が終わっている</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Mon, 06 Jul 2026 21:09:38 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nc9d77843617b</link>
+      <guid>https://note.com/farm_eolica/n/nc9d77843617b</guid>
+    </item>
+    <item>
+      <title>農家がFable 5に農場を分析させたら、言語化を避けていたことを言い当てられた</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Thu, 11 Jun 2026 13:17:07 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n7332e143fdf3</link>
+      <guid>https://note.com/farm_eolica/n/n7332e143fdf3</guid>
+    </item>
+    <item>
+      <title>【農家自作アプリ全解剖】やったことの全部を、作付けに紐づけて記録する場所｜CMS② 栽培管理</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Wed, 29 Apr 2026 13:33:38 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/nd405add56ac4</link>
+      <guid>https://note.com/farm_eolica/n/nd405add56ac4</guid>
+    </item>
+    <item>
+      <title>【農家自作アプリ全解剖】営農のすべてをデータにしたくて、栽培管理アプリを自分で作った話｜CMS① 全体概要</title>
+      <media:thumbnail></media:thumbnail>
+      <description><![CDATA[]]></description>
+      <note:creatorImage></note:creatorImage>
+      <note:creatorName></note:creatorName>
+      <pubDate>Sun, 26 Apr 2026 13:15:04 +0900</pubDate>
+      <link>https://note.com/farm_eolica/n/n2d6405fb21a2</link>
+      <guid>https://note.com/farm_eolica/n/n2d6405fb21a2</guid>
+    </item>
+  </channel>
+</rss>

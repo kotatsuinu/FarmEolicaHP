@@ -1,0 +1,26 @@
+// 止まった理由の種類（手で書いた一覧。実装の定数とは R0 で突き合わせる）
+export const R = Object.freeze({
+  schema: 'schema_version',
+  shape: 'shape_invalid',
+  idInvalid: 'id_invalid',
+  dupId: 'duplicate_id',
+  unknownBranch: 'unknown_branch',
+  unknownUnit: 'unknown_unit',
+  unitBranch: 'unit_branch_mismatch',
+  fromMissing: 'from_missing',
+  fromSelf: 'from_self',
+  fromCycle: 'from_cycle',
+  fromOtherUnit: 'from_other_unit',
+  url: 'url_invalid',
+  urlId: 'url_id_mismatch',
+  date: 'date_invalid',
+  title: 'title_too_long',
+  removed: 'article_removed',
+  removeId: 'remove_id_invalid',
+  paid: 'paid_invalid',
+  state: 'state_invalid',
+  thumb: 'thumb_invalid',
+  others: 'others_invalid',
+  structure: 'structure_invalid',
+});
+export const ALL_REASONS = Object.values(R);
