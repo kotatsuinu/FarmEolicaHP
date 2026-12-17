@@ -10,3 +10,8 @@ export const NEW_UNPLACED_MAX_DAYS = 3;
 export const OTHERS_KEEP_MAX_DAYS = 3;
 export const THUMB_MAX_BYTES = 81920;
 export const FETCH_TIMEOUT_MS = 15000;
+// 段3：本番への入れ方（許可リストの守り・コミット・push）
+export const ROSTER_REL_PATH = 'src/data/note_map_articles.json';
+export const IMAGES_REL_DIR = 'public/images/note-map';
+export const PUSH_MAX_REBASES = 3;
+export const COMMIT_MESSAGE = 'Update note map';

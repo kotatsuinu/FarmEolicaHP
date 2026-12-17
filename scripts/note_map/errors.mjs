@@ -49,3 +49,19 @@ export const NOTE_MAP_SYNC_STOP_REASONS = Object.freeze({
   new_unplaced: 'new_unplaced', // 置き場所の付かない新着が公開から3日を超えた（最後の手順）
   unexpected_error: 'unexpected_error', // 想定外の例外
 });
+
+// 許可リストの守りと本番への入れ方（段3）で止まった理由の種類。検査・組み立ての一覧とは別（値は重ならない）
+export const NOTE_MAP_PUBLISH_STOP_REASONS = Object.freeze({
+  other_file_changed: 'other_file_changed', // 名簿と画像のフォルダ以外の追跡ファイルが変わっている／名簿が変更・追加以外
+  untracked_file: 'untracked_file', // 未追跡のファイルがある（画像のフォルダの外）
+  image_not_new: 'image_not_new', // 画像のフォルダの識別の形のファイルが新規追加以外（変更・削除・名前変更の元）
+  image_path_invalid: 'image_path_invalid', // 画像のフォルダの中で <識別>.webp（直下・小文字）の形でない
+  image_empty: 'image_empty', // 新規の画像が0バイト
+  image_too_large: 'image_too_large', // 新規の画像が上限を超える
+  image_not_webp: 'image_not_webp', // 新規の画像の中身が webp でない
+  roster_unchanged: 'roster_unchanged', // 名簿がステージされていない（変更0件を含む）
+  git_failed: 'git_failed', // git が起動できない・リポジトリでない・索引が壊れている・想定外の失敗
+  push_rejected: 'push_rejected', // 先を越されて、取り直し3回のあとも push が通らない
+  push_failed: 'push_failed', // push が失敗し、取り直してもリモートの main が進んでいない（権限・リモートの拒否）
+  rebase_conflict: 'rebase_conflict', // 取り直し（rebase）が衝突した（取り消してから止まる）
+});
