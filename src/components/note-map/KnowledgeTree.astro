@@ -1,0 +1,101 @@
+---
+// 知識の木：ページ本体。JavaScript なしでも全記事が読める一覧（#ktree-panel）が土台で、
+// 木の絵・枝ボタン・操作は hidden の部品（.ktree-stage）に入れ、ブラウザが描けたときだけ出す。
+import '../../styles/knowledge-tree.css';
+import path from 'node:path';
+import type { NoteMapRoster } from '../../lib/noteMap/load';
+import type { TreeBranch } from '../../lib/noteMap/model';
+import { preparePage } from '../../lib/noteMap/page';
+import NewArrivals from './NewArrivals.astro';
+import OtherReads from './OtherReads.astro';
+import UnitList from './UnitList.astro';
+
+interface Props {
+  roster: NoteMapRoster;
+  publicDir?: string;
+}
+const { roster, publicDir = path.join(process.cwd(), 'public') } = Astro.props;
+
+const { roster: prepared, model, embedJson, missingThumbs, droppedLinks } = preparePage(roster, { publicDir });
+if (missingThumbs > 0) console.warn(`[知識の木] 見出し画像のファイルが無い記事 ${missingThumbs}件（写真なしの札にしました）`);
+if (droppedLinks > 0) console.warn(`[知識の木] note 以外のリンク ${droppedLinks}件（描きませんでした）`);
+
+const branches: TreeBranch[] = [...(model.root ? [model.root] : []), ...model.branches];
+---
+
+<div class="ktree" id="knowledge-tree" data-as-of={prepared.asOf}>
+  <p class="ktree-lead">一人で花を育てながら作ってきた仕組みの話を、1本の木にまとめました。太い枝がテーマ、枝に立つ花の穂が取り組み、花の1輪が記事1本です。気になる枝を選んでください。</p>
+
+  <svg class="ktree-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <path id="pt" d="M0 0C.62-.2 .68-.98 0-1.02C-.68-.98-.62-.2 0 0Z" transform="rotate(45)"></path>
+    <g id="fl"><g fill="#fff" stroke="#4A3B32" stroke-width=".13" stroke-linejoin="round"><use href="#pt"></use><use href="#pt" transform="rotate(90)"></use><use href="#pt" transform="rotate(180)"></use><use href="#pt" transform="rotate(270)"></use></g><circle r=".27" fill="#B87333"></circle></g>
+    <g id="fln"><g fill="#B87333" stroke="#8A5222" stroke-width=".13" stroke-linejoin="round"><use href="#pt"></use><use href="#pt" transform="rotate(90)"></use><use href="#pt" transform="rotate(180)"></use><use href="#pt" transform="rotate(270)"></use></g><circle r=".27" fill="#FAFAF8"></circle></g>
+  </defs></svg>
+
+  <div class="ktree-hero" id="ktree-hero">
+    <div class="ktree-stage" hidden>
+      <div id="ktree-treewrap"></div>
+      <div class="ktree-legend" aria-label="木の読み方">
+        <span><svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M0 9C10 9 20 7 34 4L34 6C22 9 10 12 0 13Z" fill="#4A3B32"></path></svg>太い枝＝テーマ</span>
+        <span><svg width="16" height="26" viewBox="0 0 16 26" aria-hidden="true"><path d="M8 26V4" stroke="#2E6B5D" stroke-width="1.4"></path><use href="#fl" transform="translate(5 19) scale(4)"></use><use href="#fl" transform="translate(11 13) scale(4)"></use><use href="#fl" transform="translate(6 7) scale(4)"></use></svg>花の穂＝取り組み</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#fl" transform="translate(8 8) scale(6.4)"></use></svg>花1輪＝記事1本（下から公開した順）</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#fln" transform="translate(8 8) scale(6.4)"></use></svg>銅色の花＝この2週間の新着</span>
+      </div>
+      <nav class="ktree-branch-nav" aria-label="枝を選ぶ">
+        {
+          branches.map((b) => (
+            <button type="button" class="ktree-branch-btn" aria-expanded="false" aria-controls={`branch-${b.id}`} data-branch={b.id}>
+              {b.short}<span class="n">{b.articleCount}本</span>
+            </button>
+          ))
+        }
+      </nav>
+      <div class="ktree-controls">
+        <strong id="ktree-cmpname"></strong>
+        <div class="row">
+          <button type="button" class="back" data-act="back">木の全体に戻る</button>
+          <button type="button" data-act="prev" aria-label="前の枝へ">◀<span> 前の枝</span></button>
+          <button type="button" data-act="next" aria-label="次の枝へ"><span>次の枝 </span>▶</button>
+        </div>
+        <p class="hint">木のほかの枝を押しても切り替わります。</p>
+      </div>
+    </div>
+
+    <div class="ktree-panel" id="ktree-panel" aria-live="polite">
+      {
+        branches.map((b) => (
+          <section class="ktree-branch" id={`branch-${b.id}`}>
+            <header class="pt">
+              <p class="ey">{b.id === 'root' ? '根っこ' : '枝'}</p>
+              <h2>{b.name}</h2>
+              <p class="ps">{b.line}</p>
+            </header>
+            {b.units.length >= 2 && (
+              <nav class="uj" aria-label="この枝の取り組み">
+                {b.units.map((u) => (
+                  <a href={`#unit-${u.id}`}>{u.short}<span>{u.articles.length}</span></a>
+                ))}
+              </nav>
+            )}
+            {b.units.some((u) => u.rails.length > 0) && (
+              <p class="key"><svg width="40" height="26" viewBox="0 0 40 26" aria-hidden="true"><path d="M6 2V24M6 10Q6 16 14 16H22" fill="none" stroke="#005243" stroke-width="2"></path><circle cx="6" cy="5" r="4" fill="#FAFAF8" stroke="#005243" stroke-width="2"></circle><circle cx="26" cy="16" r="4" fill="#FAFAF8" stroke="#005243" stroke-width="2"></circle></svg>線でつながった記事は続きものです。線が分かれる所では、入口の記事からそれぞれの話へ進めます。</p>
+            )}
+            {b.units.map((u) => (
+              <UnitList unit={u} />
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <NewArrivals model={model} />
+  <OtherReads others={prepared.others} />
+
+  <script type="application/json" id="ktree-data" is:inline set:html={embedJson}></script>
+</div>
+
+<script>
+  import { mountKnowledgeTree } from '../../lib/noteMap/treeClient';
+  mountKnowledgeTree(document);
+</script>

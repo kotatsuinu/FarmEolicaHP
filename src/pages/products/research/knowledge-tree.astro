@@ -1,0 +1,56 @@
+---
+/**
+ * 知識の木（農業DX実践シリーズの note 記事の地図）。日本語のみ・英語ページは作らない。
+ * 名簿が無いときだけ「準備中」。壊れた名簿は例外のまま投げてビルドを落とす（前の本番を残す）。
+ */
+import Layout from '../../../layouts/Layout.astro';
+import technologyImage from '../../../assets/images/about/technology.jpg';
+import BreadcrumbSchema from '../../../components/seo/BreadcrumbSchema.astro';
+import PageShell from '../../../components/products/catalog/PageShell.astro';
+import PageHero from '../../../components/products/catalog/PageHero.astro';
+import KnowledgeTreeView from '../../../components/note-map/KnowledgeTree.astro';
+import { loadNoteMapFile, resolveNoteMapSettings } from '../../../lib/noteMap/load';
+
+const { dataFile } = resolveNoteMapSettings(process.env);
+const roster = loadNoteMapFile(dataFile);
+
+const description = '農業DX実践シリーズのnote記事を、枝と花でたどれる1本の木にまとめた記事の地図です。';
+---
+
+<Layout
+  title="知識の木｜農業DX実践シリーズの記事の地図 | Farm Eolica (ファームエオリカ)"
+  description={description}
+  image="/images/top/hero.jpg"
+  alternatePath={null}
+>
+  <BreadcrumbSchema items={[
+    { name: 'ホーム', url: '/' },
+    { name: '商品・仕組みづくり', url: '/products' },
+    { name: '農園の仕組みづくり', url: '/products/research' },
+    { name: '知識の木', url: '/products/research/knowledge-tree' },
+  ]} />
+
+  <PageShell>
+    <PageHero
+      image={technologyImage}
+      title="知識の木"
+      lead="農業DX実践シリーズの記事を、1本の木にまとめた地図です。"
+      crumb={[
+        { name: 'ホーム', url: '/' },
+        { name: '商品・仕組みづくり', url: '/products' },
+        { name: '農園の仕組みづくり', url: '/products/research' },
+        { name: '知識の木' },
+      ]}
+    />
+
+    {roster ? (
+      <KnowledgeTreeView roster={roster} />
+    ) : (
+      <section class="ktree-pending px-5 md:px-12 max-w-4xl mx-auto py-16">
+        <p class="font-serif text-base leading-[1.9] text-wet-soil">
+          知識の木は準備中です。公開までしばらくお待ちください。
+        </p>
+      </section>
+    )}
+  </PageShell>
+</Layout>

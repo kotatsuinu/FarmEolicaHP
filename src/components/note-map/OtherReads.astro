@@ -1,0 +1,37 @@
+---
+// ほかの読みもの（名簿の others を名簿の順に。fetchedOn が古くても出す）
+import type { NoteMapRoster } from '../../lib/noteMap/load';
+interface Props {
+  others: NoteMapRoster['others'];
+}
+const { others } = Astro.props;
+type Latest = { title: string; url: string; publishedOn: string };
+---
+
+<section class="ktree-others" id="ktree-others">
+  <span class="tag">木のほかに ・ マガジン</span>
+  <h2>ほかの読みもの</h2>
+  <p>仕組みの話のほかに、畑の毎日や就農までの道のりも書いています。</p>
+  <ul class="oth">
+    {
+      others.map((o) => {
+        const latest = o.latest as Latest | null | undefined;
+        return (
+          <li>
+            <a class="oth-mag" href={String(o.url)} target="_blank" rel="noopener noreferrer">
+              <span class="on">{String(o.name)}</span>
+              <span class="ol">{String(o.line)}</span>
+            </a>
+            {latest && (
+              <a class="oth-latest" href={latest.url} target="_blank" rel="noopener noreferrer">
+                <b>最新</b>
+                <span class="oa">{latest.title}</span>
+                <time datetime={latest.publishedOn}>{latest.publishedOn.replace(/-/g, '.')}</time>
+              </a>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

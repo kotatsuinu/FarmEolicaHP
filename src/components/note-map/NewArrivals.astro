@@ -1,0 +1,32 @@
+---
+// 新しく咲いた記事（model.fresh の3本をそのまま。ネット取得はしない）
+import type { TreeArticle, TreeModel } from '../../lib/noteMap/model';
+import ArticleCard from './ArticleCard.astro';
+interface Props {
+  model: TreeModel;
+}
+const { model } = Astro.props;
+
+const branches = [...(model.root ? [model.root] : []), ...model.branches];
+const where = (a: TreeArticle): string | null => {
+  if (a.state !== 'placed') return null;
+  const b = branches.find((x) => x.id === a.branch);
+  const u = b?.units.find((x) => x.id === a.unit);
+  return b && u ? `${b.name} › ${u.name}` : null;
+};
+---
+
+<section class="ktree-fresh" id="ktree-fresh">
+  <span class="tag">木のほかに ・ 新着</span>
+  <h2>新しく咲いた記事</h2>
+  <p>公開すると、まずここに出て、木のどの枝かが決まると花になります。</p>
+  <ul class="fresh">
+    {
+      model.fresh.map((a) => (
+        <li>
+          <ArticleCard article={a}>{where(a) && <span class="wh">{where(a)}</span>}</ArticleCard>
+        </li>
+      ))
+    }
+  </ul>
+</section>

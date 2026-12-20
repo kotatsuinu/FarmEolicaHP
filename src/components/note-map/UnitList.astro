@@ -1,0 +1,54 @@
+---
+// 取り組み1つ分の一覧。続きもの・分かれ目は入れ子の ol で表す（node を渡したときは線の1本分を出す）。
+import type { TreeRailNode, TreeUnit } from '../../lib/noteMap/model';
+import ArticleCard from './ArticleCard.astro';
+interface Props {
+  unit?: TreeUnit;
+  node?: TreeRailNode;
+}
+const { unit, node } = Astro.props;
+
+// 同じ線の上に並ぶ記事（next でつながる）を平らにする。最後の1つだけ分かれ目を持つことがある
+const chain: TreeRailNode[] = [];
+for (let n: TreeRailNode | null | undefined = node; n; n = n.next) chain.push(n);
+---
+
+{
+  node ? (
+    <ol class="rail">
+      {chain.map((n) => (
+        <li class:list={["nd", { fk: n.forks.length > 0 }]}>
+          <ArticleCard article={n.article} />
+          {n.forks.length > 0 && (
+            <ul class="fork">
+              {n.forks.map((f) => (
+                <li class="br">
+                  <span class="brn">{f.name}</span>
+                  <Astro.self node={f.node} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  ) : unit ? (
+    <section class="unit" id={`unit-${unit.id}`}>
+      <h3>{unit.name}<span class="un">記事 {unit.articles.length}本</span></h3>
+      <p class="ul2">{unit.line}</p>
+      {unit.loose.length > 0 && (
+        <ul class="set">
+          {unit.loose.map((a) => (
+            <li><ArticleCard article={a} /></li>
+          ))}
+        </ul>
+      )}
+      {unit.rails.map((r) => (
+        <Fragment>
+          {r.series && <p class="ser">続きもの<b>{r.series}</b></p>}
+          <Astro.self node={r.head} />
+        </Fragment>
+      ))}
+    </section>
+  ) : null
+}

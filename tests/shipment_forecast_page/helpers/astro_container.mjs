@@ -38,3 +38,10 @@ export async function renderComponent(urlPath, props) {
   const container = await AstroContainer.create();
   return container.renderToString(Component, { props });
 }
+
+// ページ（.astro）を request つきで描く入口（知識の木 段7 で足した。既存の renderComponent の動きは変えない）
+export async function renderPage(urlPath, requestUrl, props = {}) {
+  const Component = await loadAstroComponent(urlPath);
+  const container = await AstroContainer.create();
+  return container.renderToString(Component, { request: new Request(requestUrl), props });
+}

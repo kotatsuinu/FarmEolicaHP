@@ -1,0 +1,233 @@
+/* 知識の木（段7）。見本 note_map_design_mock/index.html の CSS を .ktree の中へ移したもの。
+   木の SVG はブラウザが innerHTML で入れるので、Astro のスコープ付き <style> は使わず、全部ここに置く。
+   約束：隠す規則は .js-ready の下だけ（例外は .ktree [hidden] の1つ）。本文は16px以上・押す所は44px以上。
+   色は見本の4色（緑 #005243・土 #4A3B32・銅 #B87333・石 #F2F2F0）と3書体。 */
+
+.ktree{
+  --g:#005243;--g2:#2E6B5D;--g3:#73A396;--gt:#E3ECE8;--gt2:#CFE0D9;
+  --soil:#4A3B32;--cu:#B87333;--cud:#8A5222;--st:#F2F2F0;--paper:#FAFAF8;
+  --ink:#2B2622;--mut:#66635F;--rule:#D5D3CF;--rp:30px;
+  --min:"Shippori Mincho","Yu Mincho","Hiragino Mincho ProN",serif;
+  --sans:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  box-sizing:border-box;max-width:1180px;margin:0 auto;padding:30px 30px 56px;
+  background:var(--paper);color:var(--ink);font:16px/1.8 var(--sans);
+}
+.ktree *,.ktree *::before,.ktree *::after{box-sizing:border-box}
+.ktree button{font:inherit;color:inherit;cursor:pointer}
+.ktree a{color:inherit}
+.ktree :focus-visible{outline:2px solid var(--cu);outline-offset:2px}
+.ktree.is-sp{--rp:22px;padding:22px 16px 44px}
+.ktree [hidden]{display:none !important}
+
+.ktree-defs{position:absolute;overflow:hidden}
+.ktree-lead{margin:0 0 18px;max-width:38em;font-size:16px;line-height:1.9;color:var(--soil)}
+
+/* ── 木と一覧の枠 ── */
+.js-ready .ktree-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0fr);align-items:start;transition:grid-template-columns .6s cubic-bezier(.3,.7,.2,1)}
+.js-ready .ktree-hero.sel{grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+.js-ready .ktree-hero:not(.sel) .ktree-panel{display:none}
+.js-ready .ktree-branch:not(.is-open){display:none}
+.ktree-stage{position:sticky;top:calc(var(--ktree-top,0px) + 12px);min-width:0}
+.ktree #ktree-treewrap{min-width:0}
+.ktree #tree{display:block;width:100%;height:auto;overflow:visible}
+
+.ktree-legend{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;margin:2px 0 0;padding:0;font-size:13px;color:var(--mut)}
+.ktree-legend span{display:flex;align-items:center;gap:7px}
+.ktree-legend svg{flex:none}
+.js-ready .ktree-hero.sel .ktree-legend{display:none}
+
+.ktree-branch-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 0}
+.ktree-branch-btn{min-height:44px;padding:6px 14px;background:#fff;border:1px solid var(--rule);border-radius:99px;font-size:15px;line-height:1.4;color:var(--g)}
+.ktree-branch-btn .n{margin-left:6px;font:500 12px var(--mono);color:var(--mut)}
+.ktree-branch-btn:hover,.ktree-branch-btn[aria-expanded="true"]{border-color:var(--g);background:var(--gt)}
+
+.ktree-controls{margin-top:12px;text-align:center}
+.js-ready .ktree-hero:not(.sel) .ktree-controls{display:none}
+.ktree-controls strong{font:700 17px/1.45 var(--min);color:var(--g)}
+.js-ready .ktree.is-pc .ktree-controls strong{display:none}
+.ktree-controls .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.ktree-controls button{min-height:44px;padding:6px 14px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;font-size:15px}
+.ktree-controls button:hover{border-color:var(--g)}
+.ktree-controls .back{background:var(--g);border-color:var(--g);color:#fff}
+.ktree-controls .hint{margin:8px 0 0;font-size:13px;color:var(--mut)}
+
+/* 選んだ枝の一覧 */
+.ktree-panel{min-width:0}
+.js-ready .ktree-hero.sel .ktree-panel{margin-left:30px;padding:26px 28px 30px;background:#EAF2EE;border-radius:12px;animation:ktfade .4s .2s both}
+.ktree-branch{margin-top:34px}
+.ktree-branch:first-child{margin-top:0}
+.ktree-branch.swap{animation:ktfade .35s both}
+
+/* スマホ：木は上の帯に縮み、記事はその下に出る */
+.js-ready .ktree.is-sp .ktree-hero,.js-ready .ktree.is-sp .ktree-hero.sel{display:block}
+.js-ready .ktree.is-sp .ktree-stage{position:static}
+.js-ready .ktree.is-sp .ktree-hero.sel .ktree-stage{position:sticky;top:var(--ktree-top,0px);z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:0 -16px;padding:6px 16px;background:var(--paper);box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(74,59,50,.07)}
+.js-ready .ktree.is-sp #tree{transition:width .55s cubic-bezier(.3,.7,.2,1)}
+.js-ready .ktree.is-sp .ktree-hero.sel #tree{width:58px}
+.js-ready .ktree.is-sp .ktree-hero.sel .ktree-branch-nav{display:none}
+.js-ready .ktree.is-sp .ktree-controls .hint,.js-ready .ktree.is-sp .ktree-controls button span{display:none}
+.js-ready .ktree.is-sp .ktree-hero.sel .ktree-panel{margin:0 -16px;padding:16px 16px 28px;border-radius:0;animation:ktup .5s .1s both}
+.js-ready .ktree.is-sp .pt .ey,.js-ready .ktree.is-sp .pt h2,.js-ready .ktree.is-sp .uj,.js-ready .ktree.is-sp .key,.js-ready .ktree.is-sp .unit h3 .un{display:none}
+.ktree.is-sp .unit{margin-top:20px;padding-top:16px}
+
+/* ── 木の絵 ── */
+.ktree #tree text{user-select:none}
+.ktree .tl{font:700 15px var(--min);fill:var(--ink);transition:fill .2s,opacity .3s}
+.ktree .tn{font:400 11px var(--mono);fill:var(--mut);transition:opacity .3s}
+.ktree .ul{font:500 11px var(--sans);fill:var(--soil);transition:opacity .3s}
+.js-ready .ktree .tc{font:600 calc(12.5px*var(--k,1)) var(--sans);fill:var(--mut);opacity:0;transition:opacity .3s}
+.ktree .p .tl{font-size:13.5px}
+.ktree .p .tn{font-size:10px}
+.ktree .trunk,.ktree .bgh{fill:var(--soil)}
+.ktree .rootp{fill:var(--soil);opacity:.42}
+.ktree .stm{fill:none;stroke:var(--g2);stroke-width:1.9;stroke-linecap:round}
+.ktree .p .stm{stroke-width:1.25}
+.ktree .ped{fill:none;stroke:var(--g2);stroke-width:.9}
+.ktree .lf.a{fill:var(--g)}
+.ktree .lf.b{fill:var(--g3)}
+.ktree .tuft{fill:none;stroke:var(--g3);stroke-width:1.2;stroke-linecap:round}
+.ktree .th{cursor:pointer}
+.ktree .pl{transition:opacity .45s}
+.ktree .hit{fill:transparent}
+.js-ready .ktree .glow{fill:rgba(184,115,51,.11);stroke:rgba(184,115,51,.8);stroke-width:1.3;opacity:0;transition:opacity .32s}
+.ktree .uh{fill:transparent;stroke:transparent;stroke-width:1.6;transition:fill .2s,stroke .2s}
+.ktree #tree.sel .uh,.ktree #tree.p .uh{pointer-events:none}
+.ktree #tree.sel .uh{stroke-width:calc(1.3px*var(--k,1));rx:calc(5px*var(--k,1))}
+.ktree #tree.sel .uh.pick{fill:rgba(184,115,51,.22);stroke:var(--cu)}
+.ktree .hit:focus-visible{outline:none;stroke:var(--cu);stroke-width:1.5;stroke-dasharray:5 4}
+@media(hover:hover){
+  .ktree .th:hover .glow{opacity:1}
+  .ktree .th:hover .tl,.ktree .th:hover .tc{fill:var(--cud)}
+}
+.js-ready .ktree #tree.sel .tl,.js-ready .ktree #tree.sel .tn,.js-ready .ktree #tree.sel .ul{opacity:0}
+.js-ready .ktree #tree.sel.w .tc{opacity:1}
+.ktree #tree.sel .th:not(.on) .pl{opacity:.26}
+.ktree #tree.sel .th.on .tc{fill:var(--g);font-weight:700}
+.ktree #tree.sel .glow{stroke-width:calc(1.1px*var(--k,1));rx:calc(6px*var(--k,1))}
+.ktree #tree.sel .th.on .glow{opacity:1;fill:rgba(0,82,67,.1);stroke:var(--g)}
+.ktree .p.sel .glow{stroke-width:6px;rx:18px}
+.ktree .p.sel .th.on .glow{fill:rgba(0,82,67,.16)}
+.ktree .p.sel .th:not(.on) .pl{opacity:.4}
+.ktree .spk{animation:ktsway 7s ease-in-out infinite;animation-delay:var(--dl)}
+.js-ready .ktree .ubg{fill:#fff;opacity:0;transition:opacity .25s}
+.ktree .spi{transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+.ktree #tree.w:not(.sel) .spk.hov .ubg{opacity:.78}
+.ktree #tree.w:not(.sel) .spk.hov .spi{transform:scale(1.3)}
+.ktree #tree.w:not(.sel) .spk.hov .ul{font-weight:700;fill:var(--cud)}
+/* そよ風：枝がゆっくりしなり、葉と花びらが西（左）から流れる */
+.ktree .pl{animation:ktbsway var(--bd,9s) ease-in-out infinite;animation-delay:var(--bl,0s);transform-origin:var(--ox) var(--oy)}
+.ktree .rt .pl{animation:none}
+.ktree .wind{pointer-events:none}
+.js-ready .ktree-hero.sel .wind{display:none}
+.ktree .wl{animation:ktdriftx var(--d) linear infinite;animation-delay:var(--dl)}
+.ktree .wb{animation:ktbob var(--b) ease-in-out infinite alternate}
+.ktree .wr{animation:ktflut var(--r) ease-in-out infinite alternate}
+.ktree .intro .pl{animation:ktgrow .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*90ms + 120ms);transform-origin:var(--ox) var(--oy)}
+@keyframes ktbsway{0%,100%{transform:rotate(-.35deg)}30%{transform:rotate(.7deg)}52%{transform:rotate(.15deg)}74%{transform:rotate(.9deg)}}
+@keyframes ktdriftx{0%{transform:translate(-30px,var(--y0));opacity:0}7%{opacity:.95}88%{opacity:.9}100%{transform:translate(var(--x1),var(--y1));opacity:0}}
+@keyframes ktbob{from{transform:translateY(-13px)}to{transform:translateY(13px)}}
+@keyframes ktflut{from{transform:rotate(-55deg) scaleY(1)}50%{transform:rotate(20deg) scaleY(.55)}to{transform:rotate(95deg) scaleY(1)}}
+@keyframes ktsway{0%,100%{transform:rotate(-1.2deg)}28%{transform:rotate(2.6deg)}46%{transform:rotate(.6deg)}70%{transform:rotate(3.2deg)}}
+@keyframes ktgrow{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes ktfade{from{opacity:0}to{opacity:1}}
+@keyframes ktup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ── 選んだ枝の記事 ── */
+.ktree .pt .ey{margin:0;font:600 13px var(--sans);letter-spacing:.14em;color:var(--cud)}
+.ktree .pt h2{margin:2px 0 2px;font:700 28px/1.4 var(--min);color:var(--g);text-wrap:balance}
+.ktree .pt .ps{margin:0;font-size:16px;color:var(--soil)}
+.ktree .uj{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ktree .uj a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;background:#fff;border-radius:99px;font-size:15px;color:var(--g);text-decoration:none}
+.ktree .uj a span{margin-left:6px;font:500 12px var(--mono);opacity:.75}
+.ktree .uj a:hover{background:var(--gt2)}
+.ktree .unit .ul2,.ktree .key{color:#55605B}
+.ktree .key{display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:14px;line-height:1.6}
+.ktree .key svg{flex:none}
+.ktree .unit{margin-top:26px;padding-top:20px;border-top:1px solid rgba(0,82,67,.16);scroll-margin-top:calc(var(--ktree-top,96px) + 20px)}
+.ktree .unit h3{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:0;font:700 19px/1.5 var(--min);color:var(--ink)}
+.ktree .unit h3 .un{font:400 13px var(--mono);color:var(--mut)}
+.ktree .unit .ul2{margin:2px 0 14px;font-size:16px}
+.ktree .unit.flash h3{animation:ktflash 2.2s}
+.ktree .unit.flash{animation:ktuflash 2.6s}
+@keyframes ktuflash{0%,60%{outline:2px solid var(--cu);outline-offset:9px;border-radius:4px}100%{outline:2px solid transparent;outline-offset:9px;border-radius:4px}}
+@keyframes ktflash{0%,60%{color:var(--cud)}100%{color:var(--ink)}}
+.ktree .set{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ktree .ser{display:flex;gap:10px;align-items:baseline;margin:16px 0 10px;font-size:14px;color:var(--mut)}
+.ktree .ser b{font:600 16px var(--min);color:var(--g)}
+.ktree .set+.ser{margin-top:20px}
+
+/* 札 */
+.ktree .ac{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;min-height:44px;padding:9px;background:#fff;border:1px solid var(--rule);border-radius:5px;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s}
+.ktree a.ac:hover{border-color:var(--g);transform:translateY(-2px);box-shadow:0 8px 22px rgba(74,59,50,.1)}
+.ktree .at{display:block;aspect-ratio:1.91;border-radius:3px;overflow:hidden;background:var(--gt)}
+.ktree .at img{display:block;width:100%;height:100%;object-fit:cover}
+.ktree .at.ph{background:var(--gt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 191 100'%3E%3Cpath d='M118 100C120 70 124 46 132 22' stroke='%232E6B5D' stroke-width='2' fill='none'/%3E%3Ccircle cx='121' cy='74' r='9' fill='%23fff' stroke='%234A3B32' stroke-width='1.2'/%3E%3Ccircle cx='138' cy='52' r='8' fill='%23fff' stroke='%234A3B32' stroke-width='1.2'/%3E%3Ccircle cx='124' cy='34' r='6' fill='%23fff' stroke='%234A3B32' stroke-width='1.2'/%3E%3C/svg%3E") center/cover no-repeat}
+.ktree .ab{display:block;min-width:0}
+.ktree .am{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:400 13px var(--mono);color:var(--mut)}
+.ktree .am .lb{font:700 14px var(--min);color:var(--cud);letter-spacing:.04em}
+.ktree .am i{padding:1px 7px;border-radius:3px;font:500 12px var(--sans);font-style:normal}
+.ktree .am .nw{background:#955A24;color:#fff}
+.ktree .am .pd{border:1px solid var(--rule);color:var(--mut)}
+.ktree .ti{display:block;margin-top:3px;font:600 16px/1.6 var(--min);color:var(--ink)}
+.ktree.is-sp .ac{grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px;min-height:44px}
+.ktree.is-sp .ti{font-size:16px}
+
+/* 記事どうしのつながり（線） */
+.ktree .rail{list-style:none;margin:0;padding:0 0 0 var(--rp)}
+.ktree .nd{position:relative;padding-bottom:12px}
+.ktree .nd::before{content:"";position:absolute;left:calc(9px - var(--rp));top:0;bottom:0;width:2px;background:var(--g)}
+.ktree .nd:first-child::before{top:30px}
+.ktree .nd:last-child::before{bottom:auto;height:30px}
+.ktree .nd:first-child:last-child::before{content:none}
+.ktree .nd::after{content:"";position:absolute;left:calc(4px - var(--rp));top:24px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--g)}
+.ktree .rail>.nd.fk{padding-bottom:0}
+.ktree .rail>.nd.fk::before{top:30px;bottom:0;height:auto}
+.ktree .fork{list-style:none;margin:12px 0 0;padding:0}
+.ktree .br{position:relative;padding-bottom:8px}
+.ktree .br::before{content:"";position:absolute;left:calc(9px - var(--rp));top:-12px;width:var(--rp);height:25px;border:solid var(--g);border-width:0 0 2px 2px;border-bottom-left-radius:12px}
+.ktree .br:last-child::after{content:"";position:absolute;left:calc(6px - var(--rp));top:13px;bottom:0;width:8px;background:#EAF2EE}
+.ktree .brn{display:inline-block;margin:0 0 8px 16px;padding:0 12px;height:28px;border-radius:99px;background:var(--g);color:#fff;font:600 14px/28px var(--sans);letter-spacing:.06em}
+.ktree.is-sp .brn{margin-left:14px}
+.ktree .br>.rail>.nd:first-child::before{top:-22px}
+.ktree .br>.rail>.nd:first-child:last-child::before{content:"";height:52px;bottom:auto}
+
+/* ── 新しく咲いた記事／ほかの読みもの ── */
+.ktree-fresh,.ktree-others{margin-top:26px;padding:26px 28px 30px;background:var(--st);border:1px solid var(--rule);border-radius:12px}
+.ktree-hero+.ktree-fresh{margin-top:68px}
+.ktree.is-sp .ktree-fresh,.ktree.is-sp .ktree-others{padding:20px 14px 22px;margin-top:18px}
+.ktree.is-sp .ktree-hero+.ktree-fresh{margin-top:44px}
+.ktree .tag{display:inline-block;margin:0 0 6px;font:600 13px var(--sans);letter-spacing:.14em;color:var(--mut)}
+.ktree-fresh>h2,.ktree-others>h2{margin:0 0 4px;font:700 22px/1.5 var(--min);color:var(--g)}
+.ktree-fresh>p,.ktree-others>p{margin:0 0 16px;font-size:16px;color:var(--mut)}
+.ktree .fresh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.ktree .fresh .ac{grid-template-columns:1fr;gap:9px;align-items:start;height:100%}
+.ktree .fresh .wh{display:block;margin-top:4px;font-size:14px;color:var(--g2)}
+.ktree.is-sp .fresh{grid-template-columns:1fr}
+.ktree.is-sp .fresh .ac{grid-template-columns:104px minmax(0,1fr)}
+.ktree .oth{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;list-style:none;margin:0;padding:0}
+.ktree .oth>li{display:flex;flex-direction:column;background:#fff;border:1px solid var(--rule);border-top:3px solid var(--cu)}
+.ktree .oth-mag{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:16px 16px 12px;text-decoration:none}
+.ktree .oth-mag:hover,.ktree .oth-latest:hover{background:var(--gt)}
+.ktree .oth .on{font:700 17px/1.5 var(--min);color:var(--ink)}
+.ktree .oth .ol{font-size:16px;line-height:1.7;color:var(--soil)}
+.ktree .oth-latest{display:block;min-height:44px;margin-top:auto;padding:10px 16px 14px;border-top:1px solid var(--rule);text-decoration:none}
+.ktree .oth-latest b{display:block;font:500 12px var(--mono);color:var(--cud)}
+.ktree .oth-latest .oa{display:block;font-size:16px;line-height:1.65;color:var(--ink)}
+.ktree .oth-latest time{display:block;font:400 13px var(--mono);color:var(--mut)}
+
+.ktree-pending{color:var(--ink)}
+
+/* 画面が狭いとき（JavaScript なしでも同じ）。 */
+@media (max-width:700px){
+  .ktree{padding-left:16px;padding-right:16px}
+  .ktree .ac{min-height:44px}
+  .ktree .fresh{grid-template-columns:1fr}
+  .ktree-branch-btn,.ktree-controls button,.ktree .uj a{min-height:44px}
+}
+
+/* 動きを減らす設定：動きを止め、舞う葉は出さない */
+@media (prefers-reduced-motion: reduce){
+  .ktree *,.ktree *::before,.ktree *::after{animation:none !important;transition:none !important}
+  .js-ready .ktree .wind{display:none}
+}

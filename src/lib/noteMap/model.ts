@@ -2,7 +2,16 @@
 // 決めごとの正本：farm-eolica-docs/03_system/official_website/note_map_stage6_tdd_record.md ⓪
 import type { NoteMapRoster, NoteMapArticle } from './load';
 
-export type TreeArticle = Omit<NoteMapArticle, 'price'> & { isNew: boolean };
+// ブラウザへ埋め込む名簿（price・articleId が無い）も受け取れるようにする
+export type TreeSourceArticle = Omit<NoteMapArticle, 'price' | 'articleId'> & { price?: number | null; articleId?: string | null };
+export interface TreeSource {
+  asOf: string;
+  branches: NoteMapRoster['branches'];
+  units: NoteMapRoster['units'];
+  articles: TreeSourceArticle[];
+}
+
+export type TreeArticle = Omit<TreeSourceArticle, 'price'> & { isNew: boolean };
 
 export interface TreeRailNode {
   article: TreeArticle;
@@ -144,9 +153,9 @@ function buildUnitArticles(ordered: TreeArticle[]): { loose: TreeArticle[]; rail
   return { loose, rails };
 }
 
-export function buildTreeModel(roster: NoteMapRoster): TreeModel {
+export function buildTreeModel(roster: TreeSource): TreeModel {
   const asOfDay = dayNumber(roster.asOf);
-  const toTree = (a: NoteMapArticle): TreeArticle => {
+  const toTree = (a: TreeSourceArticle): TreeArticle => {
     const { price: _price, ...rest } = a;
     const diff = asOfDay - dayNumber(a.publishedOn);
     return { ...rest, isNew: diff <= NEW_DAYS };

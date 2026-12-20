@@ -1,0 +1,25 @@
+---
+// 記事の札（1本分）。文字はすべて {…} で出す。
+import type { TreeArticle } from '../../lib/noteMap/model';
+interface Props {
+  article: TreeArticle;
+}
+const { article } = Astro.props;
+const dateText = article.publishedOn.replace(/-/g, '.');
+---
+
+<a
+  class="ac"
+  href={article.url}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-article={article.id}
+>
+  {
+    article.thumb ? (
+      <span class="at"><img src={article.thumb} width="480" height="251" loading="lazy" decoding="async" alt="" /></span>
+    ) : (
+      <span class="at ph" aria-hidden="true"></span>
+    )
+  }<span class="ab"><span class="am">{article.label && <b class="lb">{article.label}</b>}<time datetime={article.publishedOn}>{dateText}</time>{article.isNew && <i class="nw">新着</i>}{article.paid === true && <i class="pd">有料</i>}</span><span class="ti">{article.title}</span><slot /></span>
+</a>
