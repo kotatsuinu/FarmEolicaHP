@@ -1,10 +1,11 @@
 {
-  "lastUpdated": "2026-12-16",
+  "lastUpdated": "2026-12-21",
   "items": {
     "agri-eolica-system": {
       "status": "running",
       "noteUrls": [
-        "https://note.com/farm_eolica/n/n6cb38b24dc84"
+        "https://note.com/farm_eolica/n/n6cb38b24dc84",
+        "https://note.com/farm_eolica/n/n9b94d881407f"
       ]
     },
     "agri-cultivation-manager": {
