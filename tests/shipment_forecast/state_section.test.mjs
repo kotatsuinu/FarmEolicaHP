@@ -166,10 +166,10 @@ describe('GD 日付は写しを作った日（実行した日ではない）', (
     expect(out.generated_at).toBe('2026-11-17T04:00:12+09:00');
   });
 
-  tzTest('GD3 載せる／外すの「先月」も基準日で数える（実行日の12月なら 11-15 が先月になって誤って外れる）', async () => {
+  tzTest('GD3 載せる／外すの「過ぎた」も基準日で数える（実行日の 12/1 なら 11-30 が過ぎた日になって誤って外れる）', async () => {
     const snapshot = snap(
       [
-        cult({ flower_type: 'ダリア', harvest_start: '2026-09-01', harvest_end: '2026-11-15' }),
+        cult({ flower_type: 'ダリア', harvest_start: '2026-09-01', harvest_end: '2026-11-30' }),
         cult({ flower_type: 'ヒマワリ', harvest_start: '2026-09-01', harvest_end: '2026-10-31' }),
       ],
       { generated_at: '2026-11-30T04:00:00+09:00', generated_for_date: '2026-11-30' },

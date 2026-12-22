@@ -68,8 +68,8 @@ describe('S 載せる／外す', () => {
     expect(hasWarning(warnings, 'harvest_end_before_start', '209854')).toBe(true);
   });
 
-  tzTest('S8 終わりの月が今月なら載る（月初・月末）', () => {
-    for (const end of ['2026-11-01', '2026-11-30']) {
+  tzTest('S8 終わりが今日か、今月のこの先なら載る（当日・月末）', () => {
+    for (const end of ['2026-11-13', '2026-11-30']) {
       const { forecast } = run([cult({ harvest_start: '2026-10-15', harvest_end: end })]);
       const rows = rowsOf(forecast);
       expect(rows, end).toHaveLength(1);
@@ -148,6 +148,47 @@ describe('S 載せる／外す', () => {
     const { forecast, warnings } = run([cult({ status: '休止', cultivation_no: '209857' }), cult({ flower_type: 'ダリア' })]);
     expect(crops(forecast)).toEqual(['ダリア']);
     expect(hasWarning(warnings, 'status_unexpected', '209857')).toBe(true);
+  });
+});
+
+// 栽培管理の「収穫の終わり」を決めた作付け（段2。設計 stage_status_sync_design.md §11.6・あらすじ 群W）
+// 収穫の終わりを決めると、写しには「状態＝作付け中・終わり＝実際の最後の収穫日」で出る
+describe('W 採り終わった作付けは、同じ月のうちでも載せない', () => {
+  const over = { generated_at: '2026-12-30T04:00:00+09:00', generated_for_date: '2026-12-30' };
+  // ダリアは「終わりの無い作付け」。何も載らない実装で緑にならないための相方
+  const beside = () => cult({ flower_type: 'ダリア', harvest_start: '2027-01-10' });
+  const closed = (o = {}) =>
+    cult({ status: 'active', harvest_start: '2026-11-28', harvest_end: '2026-12-28', cultivation_no: '209860', ...o });
+
+  tzTest('W05 収穫の終わりを決めた作付け（作付け中・終わりは2日前・同じ月）は載らない。不備ではないので警告も出さない', () => {
+    const { forecast, warnings } = run([closed(), beside()], over);
+    expect(crops(forecast)).toEqual(['ダリア']);
+    expect(warnings).toEqual([]);
+  });
+
+  tzTest('W05b 境目：終わりが昨日なら載らない', () => {
+    const { forecast } = run([closed({ harvest_end: '2026-12-29' }), beside()], over);
+    expect(crops(forecast)).toEqual(['ダリア']);
+  });
+
+  tzTest('W06 終わりの当日は、作付け中でも今までどおり載る', () => {
+    const { forecast, warnings } = run([closed({ harvest_end: '2026-12-30' })], over);
+    expect(rowsOf(forecast)).toHaveLength(1);
+    expect(rowsOf(forecast)[0]).toMatchObject({ harvest_from: '2026-11', harvest_to: '2026-12', status: 'growing', section: 'soon' });
+    expect(warnings).toEqual([]);
+  });
+
+  tzTest('W06b 収穫中で、予定の終わりだけが今月の中で過ぎた作付けは今までどおり載る（終わりの月も出す・警告なし）', () => {
+    const { forecast, warnings } = run([closed({ status: 'harvesting' })], over);
+    expect(rowsOf(forecast)).toHaveLength(1);
+    expect(rowsOf(forecast)[0]).toMatchObject({ harvest_from: '2026-11', harvest_to: '2026-12', status: 'harvesting', section: 'shipping' });
+    expect(warnings).toEqual([]);
+  });
+
+  tzTest('W10 まだ採っていないのに、予定の終わりだけが今月の中で過ぎた作付けも載らない（受け入れた動き・設計 §11.6）', () => {
+    const { forecast, warnings } = run([closed({ harvest_start: '2026-12-01', harvest_end: '2026-12-20' }), beside()], over);
+    expect(crops(forecast)).toEqual(['ダリア']);
+    expect(warnings).toEqual([]);
   });
 });
 

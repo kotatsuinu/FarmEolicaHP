@@ -184,8 +184,8 @@ describe('GX 書き出す行が0件のとき：不備で外れた作付けがあ
     expect(out.result).toMatchObject({ exitCode: 0, reason: null });
     expect(out.result.warnings).toEqual([]);
     expect(out.outText).toBe(EMPTY_1113);
-    // 相方：終わりが今月の初日なら載る（空の出力が何でも通っていないことの確かめ）
-    const keep = snap([cult({ harvest_start: '2026-09-01', harvest_end: '2026-11-01', flower_type: 'ダリア' })]);
+    // 相方：終わりが当日なら載る（空の出力が何でも通っていないことの確かめ）
+    const keep = snap([cult({ harvest_start: '2026-09-01', harvest_end: '2026-11-13', flower_type: 'ダリア' })]);
     const kept = await runCase({ snapshot: keep, now: NOW_1113 });
     expect(JSON.parse(kept.outText).items.map((i) => i.crop)).toEqual(['ダリア']);
   });
