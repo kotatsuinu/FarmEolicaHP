@@ -97,9 +97,13 @@ describe('S 載せる／外す', () => {
     const over = { generated_at: '2027-01-10T04:00:00+09:00', generated_for_date: '2027-01-10' };
     const out = run([cult({ flower_type: 'ダリア', harvest_start: '2026-10-01', harvest_end: '2026-12-31' })], over);
     expect(rowsOf(out.forecast)).toEqual([]);
-    const inn = run([cult({ flower_type: 'ダリア', harvest_start: '2026-10-01', harvest_end: '2027-01-01' })], over);
+    const inn = run([cult({ flower_type: 'ダリア', harvest_start: '2026-10-01', harvest_end: '2027-01-10' })], over);
     expect(rowsOf(inn.forecast)).toHaveLength(1);
     expect(rowsOf(inn.forecast)[0].harvest_to).toBe('2027-01');
+    // 「先月か今月か」で分かれるのは収穫中だけ（作付け中は日付で外れる）。12/31 は先月＝終わりの月を出さない、1/1 は今月＝出す
+    const cutting = (end) => rowsOf(run([cult({ status: 'harvesting', flower_type: 'ダリア', harvest_start: '2026-10-01', harvest_end: end })], over).forecast);
+    expect(cutting('2026-12-31').map((r) => r.harvest_to)).toEqual([null]);
+    expect(cutting('2027-01-01').map((r) => r.harvest_to)).toEqual(['2027-01']);
   });
 
   tzTest('S12 終わりが空文字・null・欠落なら終わりの月なし（警告は出さない）', () => {
