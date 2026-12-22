@@ -130,8 +130,9 @@ export function buildForecast(snapshot, hiddenEntries) {
     if (end) {
       if (c.harvest_end < c.harvest_start) {
         warn('harvest_end_before_start', no); // 壊れた値：終わりの月なしで載せる
+      } else if (!isHarvesting && c.harvest_end < snapshot.generated_for_date) {
+        continue; // 終わりが今日より前で収穫中でない → 外す（不備ではない）
       } else if (monthIndex(end) < baseIdx) {
-        if (!isHarvesting) continue; // 終わりが先月以前で収穫中でない → 外す（不備ではない）
         warn('harvest_end_past_while_harvesting', no);
       } else {
         harvestTo = monthKey(end);
