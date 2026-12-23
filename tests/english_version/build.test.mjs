@@ -378,10 +378,10 @@ describe('段3-A T-6 辞書に無い商品（組み立て側）', () => {
 });
 
 describe('段3-A T-13 英語の種類ページの値段・販売状態が日本語と一致', () => {
-  test('T-13 日本語の写しから商品を取り出せる：区画の合計24件（棚＋これから＋これまで）・これから3件（花束）・販売中0件', () => {
+  test('T-13 日本語の写しから商品を取り出せる：区画の合計26件（棚＋これから＋これまで）・これから3件（花束）・販売中2件（スプレーストックの規格外と市場出荷）', () => {
     const all = CATEGORIES.map((c) => jaAreas(jaProductsPage(c)));
-    expect(all.reduce((n, a) => n + countProducts(a), 0)).toBe(24); // 空振りで緑にしない
-    expect(all.reduce((n, a) => n + a.shelf.size, 0)).toBe(0);
+    expect(all.reduce((n, a) => n + countProducts(a), 0)).toBe(26); // 空振りで緑にしない
+    expect(all.reduce((n, a) => n + a.shelf.size, 0)).toBe(2);
     expect(all.reduce((n, a) => n + a.later.size, 0)).toBe(3);
     expect(all.reduce((n, a) => n + a.past.size, 0)).toBe(21);
   });
@@ -391,9 +391,12 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
   });
 
   // 切り替え（日本語版へ）の href="/products/<種類>/" は商品ページではないので数えない。商品ページ＝/products/<種類>/<商品>
+  // メニューの「Knowledge Tree (Japanese)」は形が同じだが商品ではない。このアドレスちょうどだけを名指しで外す
+  const NOT_PRODUCT = 'href="/products/research/knowledge-tree';
   test.each(CATEGORIES)('T-13 /en/products/%s/ に商品ページへのリンク（href="/products/<種類>/<商品>）が0件', (c) => {
     const links = enProductsPage(c).match(/href="\/products\/[^"\/]+\/[^"\/]+/g) ?? [];
-    expect(links).toEqual([]);
+    expect(links.filter((l) => l !== NOT_PRODUCT)).toEqual([]);
+    expect(links.length).toBe(2); // 知識の木はパソコンとスマホのメニューに1つずつ
   });
 
   test('T-13 陽性の確かめ：取り出し道具は区画・値段・リンクの有無を見分ける', () => {
@@ -443,12 +446,18 @@ describe('段3-A T-13 英語の種類ページの値段・販売状態が日本�
     expect(textOfProduct(html, 'market/06_202607-spray-mum')).toMatch(/spray chrysanthemum/i);
   });
 
-  test('T-13 トップ（/en/）と商品一覧（/en/products/）：日本語に「いま買える花」の棚が無い（販売中0件）なら、英語にも棚が無い', () => {
+  // 日本語は同じ花の規格外と市場出荷を1枚の札にまとめ（.pg-link が2本）、英語は1商品ずつ並べる。並ぶ商品が同じかを、欄の中のリンクで比べる
+  const jaShelfSlugs = (html) => {
+    const h = html.indexOf('>いま買える花</h2>');
+    if (h < 0) return [];
+    const sec = html.slice(html.lastIndexOf('<section', h), html.indexOf('</section>', h));
+    return [...new Set([...sec.matchAll(/href="\/products\/([^"/]+\/[^"/]+)\/?"/g)].map((m) => m[1]))].sort();
+  };
+  test('T-13 トップ（/en/）と商品一覧（/en/products/）：「いま買える花」に並ぶ商品が日本語と同じ（スプレーストックの規格外と市場出荷の2件）', () => {
     for (const [jaRel, enRel] of [['index.html', 'en/index.html'], ['products/index.html', 'en/products/index.html']]) {
-      const ja = read(BASE_V2_DIR, jaRel);
-      expect(ja.length).toBeGreaterThan(1000);
-      expect(jaAreas(ja).shelf.size, `${jaRel} に棚がある`).toBe(0);
-      expect(enAreas(read(out, enRel)).shelf.size, `${enRel} に棚がある`).toBe(0);
+      const ja = jaShelfSlugs(read(BASE_V2_DIR, jaRel));
+      expect(ja, jaRel).toEqual(['imperfect/08_202701-spray-stock', 'market/07_202701-spray-stock']); // 写しを手で読んだ
+      expect([...enAreas(read(out, enRel)).shelf.keys()].sort(), enRel).toEqual(ja);
     }
   });
 

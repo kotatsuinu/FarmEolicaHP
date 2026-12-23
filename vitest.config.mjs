@@ -56,6 +56,19 @@ export default defineConfig({
           hookTimeout: 600000,
         },
       },
+      // note-map-build : 知識の木（2026-12-24）。サイトの写しを一時フォルダに作り、名簿あり・なし・壊れた名簿で本物のビルドを回す。遅い・重い。
+      //            本体のフォルダでは組み立てないが、メモリのため groupOrder で最後に回す
+      {
+        test: {
+          name: 'note-map-build',
+          include: ['tests/note_map_build/**/*.test.mjs'],
+          environment: 'node',
+          fileParallelism: false,
+          testTimeout: 600000,
+          hookTimeout: 600000,
+          sequence: { groupOrder: 2 },
+        },
+      },
       // en-build : 英語版（2026-11-27）。本物のビルドを1回回して日本語ページを段0の写しと突き合わせる。遅い・重い。
       //            page-build と同じ `npm run test:build` で流す。groupOrder で page-build の後に回し、2つのビルドを同時に走らせない
       {

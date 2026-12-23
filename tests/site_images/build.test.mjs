@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkPhotos } from './helpers/check_photos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ASTRO = path.join(ROOT, 'node_modules', 'astro', 'astro.js');
@@ -20,27 +21,6 @@ beforeAll(() => {
 afterAll(() => {
   fs.rmSync(work, { recursive: true, force: true });
 });
-
-// 住所の終わりは引用符・空白・括弧・& のどれか（写真の一覧は &quot; で区切られて HTML に入るため & も終わりに数える）。共有用の画像（https://…/_astro/…）も拾う
-const PHOTO_RE = /\/_astro\/[^"'\s)<>\\&,]+\.(?:jpe?g|png|webp|avif|gif|svg)/gi;
-
-/** 出来上がりのフォルダの HTML・CSS・JS が指す写真を数え、実在しないものを「写真 ← ページ」で返す */
-function checkPhotos(dir) {
-  const files = fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/'));
-  const onDisk = new Set(files);
-  const missing = new Set();
-  let refs = 0;
-  let pages = 0;
-  for (const f of files) {
-    if (!/\.(?:html|css|js)$/.test(f)) continue;
-    if (f.endsWith('.html')) pages++;
-    for (const [u] of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(PHOTO_RE)) {
-      refs++;
-      if (!onDisk.has(decodeURIComponent(u.slice(1)))) missing.add(`${u} ← ${f}`);
-    }
-  }
-  return { pages, refs, missing: [...missing].sort() };
-}
 
 describe('参照先の無い写真の見張り', () => {
   test('検査器そのもの：有る写真は数えるだけ、無い写真は「写真 ← ページ」で見つける（本文・写真の一覧・共有用の画像・CSS）', () => {
