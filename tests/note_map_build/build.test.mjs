@@ -4,7 +4,7 @@
 //   本物の public/ に置くと自動コミットに巻き込まれるため、写しの public/ にだけ置く（名簿も同じ・R7）
 // ・node_modules は写さずジャンクションで借りる。片付けは必ずジャンクションを先に外す（中身ごと消す事故を防ぐ）
 // ・時計と通信は固定する（still_world）。名簿のあり・なしで出来上がりを1ファイルずつ比べるため
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -63,18 +63,19 @@ function astro(args, extraEnv = {}) {
   // vitest が足す設定を引き継ぐと、本番と違う形で組み立てられる（英語版の組み立てのテストと同じ）
   for (const k of ['NODE_ENV', 'MEMBERSHIP_PUBLISHED', 'NOTE_MAP_DATA_FILE', 'TEST', 'MODE', 'PROD', 'DEV', 'SSR', 'BASE_URL']) delete env[k];
   for (const k of Object.keys(env)) if (k.startsWith('VITEST')) delete env[k];
-  const r = spawnSync(process.execPath, [path.join(link, 'astro', 'astro.js'), ...args], {
-    cwd: site,
-    env: { ...env, ...extraEnv },
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+  // 待つあいだも vitest の返事を止めない。spawnSync だと組み立てが続いて60秒を超え、全部合格でも赤になる
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(link, 'astro', 'astro.js'), ...args], { cwd: site, env: { ...env, ...extraEnv } });
+    let output = '';
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (d) => (output += d));
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, output }));
   });
-  return { status: r.status, output: `${r.stdout ?? ''}\n${r.stderr ?? ''}` };
 }
 let seq = 0;
-function build(extraEnv) {
+async function build(extraEnv) {
   const outDir = path.join(work, `dist${++seq}`);
-  return { ...astro(['build', '--outDir', outDir], extraEnv), outDir };
+  return { ...(await astro(['build', '--outDir', outDir], extraEnv)), outDir };
 }
 const read = (dir, rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 const filesOf = (dir) =>
@@ -89,23 +90,23 @@ const filesOf = (dir) =>
 let off; // 名簿なし
 let on; // 名簿あり（35本・写真3枚）
 describe('本物の組み立て（順に1つずつ）', () => {
-  test('R1 型検査（astro check）が通る', () => {
-    const r = astro(['check']);
+  test('R1 型検査（astro check）が通る', async () => {
+    const r = await astro(['check']);
     expect(r.status, r.output.slice(-3000)).toBe(0);
   });
 
-  test('R2 名簿なしで組み立てが通る（名簿の位置は環境変数で無いファイルを指す）', () => {
-    off = build({ NOTE_MAP_DATA_FILE: path.join(work, 'no_such_note_map.json') });
+  test('R2 名簿なしで組み立てが通る（名簿の位置は環境変数で無いファイルを指す）', async () => {
+    off = await build({ NOTE_MAP_DATA_FILE: path.join(work, 'no_such_note_map.json') });
     expect(off.status, off.output.slice(-3000)).toBe(0);
   });
 
-  test('R1 名簿あり（35本・写真3枚）で組み立てが通り、知識の木の警告が出ない', () => {
+  test('R1 名簿あり（35本・写真3枚）で組み立てが通り、知識の木の警告が出ない', async () => {
     const file = path.join(work, 'roster.json');
     fs.writeFileSync(file, JSON.stringify(rosterWithPhotos()));
     const dir = path.join(site, 'public/images/note-map');
     fs.mkdirSync(dir, { recursive: true });
     for (const [id, bytes] of Object.entries(PHOTOS)) fs.writeFileSync(path.join(dir, `${id}.webp`), bytes);
-    on = build({ NOTE_MAP_DATA_FILE: file });
+    on = await build({ NOTE_MAP_DATA_FILE: file });
     expect(on.status, on.output.slice(-3000)).toBe(0);
     expect(on.output).not.toContain('[知識の木]');
   });
@@ -210,16 +211,16 @@ describe('R5 壊れた名簿では組み立てが失敗する（本番は前の�
     expect(r.output).toContain(message);
     expect(r.output).not.toMatch(/Could not resolve|Failed to resolve import|Cannot find module/);
   };
-  test('R5 途中で切れた JSON：読めない理由を出して止まる', () => {
+  test('R5 途中で切れた JSON：読めない理由を出して止まる', async () => {
     const file = path.join(work, 'broken.json');
     fs.writeFileSync(file, JSON.stringify(base()).slice(0, 5000));
-    expectStopped(build({ NOTE_MAP_DATA_FILE: file }), 'note_map が壊れています（json_unreadable）');
+    expectStopped(await build({ NOTE_MAP_DATA_FILE: file }), 'note_map が壊れています（json_unreadable）');
   });
-  test('R5 同じ記事が2件ある名簿を、本番と同じ場所（src/data/）に置く：環境変数なしでも読まれて止まる', () => {
+  test('R5 同じ記事が2件ある名簿を、本番と同じ場所（src/data/）に置く：環境変数なしでも読まれて止まる', async () => {
     const file = path.join(site, 'src/data/note_map_articles.json');
     fs.writeFileSync(file, dupId());
     try {
-      expectStopped(build(), `note_map が検査に外れました（${R.dupId}）`);
+      expectStopped(await build(), `note_map が検査に外れました（${R.dupId}）`);
     } finally {
       fs.rmSync(file);
     }
