@@ -5,11 +5,11 @@
 // ・出荷予報は写しと同じ固定のデータ（forecast_fixed.json）で、FORECAST_PREVIEW=true の形に固定する
 // ・写しが無い・空のときは飛ばさず赤（あらすじ §3 空振り防止）
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runNode } from '../helpers/run_node.mjs';
 import { compareJa, listFiles } from './helpers/ja_compare.mjs';
 import {
   PAIRS,
@@ -52,7 +52,7 @@ const STILL_WORLD = new URL('../helpers/still_world.mjs', import.meta.url).href;
 let work;
 let out;
 let buildResult;
-beforeAll(() => {
+beforeAll(async () => {
   work = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-en-build-'));
   out = path.join(work, 'dist');
   const env = { ...process.env, FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: FORECAST_FIXED };
@@ -62,13 +62,7 @@ beforeAll(() => {
   // vitest が足す設定（NODE_ENV=test など）を引き継ぐと、JS の部品が本番と違う形で組み立てられる。写しを取ったときと同じ素の環境にする
   delete env.NODE_ENV;
   for (const k of Object.keys(env)) if (k.startsWith('VITEST') || k === 'TEST' || k === 'MODE' || k === 'PROD' || k === 'DEV' || k === 'SSR' || k === 'BASE_URL') delete env[k];
-  const r = spawnSync(process.execPath, [ASTRO, 'build', '--outDir', out], {
-    cwd: ROOT,
-    env,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  buildResult = { status: r.status, output: `${r.stdout ?? ''}\n${r.stderr ?? ''}` };
+  buildResult = await runNode([ASTRO, 'build', '--outDir', out], { cwd: ROOT, env });
 });
 afterAll(() => {
   if (work) fs.rmSync(work, { recursive: true, force: true });

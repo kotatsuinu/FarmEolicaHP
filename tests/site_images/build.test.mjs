@@ -4,11 +4,11 @@
 //   商品ページは元の写真をそのまま読む。同じ中身の写真が別の場所で <Image> に使われると、Astro が組み立ての最後に元の写真を消す
 // ・赤になったら：欠けた写真と中身が同じ写真を <Image> で使っているページで、keepOriginals（src/lib/images/keepOriginals.ts）に渡す
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runNode } from '../helpers/run_node.mjs';
 import { checkPhotos } from './helpers/check_photos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -41,12 +41,12 @@ describe('参照先の無い写真の見張り', () => {
     });
   });
 
-  test('本物のビルド：全ページの写真の参照先が実在する（欠け0枚）', () => {
+  test('本物のビルド：全ページの写真の参照先が実在する（欠け0枚）', async () => {
     const outDir = path.join(work, 'dist');
     // 出荷予報はこの試しと関係が無いので、ファイル無しのプレビューの形に固定する
     const env = { ...process.env, FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: path.join(work, 'no_such_file.json') };
-    const r = spawnSync(process.execPath, [ASTRO, 'build', '--outDir', outDir], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    expect(r.status, `${r.stdout ?? ''}\n${r.stderr ?? ''}`.slice(-2000)).toBe(0);
+    const r = await runNode([ASTRO, 'build', '--outDir', outDir], { cwd: ROOT, env });
+    expect(r.status, r.output.slice(-2000)).toBe(0);
     const got = checkPhotos(outDir);
     // 数えた数が少なすぎるときは、数え方が壊れている（空の緑を防ぐ。2026-12-14 の実測は 76枚・1,305か所）
     expect(got.pages).toBeGreaterThan(50);
