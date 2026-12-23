@@ -45,3 +45,16 @@ export async function renderPage(urlPath, requestUrl, props = {}) {
   const container = await AstroContainer.create();
   return container.renderToString(Component, { request: new Request(requestUrl), props });
 }
+
+// React の部品（client:idle など）を含むページを描く入口（知識の木 段8 で足した）。
+// 本物の React は動かさず、印だけの代役を出す（確かめるのは .astro の側の出力なので）
+export async function renderPageWithIslands(urlPath, requestUrl, props = {}) {
+  const Component = await loadAstroComponent(urlPath);
+  const container = await AstroContainer.create();
+  container.addServerRenderer({
+    name: 'island-stub',
+    renderer: { check: () => true, renderToStaticMarkup: () => ({ html: '<div data-island-stub></div>' }) },
+  });
+  container.addClientRenderer({ name: 'island-stub', entrypoint: 'island-stub/client.js' });
+  return container.renderToString(Component, { request: new Request(requestUrl), props });
+}
