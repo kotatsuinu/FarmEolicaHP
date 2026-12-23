@@ -16,7 +16,8 @@ export const EXPECTED_CRON = '0 21 * * *';
 export const KEY = 'DOCS_READ_TOKEN';
 export const ENTRY_COMMAND = 'node scripts/note_map_sync.mjs';
 
-export function readWorkflowText(p = WORKFLOW_PATH) {
+// NOTE_MAP_WORKFLOW_PATH はわざと壊した写しで赤になるかを見るときだけ使う
+export function readWorkflowText(p = process.env.NOTE_MAP_WORKFLOW_PATH || WORKFLOW_PATH) {
   if (!fs.existsSync(p)) throw new Error(`ワークフローのファイルが無い: ${p}`); // 飛ばさず赤にする
   return fs.readFileSync(p, 'utf8');
 }

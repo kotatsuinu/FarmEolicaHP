@@ -1,0 +1,54 @@
+name: Note Map Sync
+
+# 毎朝、知識の木（note 記事の整理ページ）の名簿を組み立て、src/data/note_map_articles.json を更新して main に反映する
+# 名簿の検査・触ってよいファイルの確かめ・コミット・push・置き場所の無い記事の見張りは、すべて入口の道具の中で行う。
+# ここに git add・commit・push を書き足さない（確かめを通らない道ができるため）。形は tests/note_map/workflow.test.mjs が守る
+
+on:
+  # 毎日 JST 6:00 (UTC 21:00) に実行。毎朝の呼びかけ（栽培の写しのあと）が届かない日の予備
+  schedule:
+    - cron: '0 21 * * *'
+
+  # 毎朝の呼びかけ・手動実行
+  workflow_dispatch:
+    inputs:
+      remove_ids:
+        description: '名簿から消す記事の識別（ふだんは空のまま。記事を取り下げたときだけ、空白かカンマで区切って書く）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+# 同時に2つ走らせない（実行中のものは止めず、後のものを待たせる）
+concurrency:
+  group: note-map-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-note-map:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true
+
+      - name: Set git identity
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+
+      - name: Build, check and push the roster
+        env:
+          DOCS_READ_TOKEN: ${{ secrets.DOCS_READ_TOKEN }}
+          NOTE_MAP_REMOVE_IDS: ${{ inputs.remove_ids }}
+        run: node scripts/note_map_sync.mjs
