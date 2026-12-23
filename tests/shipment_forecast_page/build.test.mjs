@@ -4,7 +4,6 @@
 // ・出力先は --outDir でリポジトリの外の一時フォルダ
 // ・失敗の確認は「終了コード≠0」かつ「出力に shipment_forecast という名前の例外文が出ている」の両方（無関係な失敗で緑にしない）
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { buildForecast, serializeForecast } from '../../scripts/shipment_forecast/forecast.mjs';
 import { baseSnapshot, allSnapshot } from '../shipment_forecast/helpers/fixtures.mjs';
 import { NON_PUBLIC } from '../shipment_forecast/helpers/expected.mjs';
+import { runNode } from '../helpers/run_node.mjs';
 import { countAttr, LEAK } from './helpers/builders.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -34,18 +34,12 @@ function baseEnv(extra) {
   return { ...env, ...extra };
 }
 function run(args, extraEnv) {
-  const r = spawnSync(process.execPath, [ASTRO, ...args], {
-    cwd: ROOT,
-    env: baseEnv(extraEnv),
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return { status: r.status, output: `${r.stdout ?? ''}\n${r.stderr ?? ''}` };
+  return runNode([ASTRO, ...args], { cwd: ROOT, env: baseEnv(extraEnv) });
 }
 let seq = 0;
-function build(extraEnv) {
+async function build(extraEnv) {
   const outDir = path.join(work, `dist${++seq}`);
-  const r = run(['build', '--outDir', outDir], extraEnv);
+  const r = await run(['build', '--outDir', outDir], extraEnv);
   return { ...r, outDir };
 }
 const page = (outDir) => fs.readFileSync(path.join(outDir, 'cultivation', 'index.html'), 'utf8');
@@ -111,8 +105,8 @@ describe('検査器そのもの（ビルドを回さずに確かめる）', () =
 });
 
 describe('本物のビルド（順に1つずつ）', () => {
-  test('V20 ファイル無し＋FORECAST_PREVIEW=true：成功し「出荷予報を準備しています」・meta は出さない', () => {
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: path.join(work, 'no_such_file.json') });
+  test('V20 ファイル無し＋FORECAST_PREVIEW=true：成功し「出荷予報を準備しています」・meta は出さない', async () => {
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: path.join(work, 'no_such_file.json') });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     expect(html).toContain('出荷予報を準備しています');
@@ -121,16 +115,16 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).not.toContain('現在準備中です');
   });
 
-  test('V20-2 型検査（astro check）が成功する（1回）', () => {
-    const r = run(['check']);
+  test('V20-2 型検査（astro check）が成功する（1回）', async () => {
+    const r = await run(['check']);
     expect(r.status, r.output.slice(-3000)).toBe(0);
   });
 
-  test('V21 ファイルあり（段1 の本物の書き出し）：成功。品目・品種・行が出て、meta が generated_at と完全に同じ', () => {
+  test('V21 ファイルあり（段1 の本物の書き出し）：成功。品目・品種・行が出て、meta が generated_at と完全に同じ', async () => {
     const { forecast, text } = realExport(baseSnapshot());
     expect(forecast.items.length).toBeGreaterThan(3);
     const file = writeData('forecast_ok.json', text);
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     expect(html).toContain('data-forecast-state="present"');
@@ -150,9 +144,9 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).toMatch(/\d{1,2}月\d{1,2}日 朝の時点/);
   });
 
-  test('V22 0件：成功。0件の文言と meta', () => {
+  test('V22 0件：成功。0件の文言と meta', async () => {
     const file = writeData('forecast_zero.json', serializeForecast({ generated_at: '2026-11-13T04:30:00+09:00', items: [] }));
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     expect(html).toContain('data-forecast-state="empty"');
@@ -169,9 +163,9 @@ describe('本物のビルド（順に1つずつ）', () => {
       JSON.stringify({ generated_at: '2026-11-13T04:30:00+09:00', items: [{ crop: 'ストック' }] }),
     ],
   ];
-  test.each(broken)('V17 壊れたファイル（%s）：ビルドが失敗し、出力に shipment_forecast の例外文が出る', (name, text) => {
+  test.each(broken)('V17 壊れたファイル（%s）：ビルドが失敗し、出力に shipment_forecast の例外文が出る', async (name, text) => {
     const file = writeData(`forecast_broken_${seq}.json`, text);
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
     // 時間切れ・強制終了（status が null）で緑にしない：数の終了コードで、0 でないこと
     expect(r.status, `終了コードが数でない（時間切れ・強制終了）: ${name}`).toEqual(expect.any(Number));
     expect(r.status, `壊れたファイルでビルドが成功してしまった: ${name}`).not.toBe(0);
@@ -180,11 +174,11 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(r.output).not.toMatch(/Could not resolve|Failed to resolve import|Cannot find module/);
   });
 
-  test('V23 目印入りの写し（段1 で書き出し）：成果物の全ファイルに目印0件・ページには品目が出る・載せない一覧が出力に無い', () => {
+  test('V23 目印入りの写し（段1 で書き出し）：成果物の全ファイルに目印0件・ページには品目が出る・載せない一覧が出力に無い', async () => {
     const { forecast, text } = realExport(allSnapshot());
     expect(forecast.items.length).toBeGreaterThan(3);
     const file = writeData('forecast_marks.json', text);
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     // 空振りにしない：同じビルドで表示部品が品目を描いている（品目名だけだとサイト共通部分の同じ文字に当たりうる）
@@ -200,7 +194,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(listFiles(r.outDir).filter((f) => /shipment_forecast(?!_photos)/.test(path.basename(f)))).toEqual([]);
   });
 
-  test('V23-b 知らない項目（最上位・品目・行）に目印を足した手書きの公開ファイル：成果物の全ファイルに目印0件・同じビルドで品目が出ている', () => {
+  test('V23-b 知らない項目（最上位・品目・行）に目印を足した手書きの公開ファイル：成果物の全ファイルに目印0件・同じビルドで品目が出ている', async () => {
     const { forecast } = realExport(baseSnapshot());
     expect(forecast.items.length).toBeGreaterThan(3);
     const dirty = structuredClone(forecast);
@@ -219,7 +213,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     // 入力に目印が入っていることを先に確かめる（入っていなければ「0件」が空振りになる）
     const input = fs.readFileSync(file, 'utf8');
     for (const m of LEAK.strings) expect(input, m).toContain(m);
-    const r = build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     // 同じビルドで品目と行が実際に出ている
@@ -235,10 +229,10 @@ describe('本物のビルド（順に1つずつ）', () => {
 
   // 2026-11-30 本番公開（目印 FORECAST_PUBLISHED = true）に合わせて書き換え（Y-215・園主了承 12/2）。
   // 公開前の「現在準備中です」の形は目印を戻さない限り出ないので、公開後の2つの形を見る。
-  test('V26 目印が「公開」・ファイル無し：成功。「出荷予報を準備しています」（missing）・公開前の準備中の文は出ない・meta なし', () => {
+  test('V26 目印が「公開」・ファイル無し：成功。「出荷予報を準備しています」（missing）・公開前の準備中の文は出ない・meta なし', async () => {
     const missingFile = path.join(work, 'no_such_forecast.json');
     expect(fs.existsSync(missingFile)).toBe(false);
-    const r = build({ FORECAST_DATA_FILE: missingFile });
+    const r = await build({ FORECAST_DATA_FILE: missingFile });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     expect(html).toContain('data-forecast-state="missing"');
@@ -249,10 +243,10 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(metaOf(html)).toBeNull();
   });
 
-  test('V25 目印が「公開」・FORECAST_PREVIEW なし＋ファイルあり：プレビューの切り替えなしで品目が出る・meta はある', () => {
+  test('V25 目印が「公開」・FORECAST_PREVIEW なし＋ファイルあり：プレビューの切り替えなしで品目が出る・meta はある', async () => {
     const { forecast, text } = realExport(baseSnapshot());
     const file = writeData('forecast_nopreview.json', text);
-    const r = build({ FORECAST_DATA_FILE: file });
+    const r = await build({ FORECAST_DATA_FILE: file });
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     expect(html).toContain('data-forecast-state="present"');

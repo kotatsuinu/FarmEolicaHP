@@ -4,7 +4,7 @@
 //   本物の public/ に置くと自動コミットに巻き込まれるため、写しの public/ にだけ置く（名簿も同じ・R7）
 // ・node_modules は写さずジャンクションで借りる。片付けは必ずジャンクションを先に外す（中身ごと消す事故を防ぐ）
 // ・時計と通信は固定する（still_world）。名簿のあり・なしで出来上がりを1ファイルずつ比べるため
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,6 +16,7 @@ import { attr, readHtml, select, selectOne, text, walk } from '../note_map/helpe
 import { webp } from '../note_map/helpers/bytes.mjs';
 import { R } from '../note_map/helpers/reasons.mjs';
 import { NOTES_SECTION_BEFORE, notesSectionHtml } from '../note_map/helpers/research_before.mjs';
+import { runNode } from '../helpers/run_node.mjs';
 import { checkPhotos } from '../site_images/helpers/check_photos.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -63,14 +64,7 @@ function astro(args, extraEnv = {}) {
   // vitest が足す設定を引き継ぐと、本番と違う形で組み立てられる（英語版の組み立てのテストと同じ）
   for (const k of ['NODE_ENV', 'MEMBERSHIP_PUBLISHED', 'NOTE_MAP_DATA_FILE', 'TEST', 'MODE', 'PROD', 'DEV', 'SSR', 'BASE_URL']) delete env[k];
   for (const k of Object.keys(env)) if (k.startsWith('VITEST')) delete env[k];
-  // 待つあいだも vitest の返事を止めない。spawnSync だと組み立てが続いて60秒を超え、全部合格でも赤になる
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [path.join(link, 'astro', 'astro.js'), ...args], { cwd: site, env: { ...env, ...extraEnv } });
-    let output = '';
-    for (const stream of [child.stdout, child.stderr]) stream.setEncoding('utf8').on('data', (d) => (output += d));
-    child.on('error', reject);
-    child.on('close', (status) => resolve({ status, output }));
-  });
+  return runNode([path.join(link, 'astro', 'astro.js'), ...args], { cwd: site, env: { ...env, ...extraEnv } });
 }
 let seq = 0;
 async function build(extraEnv) {
