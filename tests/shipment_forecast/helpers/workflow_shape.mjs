@@ -23,7 +23,7 @@ export function readWorkflowText(p = process.env.SHIPMENT_FORECAST_WORKFLOW_PATH
 }
 
 // ---- 行と字下げの読み取り ----
-const indentOf = (line) => line.length - line.trimStart().length;
+export const indentOf = (line) => line.length - line.trimStart().length;
 
 // 全行コメント・空行を除き、行末のコメントを落とす
 export function cleanLines(text) {
@@ -34,7 +34,7 @@ export function cleanLines(text) {
 }
 
 // 最上位のキー（例 'on'・'permissions'）の直下のぶら下がり行（字下げが深い行）
-function topBlock(lines, key) {
+export function topBlock(lines, key) {
   const i = lines.findIndex((l) => indentOf(l) === 0 && new RegExp(`^["']?${key}["']?\\s*:`).test(l));
   if (i < 0) return null;
   const head = lines[i];
@@ -64,7 +64,7 @@ export function splitSteps(lines) {
 }
 
 // ステップの run の中身（1行でも複数行の `|` でも、行の配列で返す）
-function runLinesOfStep(step) {
+export function runLinesOfStep(step) {
   const out = [];
   for (let i = 0; i < step.length; i++) {
     const m = step[i].match(/^(\s*)(- )?run\s*:\s*(.*)$/);
@@ -79,7 +79,7 @@ function runLinesOfStep(step) {
 }
 
 // ステップの env: ブロックの行
-function envLinesOfStep(step) {
+export function envLinesOfStep(step) {
   for (let i = 0; i < step.length; i++) {
     const m = step[i].match(/^(\s*)(- )?env\s*:\s*$/);
     if (!m) continue;

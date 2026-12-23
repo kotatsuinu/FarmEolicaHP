@@ -30,7 +30,8 @@ function readTree(dir, rel = '') {
 
 // opts: now(ISO)・tz・feedOverrides({url:{status,text}})・articlesText・token（null で環境変数を消す・'' で空）・
 //       extraEnv・runnerTempInside(true で RUNNER_TEMP を作業用の中にする)・removeIds
-export async function runEntry(opts = {}) {
+// 世界の用意だけ（段10 の「ワークフローの手順で通す」と共用する）
+export async function prepareEntry(opts = {}) {
   const scripts = readTree(HP_ROOT, 'scripts');
   const files = { 'README.md': '# 試しのリポジトリ\n', [ROSTER]: PREV_TEXT, [`${IMG_DIR}/${EXISTING}`]: webp(300), ...scripts };
   const w = await makeWorld({ files });
@@ -59,8 +60,13 @@ export async function runEntry(opts = {}) {
   if (opts.removeIds !== undefined) env.NOTE_MAP_REMOVE_IDS = opts.removeIds;
   Object.assign(env, opts.extraEnv ?? {});
 
+  return { w, env, runnerTemp, logFile, preload: pathToFileURL(PRELOAD).href };
+}
+
+export async function runEntry(opts = {}) {
+  const { w, env, runnerTemp, logFile, preload } = await prepareEntry(opts);
   const rosterBefore = fs.readFileSync(path.join(w.work, ROSTER));
-  const r = spawnSync(process.execPath, ['--import', pathToFileURL(PRELOAD).href, path.join(w.work, 'scripts', 'note_map_sync.mjs')], {
+  const r = spawnSync(process.execPath, ['--import', preload, path.join(w.work, 'scripts', 'note_map_sync.mjs')], {
     cwd: w.work,
     env,
     encoding: 'utf8',
