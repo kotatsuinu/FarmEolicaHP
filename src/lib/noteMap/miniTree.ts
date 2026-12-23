@@ -15,7 +15,7 @@ export function renderMiniTreeSvg(model: TreeModel): string {
     .replace(/<g class="wind"[\s\S]*<\/svg>$/, '</svg>') // 舞う葉は絵のいちばん最後のまとまり
     .replace(/<text [\s\S]*?<\/text>/g, '')
     .replace(/<rect class="uh"[\s\S]*?<\/rect>/g, '')
-    .replace(/<rect class="(?:glow|ubg|hit)"[^>]*\/>/g, '')
+    .replace(/<rect class="(?:glow|ubg)"[^>]*\/>/g, '')
     .replace(/ (?:style|data-[a-z]+)="[^"]*"/g, '')
     .replace('id="gf"', 'id="ktm-gf"')
     .replaceAll('url(#gf)', 'url(#ktm-gf)');
