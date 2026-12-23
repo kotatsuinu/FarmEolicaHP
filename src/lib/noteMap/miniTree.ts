@@ -6,7 +6,7 @@ import { layoutTree, renderTreeSvg } from './treeLayout';
 
 /** 木に咲いている記事の数（置き場所が付く前の新着は数えない） */
 export function treeArticleCount(model: TreeModel): number {
-  return [...(model.root ? [model.root] : []), ...model.branches].reduce((n, b) => n + b.articleCount, 0) + model.fresh.filter((a) => a.state !== "placed").length;
+  return [...(model.root ? [model.root] : []), ...model.branches].reduce((n, b) => n + b.articleCount, 0);
 }
 
 export function renderMiniTreeSvg(model: TreeModel): string {
