@@ -89,7 +89,7 @@ describe('H1 開発の記録：名簿あり', () => {
     const ids = [...walk(on.doc)].map((n) => attr(n, 'id')).filter(Boolean);
     expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
     for (const id of ['fl', 'fln', 'pt']) expect(ids).toContain(id);
-    const refs = [...walk(svg())].flatMap((n) => (n.attrs ?? []).flatMap((a) => [...a.value.matchAll(/^#(.+)$|url\(#([^)]+)\)/g)].map((m) => m[1] ?? m[2])));
+    const refs = [...walk(svg())].flatMap((n) => (n.attrs ?? []).flatMap((a) => (a.name === 'href' ? [a.value.replace(/^#/, '')] : [...a.value.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]))));
     expect(refs.length).toBeGreaterThan(32);
     for (const r of refs) expect(ids).toContain(r);
   });

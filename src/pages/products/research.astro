@@ -4,7 +4,9 @@
  * 上から：題の写真 → 紹介 → 3つの数字 → 園主の1日と、仕組み → 触って試せるアプリ
  *        → 営農の仕組み → AIとの開発の進め方 → 開発の記録 → Works への入口 → ほかの種類 → お問い合わせ帯
  * 数字と営農の仕組みの一覧は src/data/works.ts から数える（手で書かない）。
+ * 「開発の記録」と「営農の仕組み」の記事リンクは、知識の木の名簿があるときだけ木へ向く（名簿が無い develop・手元では note へ）。
  */
+import path from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import { SITE_CONFIG } from '../../config/site';
 import { researchApps } from '../../config/research-apps';
@@ -18,6 +20,10 @@ import PageIntro from '../../components/products/catalog/PageIntro.astro';
 import InfoRow from '../../components/products/catalog/InfoRow.astro';
 import OtherCategories from '../../components/products/catalog/OtherCategories.astro';
 import ContactBand from '../../components/products/catalog/ContactBand.astro';
+import ResearchEntry from '../../components/note-map/ResearchEntry.astro';
+import { loadNoteMapFile, resolveNoteMapSettings } from '../../lib/noteMap/load';
+import { worksKeyLink } from '../../lib/noteMap/model';
+import { preparePage } from '../../lib/noteMap/page';
 
 // 数え方は Works の実績一覧（/works/records/）と同じ：運用中＋開発中。構想中は数えない。
 // Works の実績一覧（/works/records/）と同じ「全件」の数え方にそろえる
@@ -40,6 +46,12 @@ const processRows = [
   { when: '相談する', title: '戦略のAI会議', body: '戦略家・批判役・市場の分析役など、役割の違うAIが並んで意見を出します。' },
   { when: '記録する', title: '作った仕組みの名簿', body: '作ったものを1冊の名簿で管理し、このページと Works の実績一覧を自動で新しくします。' },
 ];
+
+// 知識の木の名簿。無ければ null（今までの表示）、壊れていれば例外のまま投げて組み立てを落とす。
+// 無い画像・外したリンクの警告は知識の木のページが1回だけ出すので、ここでは出さない
+const roster = loadNoteMapFile(resolveNoteMapSettings(process.env).dataFile);
+const tree = roster ? preparePage(roster, { publicDir: path.join(process.cwd(), 'public') }).model : null;
+const agriRows = agriItems.map((item) => ({ item, treeHref: tree ? worksKeyLink(tree, item.key) : null }));
 
 const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farmerLetter];
 ---
@@ -142,10 +154,12 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
       <h2>営農の仕組み</h2>
       <p class="lead">畑とハウスで動いている{agriItems.length}つの仕組み。名前を押すと説明が開きます。</p>
       <div class="agri">
-        {agriItems.map((item) => (
+        {agriRows.map(({ item, treeHref }) => (
           <InfoRow title={item.title} status={item.status === 'running' ? '運用中' : '開発中'}>
             <p>{item.description}</p>
-            {item.noteUrls.length > 0 && (
+            {treeHref ? (
+              <p><a href={treeHref}>知識の木で読む →</a></p>
+            ) : item.noteUrls.length > 0 && (
               <p><a href={item.noteUrls[0]} target="_blank" rel="noopener noreferrer">noteで読む →</a></p>
             )}
           </InfoRow>
@@ -170,18 +184,26 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
     </section>
 
     <!-- 開発の記録 -->
-    <section class="sec inner">
-      <h2>開発の記録</h2>
-      <p class="lead">開発の裏話や技術的な詳細は note で連載しています。</p>
-      <div class="notes">
-        {notes.map((n) => (
-          <a class="nrow" href={n.url} target="_blank" rel="noopener noreferrer">
-            <span><b>{n.title}</b><small>{n.description}</small></span>
-            <i aria-hidden="true">→</i>
-          </a>
-        ))}
-      </div>
-    </section>
+    {tree ? (
+      <section class="sec inner">
+        <h2>開発の記録</h2>
+        <p class="lead">開発の裏話や技術的な詳細は note に書いています。読みたい話題を、知識の木から探せます。</p>
+        <ResearchEntry model={tree} />
+      </section>
+    ) : (
+      <section class="sec inner">
+        <h2>開発の記録</h2>
+        <p class="lead">開発の裏話や技術的な詳細は note で連載しています。</p>
+        <div class="notes">
+          {notes.map((n) => (
+            <a class="nrow" href={n.url} target="_blank" rel="noopener noreferrer">
+              <span><b>{n.title}</b><small>{n.description}</small></span>
+              <i aria-hidden="true">→</i>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
 
     <!-- Works への入口 -->
     <section class="sec inner">

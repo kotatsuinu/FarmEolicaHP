@@ -1,0 +1,61 @@
+---
+// 研究ページ「開発の記録」の中身（名簿があるときだけ）：小さな木・新しく咲いた記事3本・知識の木へのボタン。
+// 見た目は <style is:inline> でこの部品と一緒に出す。import した CSS やスコープ付き <style> にすると、
+// 名簿が無いとき（この部品を描かないとき）もページに CSS が混ざり、直す前と同じ出力にならないため。
+import { KNOWLEDGE_TREE_PATH, type TreeModel } from '../../lib/noteMap/model';
+import { renderMiniTreeSvg, treeArticleCount } from '../../lib/noteMap/miniTree';
+import ArticleCard from './ArticleCard.astro';
+import FlowerDefs from './FlowerDefs.astro';
+
+interface Props {
+  model: TreeModel;
+}
+const { model } = Astro.props;
+---
+
+<div class="ktree-entry">
+  <FlowerDefs />
+  <a class="ktree-mini" href={KNOWLEDGE_TREE_PATH}><Fragment set:html={renderMiniTreeSvg(model)} /><span>知識の木 ・ {treeArticleCount(model)}本</span></a>
+  <div>
+    <h3>新しく咲いた記事</h3>
+    <ul class="fresh">{model.fresh.map((a) => <li><ArticleCard article={a} /></li>)}</ul>
+    <a class="go" href={KNOWLEDGE_TREE_PATH}>知識の木を見る →</a>
+  </div>
+</div>
+
+<style is:inline>
+/* 色は知識の木のページ（src/styles/knowledge-tree.css）と同じ値。木の色がずれていないことはテスト（段8 E-見た目）が見る */
+.ktree-entry{display:grid;gap:20px;color:#2B2622}
+.ktree-entry .ktree-defs{position:absolute;overflow:hidden}
+.ktree-entry a{text-decoration:none}
+.ktree-entry .ktree-mini{display:block;width:100%;max-width:220px;margin:0 auto;padding:10px 10px 8px;background:#FAFAF8;border:1px solid #D5D3CF;border-radius:8px}
+.ktree-entry .ktree-mini:hover{border-color:#005243}
+.ktree-entry .ktree-mini svg{display:block;width:100%;height:auto}
+.ktree-entry .ktree-mini span{display:block;margin-top:4px;text-align:center;font-size:13.5px;color:#2E6B5D}
+.ktree-entry .trunk,.ktree-entry .bgh{fill:#4A3B32}
+.ktree-entry .rootp{fill:#4A3B32;opacity:.42}
+.ktree-entry .stm{fill:none;stroke:#2E6B5D;stroke-width:1.25;stroke-linecap:round}
+.ktree-entry .ped{fill:none;stroke:#2E6B5D;stroke-width:.9}
+.ktree-entry .lf.a{fill:#005243}
+.ktree-entry .lf.b{fill:#73A396}
+.ktree-entry .tuft{fill:none;stroke:#73A396;stroke-width:1.2;stroke-linecap:round}
+.ktree-entry h3{margin:0 0 8px;font-size:15.5px;font-weight:600;line-height:1.6;color:#33291F}
+.ktree-entry .fresh{display:grid;gap:10px;list-style:none;margin:0 0 16px;padding:0}
+.ktree-entry .ac{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;min-height:44px;padding:8px;background:#fff;border:1px solid #D5D3CF;border-radius:5px;color:#2B2622}
+.ktree-entry .ac:hover{border-color:#005243}
+.ktree-entry .at{display:block;aspect-ratio:1.91;border-radius:3px;overflow:hidden;background:#E3ECE8}
+.ktree-entry .at img{display:block;width:100%;height:100%;object-fit:cover}
+.ktree-entry .ab{display:block;min-width:0}
+.ktree-entry .am{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12.5px;line-height:1.6;color:#66635F}
+.ktree-entry .am .lb{font-weight:700;color:#8A5222}
+.ktree-entry .am i{padding:0 6px;border-radius:3px;font-size:12px;font-style:normal}
+.ktree-entry .am .nw{background:#955A24;color:#fff}
+.ktree-entry .am .pd{border:1px solid #D5D3CF}
+.ktree-entry .ti{display:block;margin-top:2px;font-size:15px;font-weight:600;line-height:1.6}
+.ktree-entry .go{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1px solid #005243;border-radius:4px;font-size:14.5px;color:#005243}
+.ktree-entry .go:hover{background:#005243;color:#fff}
+@media (min-width:768px){
+  .ktree-entry{grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
+  .ktree-entry .ktree-mini{max-width:none;margin:0}
+}
+</style>

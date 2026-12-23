@@ -6,6 +6,7 @@ import path from 'node:path';
 import type { NoteMapRoster } from '../../lib/noteMap/load';
 import type { TreeBranch } from '../../lib/noteMap/model';
 import { preparePage } from '../../lib/noteMap/page';
+import FlowerDefs from './FlowerDefs.astro';
 import NewArrivals from './NewArrivals.astro';
 import OtherReads from './OtherReads.astro';
 import UnitList from './UnitList.astro';
@@ -26,11 +27,7 @@ const branches: TreeBranch[] = [...(model.root ? [model.root] : []), ...model.br
 <div class="ktree" id="knowledge-tree" data-as-of={prepared.asOf}>
   <p class="ktree-lead">一人で花を育てながら作ってきた仕組みの話を、1本の木にまとめました。太い枝がテーマ、枝に立つ花の穂が取り組み、花の1輪が記事1本です。気になる枝を選んでください。</p>
 
-  <svg class="ktree-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-    <path id="pt" d="M0 0C.62-.2 .68-.98 0-1.02C-.68-.98-.62-.2 0 0Z" transform="rotate(45)"></path>
-    <g id="fl"><g fill="#fff" stroke="#4A3B32" stroke-width=".13" stroke-linejoin="round"><use href="#pt"></use><use href="#pt" transform="rotate(90)"></use><use href="#pt" transform="rotate(180)"></use><use href="#pt" transform="rotate(270)"></use></g><circle r=".27" fill="#B87333"></circle></g>
-    <g id="fln"><g fill="#B87333" stroke="#8A5222" stroke-width=".13" stroke-linejoin="round"><use href="#pt"></use><use href="#pt" transform="rotate(90)"></use><use href="#pt" transform="rotate(180)"></use><use href="#pt" transform="rotate(270)"></use></g><circle r=".27" fill="#FAFAF8"></circle></g>
-  </defs></svg>
+  <FlowerDefs />
 
   <div class="ktree-hero" id="ktree-hero">
     <div class="ktree-stage" hidden>

@@ -1,5 +1,5 @@
 // 共通の枠（Layout.astro）のメニュー・フッターのリンクとラベル（設計書 §3.2）。
-// 英語の相手ページが無いもの（出荷予報・プライバシー・特商法・Works・花信風）は、英語でも日本語のアドレスへ向け、ラベルの後ろに「 (Japanese)」を付ける。
+// 英語の相手ページが無いもの（出荷予報・知識の木・プライバシー・特商法・Works・花信風）は、英語でも日本語のアドレスへ向け、ラベルの後ろに「 (Japanese)」を付ける。
 import { SITE_CONFIG } from './site';
 
 export type Lang = 'ja' | 'en';
@@ -40,6 +40,7 @@ export const NAV = {
       { href: { ja: '/products/loss-flower', en: '/en/products/loss-flower' }, label: { ja: 'ロスフラワー', en: 'Loss Flower' } },
       { href: { ja: '/products/dry-flower', en: '/en/products/dry-flower' }, label: { ja: 'ドライフラワー', en: 'Dried flowers' } },
       { href: { ja: '/products/research', en: '/en/products/research' }, label: { ja: '農園の仕組みづくり', en: 'Farm systems' } },
+      { href: { ja: '/products/research/knowledge-tree', en: '/products/research/knowledge-tree' }, label: { ja: '知識の木', en: `Knowledge Tree${J}` } },
     ] satisfies NavChild[],
   },
   about: {

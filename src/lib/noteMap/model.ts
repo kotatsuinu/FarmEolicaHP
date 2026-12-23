@@ -64,7 +64,7 @@ export type TreeAnchor =
 const ROOT_ID = 'root';
 const NEW_DAYS = 14;
 const FRESH_COUNT = 3;
-const KNOWLEDGE_TREE_PATH = '/products/research/knowledge-tree/';
+export const KNOWLEDGE_TREE_PATH = '/products/research/knowledge-tree/';
 
 // 'YYYY-MM-DD' の日数（時刻帯に左右されない）。読めなければ NaN
 function dayNumber(date: string): number {
