@@ -26,8 +26,8 @@ const TREE = 'products/research/knowledge-tree/index.html';
 const RESEARCH = 'products/research/index.html';
 const squash = (n) => text(n).replace(/\s+/g, ' ').trim();
 
-// 写真のある記事3本（中身の長さを変えて、取り違えも分かるようにする）
-const PHOTOS = { [ID.root1]: webp(1001), [ID.eolicaEntry]: webp(1002), [ID.giji3]: webp(1003) };
+// 写真のある記事3本（中身の長さを変えて、取り違えも分かるようにする）。measure1 はいちばん新しい記事で、研究ページと木のページの新着にも出る
+const PHOTOS = { [ID.root1]: webp(1001), [ID.eolicaEntry]: webp(1002), [ID.measure1]: webp(1003) };
 function rosterWithPhotos() {
   const r = withWorksKeys(base());
   for (const id of Object.keys(PHOTOS)) r.articles.find((a) => a.id === id).thumb = `/images/note-map/${id}.webp`;
@@ -180,6 +180,14 @@ describe('R4 参照先の無い画像が0', () => {
     expect(select(panel, 'span.at.ph').length).toBe(32);
   });
   // 本番の名簿は毎朝の自動実行（段10）が入れる。develop にはまだ無いので、入ったときから効く
+  test('R4 一覧の外（木を描くデータ・新着・研究ページの入口）が指す記事の画像も、すべて出来上がりに在る', () => {
+    // site-images の見張りは /_astro/ だけを見るので、public/ から出る記事の画像はここで見る
+    for (const page of [TREE, RESEARCH]) {
+      const refs = [...new Set([...read(on.outDir, page).matchAll(/\/images\/[^"'\s)<>\\&,]+\/n[0-9a-z]+\.webp/g)].map((m) => m[0]))];
+      expect(refs.length, page).toBeGreaterThan(0);
+      expect(refs.filter((u) => !fs.existsSync(path.join(on.outDir, u.slice(1)))), page).toEqual([]);
+    }
+  });
   test.skipIf(!fs.existsSync(REAL_ROSTER))('R4 このリポジトリの名簿の見出し画像が、すべて public/ に実在する', () => {
     const thumbs = JSON.parse(fs.readFileSync(REAL_ROSTER, 'utf8')).articles.map((a) => a.thumb).filter(Boolean);
     expect(thumbs.filter((t) => !fs.existsSync(path.join(ROOT, 'public', t)))).toEqual([]);
