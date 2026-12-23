@@ -6,7 +6,7 @@ import { layoutTree, renderTreeSvg } from './treeLayout';
 
 /** 木に咲いている記事の数（置き場所が付く前の新着は数えない） */
 export function treeArticleCount(model: TreeModel): number {
-  return [...(model.root ? [model.root] : []), ...model.branches].reduce((n, b) => n + b.articleCount, 0);
+  return [...(model.root ? [model.root] : []), ...model.branches].reduce((n, b) => n + b.articleCount, 0) + model.fresh.filter((a) => a.state !== "placed").length;
 }
 
 export function renderMiniTreeSvg(model: TreeModel): string {
@@ -15,7 +15,7 @@ export function renderMiniTreeSvg(model: TreeModel): string {
     .replace(/<g class="wind"[\s\S]*<\/svg>$/, '</svg>') // 舞う葉は絵のいちばん最後のまとまり
     .replace(/<text [\s\S]*?<\/text>/g, '')
     .replace(/<rect class="uh"[\s\S]*?<\/rect>/g, '')
-    .replace(/<rect class="(?:glow|ubg)"[^>]*\/>/g, '')
+    .replace(/<rect class="(?:glow|ubg|hit)"[^>]*\/>/g, '')
     .replace(/ (?:style|data-[a-z]+)="[^"]*"/g, '')
     .replace('id="gf"', 'id="ktm-gf"')
     .replaceAll('url(#gf)', 'url(#ktm-gf)');
