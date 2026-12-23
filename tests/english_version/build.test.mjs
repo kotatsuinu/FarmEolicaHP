@@ -46,6 +46,8 @@ const ASTRO = path.join(ROOT, 'node_modules', 'astro', 'astro.js');
 const BASE_ROOT = process.env.HP_EN_BASELINE_ROOT || path.resolve(ROOT, '..', '_hp_en_baseline');
 const BASE_DIR = process.env.HP_EN_BASELINE || path.join(BASE_ROOT, 'ja_before');
 const FORECAST_FIXED = path.join(BASE_ROOT, 'forecast_fixed.json');
+// 時計と通信を固定する（組み立てた日・その朝の note の最新記事で、日本語ページが変わらないように。写しも同じ固定で取った）
+const STILL_WORLD = new URL('../helpers/still_world.mjs', import.meta.url).href;
 
 let work;
 let out;
@@ -55,6 +57,8 @@ beforeAll(() => {
   out = path.join(work, 'dist');
   const env = { ...process.env, FORECAST_PREVIEW: 'true', FORECAST_DATA_FILE: FORECAST_FIXED };
   delete env.MEMBERSHIP_PUBLISHED;
+  env.NODE_OPTIONS = `--import=${STILL_WORLD}`;
+  env.NOTE_MAP_DATA_FILE = path.join(work, 'no_such_note_map.json'); // 写しは知識の木の名簿なしで取った
   // vitest が足す設定（NODE_ENV=test など）を引き継ぐと、JS の部品が本番と違う形で組み立てられる。写しを取ったときと同じ素の環境にする
   delete env.NODE_ENV;
   for (const k of Object.keys(env)) if (k.startsWith('VITEST') || k === 'TEST' || k === 'MODE' || k === 'PROD' || k === 'DEV' || k === 'SSR' || k === 'BASE_URL') delete env[k];
@@ -90,6 +94,8 @@ describe('前提：写しと組み立て', () => {
   });
 });
 
+// 2026-12-24 取り直し（develop 5a7da56・知識の木 段9）：下の 12/1 の写しから後の差が英語版と無関係の変更だけであることを確かめて取った。
+//   中身と確かめ方は D:\GitHub\_hp_en_baseline\base_commit_v2.txt。次に取り直すときも、名簿なし・時計と通信の固定（still_world.mjs）で組み立て、llms.txt は日本語の部分だけにする
 // 段3から（2026-12-01）：基準は段2の完了後の写し ja_v2（develop bbdd9ac＝abdb277 に GENIAC の紹介ページが足された形を本体のフォルダで同じ素の環境で組み立てたもの）。
 //   段1・段2の増分（切り替え・hreflang・og:locale:alternate）は ja_v2 に含まれる。段2の完了時点（3897018）で ja_before と突き合わせて緑、
 //   その後に入ったのは英語版と無関係の3ファイル（出荷予報の公開の印・llms.txt の1行・実績の数字）だけ（git diff 3897018..abdb277 で確認）。

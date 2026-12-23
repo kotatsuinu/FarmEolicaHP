@@ -96,9 +96,11 @@ export const BASELINE_PAGE_COUNT = 60;
 export const BASELINE_PRODUCT_DETAIL_COUNT = 24;
 
 // 段3の基準 ja_v2（12/1 develop bbdd9ac で取り直し）：段0の60枚＋GENIAC 応募の紹介ページ /products/research/geniac-prize-2026/（別の会話が12/1に新設・日本語だけ）
-export const V2_JA_PAGE_COUNT = 61;
+// 12/24 の取り直しで4枚増えた：規格外と市場出荷のスプレーストック・知識の木・園主のデジタル名刺（/sekiguchi/）
+export const V2_JA_PAGE_COUNT = 65;
 // 「商品1つずつ」と同じ形のアドレス（/products/<種類>/<名前>/）の数。商品24件＋GENIAC の紹介ページ1枚（形が同じなので切り替えの行き先も /en/products/）
-export const V2_PRODUCT_DETAIL_LIKE_COUNT = 25;
+// 12/24：商品26件＋GENIAC＋知識の木（/products/research/knowledge-tree/ も形が同じ）
+export const V2_PRODUCT_DETAIL_LIKE_COUNT = 28;
 
 // ── 段2：英語ページ（あらすじ T-1・T-2 英語側・T-3・T-5 英語側・T-11）──
 
