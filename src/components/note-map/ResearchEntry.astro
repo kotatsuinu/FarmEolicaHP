@@ -19,7 +19,7 @@ const { model } = Astro.props;
   <div>
     <h3>新しく咲いた記事</h3>
     <ul class="fresh">{model.fresh.map((a) => <li><ArticleCard article={a} /></li>)}</ul>
-    <a class="go" target="_blank" href={KNOWLEDGE_TREE_PATH}>知識の木を見る →</a>
+    <a class="go" href={KNOWLEDGE_TREE_PATH}>知識の木を見る →</a>
   </div>
 </div>
 

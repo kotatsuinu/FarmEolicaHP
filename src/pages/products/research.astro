@@ -157,7 +157,7 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
         {agriRows.map(({ item, treeHref }) => (
           <InfoRow title={item.title} status={item.status === 'running' ? '運用中' : '開発中'}>
             <p>{item.description}</p>
-            {treeHref ? (
+            {treeHref && item.noteUrls.length > 0 ? (
               <p><a href={treeHref}>知識の木で読む →</a></p>
             ) : item.noteUrls.length > 0 && (
               <p><a href={item.noteUrls[0]} target="_blank" rel="noopener noreferrer">noteで読む →</a></p>
