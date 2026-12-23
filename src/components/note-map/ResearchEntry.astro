@@ -14,11 +14,10 @@ const { model } = Astro.props;
 ---
 
 <div class="ktree-entry">
-  <FlowerDefs />
   <a class="ktree-mini" href={KNOWLEDGE_TREE_PATH}><Fragment set:html={renderMiniTreeSvg(model)} /><span>知識の木 ・ {treeArticleCount(model)}本</span></a>
   <div>
     <h3>新しく咲いた記事</h3>
-    <ul class="fresh">{[...model.fresh].reverse().map((a) => <li><ArticleCard article={a} /></li>)}</ul>
+    <ul class="fresh">{model.fresh.map((a) => <li><ArticleCard article={a} /></li>)}</ul>
     <a class="go" href={KNOWLEDGE_TREE_PATH}>知識の木を見る →</a>
   </div>
 </div>
