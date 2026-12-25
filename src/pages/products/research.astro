@@ -1,7 +1,7 @@
 ---
 /**
  * 農園の仕組みづくりページ（旧・研究成果）
- * 上から：題の写真 → 紹介 → 3つの数字 → 園主の1日と、仕組み → 触って試せるアプリ
+ * 上から：題の写真 → 紹介 → 3つの数字 → 3年間の動画 → 園主の1日と、仕組み → 触って試せるアプリ
  *        → 営農の仕組み → AIとの開発の進め方 → 開発の記録 → Works への入口 → ほかの種類 → お問い合わせ帯
  * 数字と営農の仕組みの一覧は src/data/works.ts から数える（手で書かない）。
  * 「開発の記録」と「営農の仕組み」の記事リンクは、知識の木の名簿があるときだけ木へ向く（名簿が無い develop・手元では note へ）。
@@ -52,6 +52,10 @@ const processRows = [
 const roster = loadNoteMapFile(resolveNoteMapSettings(process.env).dataFile);
 const tree = roster ? preparePage(roster, { publicDir: path.join(process.cwd(), 'public') }).model : null;
 const agriRows = agriItems.map((item) => ({ item, treeHref: tree ? worksKeyLink(tree, item.key) : null }));
+
+// 3年間の振り返りの動画（YouTube）と、組になる note の記事
+const historyVideoId = 'XNZgD2_nCcI';
+const historyNoteUrl = 'https://note.com/farm_eolica/n/n9b72038b35b6';
 
 const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farmerLetter];
 ---
@@ -105,6 +109,32 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
         <div><dt>営農の仕組み</dt><dd>{agriItems.length}</dd></div>
       </dl>
       <p class="stats-note">システム台帳から自動で数えています（{asOf}）</p>
+    </section>
+
+    <!-- 3年間の動画 -->
+    <section class="sec inner">
+      <h2>仕組みづくりの3年間を、動画で</h2>
+      <div class="movie">
+        <div class="movie-frame">
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${historyVideoId}`}
+            title="一人の花農家が、AIと取り組んだ仕組みづくりの3年間｜2026年末 振り返り（2分24秒）"
+            loading="lazy"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="movie-txt">
+          <p>ハウスの窓を手で開け閉めしていた2024年から今までを、2分24秒の動画にしました。仕組みが1つできるたびに、畑に花が1本咲きます。この動画も、AIと一緒に作りました。</p>
+          <p>うまくいかなかったことや、使わなくなったもののことは、note に書いています。</p>
+          <div class="app-btns">
+            <a class="btn fill" href={historyNoteUrl} target="_blank" rel="noopener noreferrer">noteで読む</a>
+            <a class="btn line" href={`https://youtu.be/${historyVideoId}`} target="_blank" rel="noopener noreferrer">YouTubeで見る</a>
+          </div>
+          <p class="stats-note">※動画に出てくる「125」は、作りかけや構想中のもの、このページに載せていないものも含めた数です。</p>
+        </div>
+      </div>
     </section>
 
     <!-- 園主の1日と、仕組み -->
@@ -240,6 +270,13 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
   .stats dd { margin: 0; font-size: 30px; font-weight: 600; color: #005243; line-height: 1.2; }
   .stats-note { font-size: 11.5px; color: #7D7B77; margin: 8px 0 0; }
 
+  /* 3年間の動画 */
+  .movie { display: grid; gap: 18px; }
+  .movie-frame { aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #E0DDD7; }
+  .movie-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .movie-txt p { font-size: 14.5px; line-height: 1.85; color: #4A3B32; margin: 0 0 12px; }
+  .movie-txt .stats-note { font-size: 11.5px; line-height: 1.7; color: #7D7B77; margin: 14px 0 0; }
+
   /* 1日の流れ・開発の進め方（行） */
   .flow { border-bottom: 1px solid #E0DDD7; }
   .frow { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; padding: 16px 0; border-top: 1px solid #E0DDD7; }
@@ -284,6 +321,7 @@ const notes = [SITE_CONFIG.noteMagazines.agriDX, SITE_CONFIG.noteMagazines.farme
     .stats-sec { padding-top: 40px; }
     .stats dd { font-size: 40px; }
     .stats dt { font-size: 13px; }
+    .movie { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 36px; align-items: center; }
     .frow { grid-template-columns: 80px minmax(0, 1fr) minmax(0, 260px); column-gap: 24px; padding: 18px 0; }
     .frow.plain { grid-template-columns: 80px minmax(0, 1fr); }
     .tags { grid-column: 3; margin-top: 0; align-content: flex-start; }
