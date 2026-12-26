@@ -12,7 +12,9 @@ import { withTz } from '../shipment_forecast/helpers/tz.mjs';
 import { deepFreeze, forecast } from './helpers/builders.mjs';
 import { f0, realNames, dec, jan, r, item, NAMES, F0_BARS, barShape, listedRows, GEN_DEC } from './helpers/calendar_inputs.mjs';
 
-const view = (f, names = NAMES) => buildCalendarView({ forecast: f, names });
+// 写真と商品ページは段2（products.test.mjs・now.test.mjs）で見る。ここでは渡さない
+const NONE = { products: [], photos: { crops: {} } };
+const view = (f, names = NAMES) => buildCalendarView({ forecast: f, names, ...NONE });
 const f0View = () => view(f0(), realNames());
 /** ストック1行だけの予報の帯の「始まり〜終わり・状態」 */
 const span = (row, make = dec) => {
@@ -407,7 +409,7 @@ describe('L 月ごとの一覧', () => {
   });
 
   test('L-7 入力を書き換えない。2回呼んで同じ', () => {
-    const input = deepFreeze({ forecast: f0(), names: realNames() });
+    const input = deepFreeze({ forecast: f0(), names: realNames(), ...NONE });
     const first = buildCalendarView(input);
     const second = buildCalendarView(input);
     expect(first.bars.map(barShape)).toEqual(F0_BARS);
@@ -418,7 +420,7 @@ describe('L 月ごとの一覧', () => {
     const v = view(dec([item('ストック', [r(null, '2027-01', '2027-01')])]));
     expect(v.bars.map((b) => [b.crop, b.name, b.colorCount, b.spoken])).toEqual([['ストック', null, null, 'ストック、1月、生育中']]);
     expect(v.monthList[0].groups.map((g) => [g.crop, g.series, g.rows])).toEqual([
-      ['ストック', null, [{ name: 'ストック', note: null, countLabel: '約1千本' }]],
+      ['ストック', null, [{ name: 'ストック', note: null, countLabel: '約1千本', photo: null }]],
     ]);
     expect(JSON.stringify(v.monthList) + v.title + v.bars[0].spoken).not.toMatch(/"null"|undefined/);
   });

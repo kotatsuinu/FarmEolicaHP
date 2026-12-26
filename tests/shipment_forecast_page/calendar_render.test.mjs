@@ -11,7 +11,9 @@ const COMPONENT = '/src/components/forecast/ForecastCalendar.astro';
 afterAll(closeAstro);
 
 const render = (view) => renderComponent(COMPONENT, { view });
-const renderForecast = (forecast, names = NAMES) => render(buildCalendarView({ forecast, names }));
+// 写真と買うボタンのある画面は now.test.mjs。ここでは渡さない
+const build = (forecast, names = NAMES) => buildCalendarView({ forecast, names, products: [], photos: { crops: {} } });
+const renderForecast = (forecast, names) => render(build(forecast, names));
 const renderF0 = () => renderForecast(f0(), realNames());
 const count = (html, needle) => html.split(needle).length - 1;
 const NOTE = '植えた本数の目安です。出荷できる本数や、品質をお約束する本数ではありません。時期は前後することがあります';
@@ -57,7 +59,7 @@ describe('R 画面', () => {
     for (const m of [12, 1, 2, 3, 4]) expect(html).toMatch(new RegExp(`>\\s*${m}月の花を問い合わせる`));
     expect(html).toContain('ストック アーリーアイアン（3色）が、1月から続いて出ます');
     const rows = [...html.matchAll(/<li[^>]*\bdata-row(?=[\s=>])[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
-    expect(rows.slice(0, 3)).toEqual(['マリン 薄紫 約1千本', 'ホワイト 白 約1千本', 'チェリー ピンク 約1千本']);
+    expect(rows.slice(0, 3)).toEqual(['写真は準備中 マリン 薄紫 約1千本', '写真は準備中 ホワイト 白 約1千本', '写真は準備中 チェリー ピンク 約1千本']);
   });
 
   test('R-2c 帯の位置：始まりと終わりの月が、暦の列に合う（終わりは「次の線」まで）', async () => {
@@ -111,7 +113,7 @@ describe('R 画面', () => {
       mark(it, i + 1);
       it.rows.forEach((x, j) => mark(x, i + j));
     });
-    const view = buildCalendarView({ forecast: f, names: realNames() });
+    const view = build(f, realNames());
     mark(view, 2);
     let n = 0;
     for (const list of [view.months, view.bars, view.monthList, view.monthList.flatMap((m) => m.groups), view.monthList.flatMap((m) => m.groups.flatMap((g) => g.rows))]) {

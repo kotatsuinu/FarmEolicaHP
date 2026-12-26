@@ -211,13 +211,13 @@ describe('R いまの花と写真（画面）', () => {
     const rows = blocks(html, 'li', 'data-row').map((h) => [strip(h), /([\w-]+)\.(?:g0\w\.)?jpg/.exec(imgs(h)[0] ?? '')?.[1] ?? null]);
     expect(rows).toHaveLength(16);
     expect(rows.slice(0, 5)).toEqual([
-      ['マリン 薄紫 今作の花 約1千本', 'shu-marine-04'],
-      ['ホワイト 白 今作の花 約1千本', 'shu-white-03'],
-      ['チェリー ピンク 今作の花 約1千本', 'shu-cherry-05'],
-      ['マリン 淡い紫 過去の栽培 約2千本', 'e-m'],
-      ['写真は 準備中 ホワイト 白 約2千本', null],
+      ['今作の花 マリン 薄紫 約1千本', 'shu-marine-04'],
+      ['今作の花 ホワイト 白 約1千本', 'shu-white-03'],
+      ['今作の花 チェリー ピンク 約1千本', 'shu-cherry-05'],
+      ['過去の栽培 マリン 淡い紫 約2千本', 'e-m'],
+      ['写真は準備中 ホワイト 白 約2千本', null],
     ]);
-    expect(rows.at(-1)).toEqual(['ピンクソーダ 淡いピンク 過去の栽培 約1千本', 'soda']);
+    expect(rows.at(-1)).toEqual(['過去の栽培 ピンクソーダ 淡いピンク 約1千本', 'soda']);
     expect([countAttr(html, 'data-no-photo'), rows.filter((x) => x[1] !== null).length]).toEqual([11, 5]);
   });
 
@@ -243,8 +243,10 @@ describe('R いまの花と写真（画面）', () => {
     const html = await render(view(dec([item('ダリア', [r(`アルファ赤${bad}`, '2026-12', '2026-12', 'harvesting'), r(`デルタ${bad}`, '2026-12', '2026-12', 'harvesting')])]), { photos, products, names: NAMES }));
     expect(imgs(html).length).toBeGreaterThanOrEqual(2);
     expect(buttons(html)).toHaveLength(3);
-    expect(html).not.toContain('<script>alert');
-    expect(html).toContain('説明&#34;&gt;&lt;script&gt;alert(1)&lt;/script&gt;');
+    // 写真の説明は引用符の中なので、引用符だけが書き換わる（途中で閉じない）。引用符の外には、そのままの記号が1つも無い
+    const alts = [...html.matchAll(/ alt="([^"]*)"/g)].map((m) => m[1].replaceAll('&#34;', '"'));
+    expect(alts).toEqual([`説明${bad}`, `説明${bad}`]);
+    expect(html.replace(/="[^"]*"/g, '')).not.toContain('<script>alert');
   });
 
   test('R-5 商品ページの知らない項目・生の本数・元の番号は出ない', async () => {

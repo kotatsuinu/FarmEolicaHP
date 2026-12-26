@@ -18,6 +18,14 @@ image: "./shu-marine-04.jpg"
 gallery:
   - "./shu-white-03.jpg"
   - "./shu-cherry-05.jpg"
+# 出荷予報のページに「今作の花」として出す、品種ごとの写真
+varietyPhotos:
+  - variety: "ハイカルテットマリン"
+    image: "./shu-marine-04.jpg"
+  - variety: "ハイカルテットホワイト"
+    image: "./shu-white-03.jpg"
+  - variety: "ハイカルテットチェリー"
+    image: "./shu-cherry-05.jpg"
 
 qualityGrades:
   - code: "shu"

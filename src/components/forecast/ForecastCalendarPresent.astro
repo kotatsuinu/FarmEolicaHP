@@ -1,11 +1,13 @@
 ---
 /**
- * 出荷予報の中身のある画面：見出し → 月の暦 → 月ごとの花 → 注意書き → 問い合わせ。
+ * 出荷予報の中身のある画面：見出し → いまの花 → 月の暦 → 月ごとの花 → 注意書き → 問い合わせ。
  * 表示用の形（calendar.ts の buildCalendarView）をそのまま描くだけで、時期や並びの判断はしない。
  * 見た目は下の <style> だけに書く（Tailwind のクラスを足すと、共通の CSS が変わって全ページの出力に響く）
  */
 import type { CalendarBar, CalendarView } from '../../lib/shipmentForecast/calendar';
 import { SITE_CONFIG } from '../../config/site';
+import ForecastNow from './ForecastNow.astro';
+import ForecastPhoto from './ForecastPhoto.astro';
 
 interface Props {
   view: Extract<CalendarView, { state: 'present' }>;
@@ -42,6 +44,8 @@ const bars = view.bars.map((bar) => {
     <h1 data-title>{titleHead}<span class="fc-phrase">{TITLE_TAIL}</span></h1>
     <p class="fc-asof">{view.asOf}</p>
   </header>
+
+  {view.now && <ForecastNow now={view.now} />}
 
   <section data-calendar class="fc-wrap fc-sec" aria-labelledby="fc-calendar">
     <h2 id="fc-calendar">いつ、何が出るか</h2>
@@ -105,6 +109,11 @@ const bars = view.bars.map((bar) => {
                 <ul>
                   {g.rows.map((row) => (
                     <li data-row>
+                      {row.photo ? (
+                        <span class="fc-thumb"><ForecastPhoto photo={row.photo} widths={[120, 240, 360]} sizes="120px" /></span>
+                      ) : (
+                        <span data-no-photo class="fc-thumb fc-nophoto"><span>写真は準備中</span></span>
+                      )}
                       <span class="fc-color">
                         <b>{row.name}</b>
                         {row.note && <small data-color-note>{row.note}</small>}
@@ -197,12 +206,16 @@ const bars = view.bars.map((bar) => {
   .fc h4 em { flex: none; font-style: normal; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 8px; border: 1px solid var(--green); color: var(--green); }
   .fc h4 em.is-shipping { background: var(--green); color: #fff; }
   .fc-group ul { margin-top: 6px !important; }
-  .fc-group li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; }
+  .fc-group li { display: flex; align-items: center; gap: 14px; padding: 9px 0; }
   .fc-group li + li { border-top: 1px solid #E8E6E3; }
+  .fc-thumb { flex: none; width: 72px; height: 88px; }
+  .fc-nophoto { height: 60px; display: grid; place-items: center; border: 1px dashed #A5A19B; background: #EBE9E6; }
+  /* 3文字ずつの2行（写真は／準備中）にする */
+  .fc-nophoto span { width: 3.2em; font-size: 12px; line-height: 1.5; color: var(--sub); }
   .fc-color { display: grid; }
   .fc-color b { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.5; }
   .fc-color small { font-size: 13px; line-height: 1.5; color: var(--sub); }
-  .fc-count { flex: none; font-size: 14px; }
+  .fc-count { flex: none; margin-left: auto; font-size: 14px; }
   .fc-going { font-size: 15px; margin-top: 10px !important; }
   .fc-link { display: inline-block; padding: 8px 0; margin-top: 6px; line-height: 28px; font-size: 15px; font-weight: 600; color: var(--ink) !important; text-decoration: underline !important; text-decoration-color: var(--copper) !important; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
   .fc-link i { display: inline-block; margin-left: 8px; color: var(--copper); }

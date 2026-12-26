@@ -1,0 +1,37 @@
+---
+/**
+ * 出荷予報の写真1枚と、「今作の花」「過去の栽培」の札（写真だけが札なしで出ないように、必ず一緒に描く）。
+ * 商品ページの写真は大きさを作り分け、園主が選んだ写真（public に置いたもの）はそのまま出す。置いた枠いっぱいに広がる
+ */
+import { Image } from 'astro:assets';
+import type { ForecastPhoto } from '../../lib/shipmentForecast/products';
+
+interface Props {
+  photo: ForecastPhoto;
+  widths: number[];
+  sizes: string;
+  /** いちばん上の写真だけ、先に読み込む */
+  first?: boolean;
+}
+
+const { photo, widths, sizes, first = false } = Astro.props;
+const { image, alt, label } = photo;
+const loading = first ? 'eager' : 'lazy';
+---
+
+<span class="fp">
+  {
+    typeof image === 'string' ? (
+      <img src={image} alt={alt} loading={loading} decoding="async" />
+    ) : (
+      <Image src={image} alt={alt} widths={widths} sizes={sizes} loading={loading} decoding="async" />
+    )
+  }
+  <span class="fp-when">{label}</span>
+</span>
+
+<style>
+  .fp { position: relative; display: block; height: 100%; background: #E8E6E3; }
+  .fp img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fp-when { position: absolute; left: 0; bottom: 0; padding: 4px 6px; font-size: 12px; line-height: 1.2; white-space: nowrap; color: #fff; background: rgb(51 41 31 / .78); }
+</style>

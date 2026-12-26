@@ -78,6 +78,12 @@ const productsCollection = defineCollection({
     // メディア
     image: image().optional(),            // メイン商品画像（相対パス対応、オプショナル）
     gallery: z.array(image()).optional(), // ギャラリー画像（相対パス対応）
+    // 品種ごとの写真（出荷予報のページが、出荷中の同じ品種に「今作の花」として出す。商品ページの見た目は変わらない）
+    // variety は varieties と同じ品種名（末尾の「（薄紫）」は書かない）。見張り：tests/shipment_forecast_page/variety_photos.test.mjs
+    varietyPhotos: z.array(z.object({
+      variety: z.string(),
+      image: image(),
+    })).optional(),
     snsPopImages: z.array(z.string()).optional(), // SNSキャンペーン用ポップ画像（商品ディレクトリ内の相対パス。仕様: campaign_v2_spec.md §4-1）
 
     // 旬の季節（表示用）
