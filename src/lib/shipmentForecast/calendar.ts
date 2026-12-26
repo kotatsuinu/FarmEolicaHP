@@ -2,6 +2,8 @@
 // 日付は書き出しの日時（generated_at）だけを使い、時計・ファイル・Astro には触らない。
 // 設計: farm-eolica-docs/03_system/official_website/shipment_log_brushup_design.md §5
 import { formatAsOf, type Forecast, type ForecastRow, type ForecastStatus } from './view';
+import type { ForecastPhoto, ForecastProduct } from './products';
+import type { VarietyPhotoTable } from './varietyPhotos';
 import { colorRank, splitVarietyName, squash, type NameTable } from './names';
 
 /** 横に並べる月の数の上限。これより先に始まる花は「その先」の文に出す */
@@ -45,6 +47,15 @@ export interface VarietyRow {
   name: string;
   note: string | null;
   countLabel: string | null;
+  photo: ForecastPhoto | null;
+}
+
+export interface NowView {
+  kind: 'shipping' | 'next';
+  lead: string;
+  flowers: string[];
+  photos: { name: string; group: string | null; photo: ForecastPhoto }[];
+  links: { label: string; sub: string | null; href: string; flowers: string[] }[];
 }
 
 export interface MonthGroup {
@@ -74,6 +85,7 @@ export type CalendarView =
       asOf: string;
       generatedAt: string;
       title: string;
+      now: NowView | null;
       months: CalendarMonth[];
       bars: CalendarBar[];
       beyond: BeyondMonth[];
@@ -199,7 +211,7 @@ function toMonthGroups(entries: Entry[]): MonthGroup[] {
     crop: group[0].crop,
     series: group[0].series,
     statusLabel: STATUS_LABELS[group[0].status],
-    rows: [...group].sort(compareColors).map((e) => ({ name: e.color ?? e.crop, note: e.note, countLabel: e.countLabel })),
+    rows: [...group].sort(compareColors).map((e) => ({ name: e.color ?? e.crop, note: e.note, countLabel: e.countLabel, photo: null })),
   }));
 }
 
@@ -212,7 +224,12 @@ function continuingTexts(entries: Entry[], month: number): string[] {
   });
 }
 
-export function buildCalendarView(input: { forecast: Forecast | null; names: NameTable }): CalendarView {
+export function buildCalendarView(input: {
+  forecast: Forecast | null;
+  names: NameTable;
+  products: ForecastProduct[];
+  photos: VarietyPhotoTable;
+}): CalendarView {
   const { forecast, names } = input;
   if (forecast === null) return { state: 'missing' };
   const generatedAt = forecast.generated_at;
@@ -244,6 +261,7 @@ export function buildCalendarView(input: { forecast: Forecast | null; names: Nam
     asOf,
     generatedAt,
     title,
+    now: { kind: 'next', lead: '', flowers: [], photos: [], links: [] },
     months: shown.map((m, i) => ({ ym: toYm(m), month: monthOf(m), year: i === 0 || monthOf(m) === 1 ? yearOf(m) : null })),
     bars: groupBy(near, (e) => [e.crop, nameOf(e), e.series === null, e.from, e.to, e.openEnded, e.status]).map((g) => toBar(g, now)),
     beyond,
