@@ -13,8 +13,6 @@ interface Props {
 }
 
 const { now } = Astro.props;
-// 「（3／色）」と割れないように、色の数をひとかたまりにする
-const flowers = now.flowers.map((text) => text.split(/(?=（\d+色）$)/));
 ---
 
 <section data-now class:list={['fn', { 'has-photos': now.photos.length > 0 }]} aria-labelledby="fc-now">
@@ -38,7 +36,7 @@ const flowers = now.flowers.map((text) => text.split(/(?=（\d+色）$)/));
   <div class="fn-side">
     <h2 id="fc-now">
       <em class:list={{ 'is-shipping': now.kind === 'shipping' }}>{now.lead}</em>
-      {flowers.map(([name, colors]) => <span>{name}{colors && <b>{colors}</b>}</span>)}
+      {now.flowers.map((text) => <span>{text}</span>)}
     </h2>
     <div class="fn-buttons">
       {
@@ -69,8 +67,8 @@ const flowers = now.flowers.map((text) => text.split(/(?=（\d+色）$)/));
 
   .fn-side { padding: 18px 20px 0; }
   .fn h2 { font-size: 19px; font-weight: 600; line-height: 1.6; color: var(--ink); }
-  .fn h2 span { display: block; }
-  .fn h2 b { display: inline-block; font-weight: inherit; }
+  /* 「（3／色）」と割れないように、言葉の途中では折らない */
+  .fn h2 span { display: block; word-break: keep-all; overflow-wrap: anywhere; }
   .fn h2 em { display: inline-block; font-style: normal; font-size: 13px; line-height: 1; padding: 7px 10px; margin-bottom: 8px; border: 1px solid var(--green); color: var(--green); }
   .fn h2 em.is-shipping { background: var(--green); color: #fff; }
 
