@@ -13,6 +13,8 @@ interface Props {
 }
 
 const { now } = Astro.props;
+// 「（3／色）」と割れないように、色の数をひとかたまりにする
+const flowers = now.flowers.map((text) => text.split(/(?=（\d+色）$)/));
 ---
 
 <section data-now class:list={['fn', { 'has-photos': now.photos.length > 0 }]} aria-labelledby="fc-now">
@@ -36,7 +38,7 @@ const { now } = Astro.props;
   <div class="fn-side">
     <h2 id="fc-now">
       <em class:list={{ 'is-shipping': now.kind === 'shipping' }}>{now.lead}</em>
-      {now.flowers.map((text) => <span>{text}</span>)}
+      {flowers.map(([name, colors]) => <span>{name}{colors && <b>{colors}</b>}</span>)}
     </h2>
     <div class="fn-buttons">
       {
@@ -68,6 +70,7 @@ const { now } = Astro.props;
   .fn-side { padding: 18px 20px 0; }
   .fn h2 { font-size: 19px; font-weight: 600; line-height: 1.6; color: var(--ink); }
   .fn h2 span { display: block; }
+  .fn h2 b { display: inline-block; font-weight: inherit; }
   .fn h2 em { display: inline-block; font-style: normal; font-size: 13px; line-height: 1; padding: 7px 10px; margin-bottom: 8px; border: 1px solid var(--green); color: var(--green); }
   .fn h2 em.is-shipping { background: var(--green); color: #fff; }
 
@@ -82,12 +85,17 @@ const { now } = Astro.props;
 
   @media (min-width: 768px) {
     .fn { padding: 40px max(48px, calc(50% - 552px)) 0; }
-    .fn.has-photos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: end; }
     .fn-photos { gap: 8px; }
-    .fn-shot { height: 420px; }
+    .fn-shot { height: 360px; }
     .fn figcaption, .fn figure:first-child figcaption { padding: 10px 0 0; font-size: 18px; }
+    .fn-side { max-width: 480px; padding: 20px 0 0; }
+    .fn h2 { font-size: 20px; }
+  }
+  /* 写真の横にボタンを並べるのは、写真が細くなりすぎない幅から */
+  @media (min-width: 1024px) {
+    .fn.has-photos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+    .fn-shot { height: 420px; }
     .fn-side { padding: 0; }
-    .fn:not(.has-photos) .fn-side { max-width: 480px; }
-    .fn h2 { font-size: 23px; }
+    .has-photos .fn-side { align-self: end; }
   }
 </style>

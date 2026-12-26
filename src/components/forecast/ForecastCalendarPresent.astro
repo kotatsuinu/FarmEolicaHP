@@ -247,12 +247,15 @@ const bars = view.bars.map((bar) => {
     .fc h3 b { font-size: 48px; }
     .fc-group:first-child { margin-top: 4px; }
     .fc-group + .fc-group { margin-top: 26px; }
+    .fc-ask { padding: 64px 0; }
+    .fc-ask h2 { font-size: 30px; }
+    .fc-buttons { grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
+  }
+  /* 品種を2列に並べるのは、写真と本数の間に名前が収まる幅から */
+  @media (min-width: 1024px) {
     .fc-group ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
     .fc-group li + li { border-top: 0; }
     .fc-group li { border-bottom: 1px solid #E8E6E3; }
     .fc-group li:nth-last-child(1), .fc-group li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
-    .fc-ask { padding: 64px 0; }
-    .fc-ask h2 { font-size: 30px; }
-    .fc-buttons { grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
   }
 </style>
