@@ -1,0 +1,14 @@
+---
+/** 出荷予報の表示部品（ブラッシュアップ 第1弾）。中身があるかどうかで画面を分けるだけ */
+import type { CalendarView } from '../../lib/shipmentForecast/calendar';
+import ForecastCalendarNotice from './ForecastCalendarNotice.astro';
+import ForecastCalendarPresent from './ForecastCalendarPresent.astro';
+
+interface Props {
+  view: CalendarView;
+}
+
+const { view } = Astro.props;
+---
+
+{view.state === 'present' ? <ForecastCalendarPresent view={view} /> : <ForecastCalendarNotice view={view} />}

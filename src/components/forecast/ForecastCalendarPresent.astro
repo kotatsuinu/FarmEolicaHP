@@ -1,0 +1,245 @@
+---
+/**
+ * 出荷予報の中身のある画面：見出し → 月の暦 → 月ごとの花 → 注意書き → 問い合わせ。
+ * 表示用の形（calendar.ts の buildCalendarView）をそのまま描くだけで、時期や並びの判断はしない。
+ * 見た目は下の <style> だけに書く（Tailwind のクラスを足すと、共通の CSS が変わって全ページの出力に響く）
+ */
+import type { CalendarBar, CalendarView } from '../../lib/shipmentForecast/calendar';
+import { SITE_CONFIG } from '../../config/site';
+
+interface Props {
+  view: Extract<CalendarView, { state: 'present' }>;
+}
+
+const { view } = Astro.props;
+const n = view.months.length;
+const NOTE = '植えた本数の目安です。出荷できる本数や、品質をお約束する本数ではありません。時期は前後することがあります';
+
+// 狭い画面で「出る／花」と割れないように、見出しの終わりをひとかたまりにする
+const TITLE_TAIL = '出る花';
+const titleHead = view.title.slice(0, -TITLE_TAIL.length);
+
+/** 状態の文字の置き場所。4文字以上の言葉は、帯が細いと入らないので、帯の外の広いほうへ出す */
+function labelPlace(bar: CalendarBar): 'in' | 'before' | 'after' {
+  if (bar.statusLabel.length <= 3 || (bar.end - bar.start + 1) / n >= 1 / 3) return 'in';
+  return bar.start >= n - 1 - bar.end ? 'before' : 'after';
+}
+const bars = view.bars.map((bar) => {
+  const place = labelPlace(bar);
+  return {
+    ...bar,
+    place,
+    fillColumn: `${bar.start + 1} / ${bar.end + 2}`,
+    labelColumn: place === 'before' ? `1 / ${bar.start + 1}` : `${bar.end + 2} / ${n + 1}`,
+    shipping: bar.statusLabel === '出荷中',
+  };
+});
+---
+
+<div data-forecast-state="present" class="fc" style={`--n:${n}`}>
+  <header class="fc-wrap fc-head">
+    <p class="fc-kicker">出荷予報<span lang="en">SHIPMENT FORECAST</span></p>
+    <h1 data-title>{titleHead}<span class="fc-phrase">{TITLE_TAIL}</span></h1>
+    <p class="fc-asof">{view.asOf}</p>
+  </header>
+
+  <section data-calendar class="fc-wrap fc-sec" aria-labelledby="fc-calendar">
+    <h2 id="fc-calendar">いつ、何が出るか</h2>
+    <div class="fc-months" aria-hidden="true">
+      {
+        view.months.map((m) => (
+          <span>
+            <small>{m.year}</small>
+            <b>{m.month}</b>月
+          </span>
+        ))
+      }
+    </div>
+    <ul class="fc-bars">
+      {
+        bars.map((bar) => (
+          <li data-bar>
+            <span data-spoken class="fc-spoken">{bar.spoken}</span>
+            <p class="fc-name" aria-hidden="true">
+              {bar.crop}
+              {bar.name && <b>{bar.name}</b>}
+              {bar.colorCount !== null && <span>{bar.colorCount}色</span>}
+              {bar.fromLabel && <span data-from-label>{bar.fromLabel}</span>}
+            </p>
+            <div class="fc-track" aria-hidden="true">
+              <span data-bar-fill class:list={['fc-fill', { 'is-shipping': bar.shipping }]} style={`grid-column: ${bar.fillColumn}`}>
+                {bar.place === 'in' && <span data-bar-status>{bar.statusLabel}</span>}
+                {bar.continues && <i data-continues class="fc-more" />}
+              </span>
+              {bar.place !== 'in' && (
+                <span data-bar-status class:list={['fc-side', `is-${bar.place}`]} style={`grid-column: ${bar.labelColumn}`}>
+                  {bar.statusLabel}
+                </span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    {view.beyondText && <p data-beyond class="fc-beyond">{view.beyondText}</p>}
+  </section>
+
+  <section data-month-list class="fc-wrap fc-sec" aria-labelledby="fc-list">
+    <h2 id="fc-list">月ごとの花</h2>
+    {
+      view.monthList.map((m) => (
+        <section data-month={m.ym} class="fc-month">
+          <h3>
+            <b>{m.month}</b>月<small>{m.year}</small>
+          </h3>
+          <div class="fc-body">
+            {m.groups.map((g) => (
+              <div class="fc-group">
+                <h4>
+                  <span>
+                    {g.crop}
+                    {g.series && <b>{g.series}</b>}
+                  </span>
+                  <em class:list={{ 'is-shipping': g.statusLabel === '出荷中' }}>{g.statusLabel}</em>
+                </h4>
+                <ul>
+                  {g.rows.map((row) => (
+                    <li data-row>
+                      <span class="fc-color">
+                        <b>{row.name}</b>
+                        {row.note && <small data-color-note>{row.note}</small>}
+                      </span>
+                      {row.countLabel && <span data-count class="fc-count">{row.countLabel}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {m.continuing.map((text) => <p class="fc-going">{text}</p>)}
+            <a class="fc-link" href="/contact/">
+              {m.month}月の花を問い合わせる<i aria-hidden="true">→</i>
+            </a>
+          </div>
+        </section>
+      ))
+    }
+    <p class="fc-note">{NOTE}</p>
+  </section>
+
+  <section data-ask class="fc-ask" aria-labelledby="fc-ask">
+    <div class="fc-wrap">
+      <h2 id="fc-ask"><span class="fc-phrase">欲しい花と時期を、</span><span class="fc-phrase">聞かせてください</span></h2>
+      <div class="fc-buttons">
+        <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer">公式LINEで問い合わせる<i aria-hidden="true">→</i></a>
+        <a href="/contact/">お問い合わせフォーム<i aria-hidden="true">→</i></a>
+        <a href="/contact/?type=cultivation-request">来季に育ててほしい花を伝える<i aria-hidden="true">→</i></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .fc {
+    --green: #005243; --soil: #4A3B32; --ink: #33291F; --sub: #6B5D54; --copper: #B87333; --line: #D5D3CF;
+    font-family: theme('fontFamily.serif'); color: var(--soil); line-height: 1.85;
+  }
+  .fc :is(h1, h2, h3, h4, p, ul) { margin: 0; padding: 0; }
+  .fc ul { list-style: none; }
+  .fc a { text-decoration: none; color: inherit; }
+  .fc i { font-style: normal; }
+  .fc a:focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; }
+  .fc-wrap { padding-left: 20px; padding-right: 20px; }
+
+  .fc-head { padding-top: 120px; }
+  .fc-kicker { font-size: 15px; font-weight: 600; color: var(--green); letter-spacing: .06em; }
+  .fc-kicker span { font-family: theme('fontFamily.mono'); font-size: 11px; font-weight: 400; letter-spacing: .1em; margin-left: 12px; color: var(--sub); }
+  .fc h1 { font-size: 30px; font-weight: 600; color: var(--ink); line-height: 1.4; margin: 10px 0 8px; }
+  .fc-phrase { display: inline-block; }
+  .fc-asof { font-size: 14px; color: var(--sub); }
+
+  .fc-sec { padding-top: 48px; }
+  .fc h2 { font-size: 21px; font-weight: 600; color: var(--soil); line-height: 1.5; }
+
+  /* 月の暦。月の列は --n 等分で、360px の幅でも6か月が収まる */
+  .fc-months, .fc-track { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .fc-months { margin-top: 14px; border-bottom: 1px solid var(--soil); padding-bottom: 4px; }
+  .fc-months span { display: grid; grid-template-columns: auto 1fr; align-items: baseline; font-size: 12px; line-height: 1.3; }
+  .fc-months small { grid-column: 1 / -1; min-height: 16px; font-family: theme('fontFamily.mono'); font-size: 11px; color: var(--sub); }
+  .fc-months b { font-size: 21px; font-weight: 600; color: var(--green); }
+  .fc-bars { display: grid; gap: 14px; margin-top: 14px !important; }
+  .fc-bars li { position: relative; }
+  .fc-name { font-size: 14px; line-height: 1.5; margin-bottom: 4px !important; }
+  .fc-name b { font-size: 16px; font-weight: 600; color: var(--ink); margin-left: 6px; }
+  .fc-name span { display: inline-block; font-size: 13px; color: var(--sub); margin-left: 8px; }
+  .fc-name span[data-from-label] { color: var(--green); font-weight: 600; }
+  .fc-track { min-height: 32px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc(100% / var(--n))); }
+  .fc-fill, .fc-side { grid-row: 1; display: flex; align-items: center; font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap; color: var(--green); }
+  .fc-fill { position: relative; border: 1.5px solid var(--green); background: #F2F2F0; padding-left: 6px; }
+  .fc-fill.is-shipping { background: var(--green); color: #fff; }
+  .fc-side { background: #F2F2F0; padding: 0 6px; }
+  .fc-side.is-before { justify-self: end; }
+  .fc-side.is-after { justify-self: start; }
+  /* 暦の右端より先へ続く印：右の枠を開け、矢の形を余白に出す */
+  .fc-fill:has(.fc-more) { border-right: 0; }
+  .fc-more { position: absolute; left: 100%; top: -1.5px; bottom: -1.5px; width: 10px; background: var(--green); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .fc-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fc-beyond { font-size: 14px; margin-top: 16px !important; }
+
+  /* 月ごとの花 */
+  .fc-month { border-top: 1px solid var(--line); padding: 22px 0 18px; }
+  .fc h2 + .fc-month { margin-top: 14px; border-top-color: var(--soil); }
+  .fc h3 { font-size: 15px; font-weight: 600; color: var(--green); line-height: 1.2; }
+  .fc h3 b { font-size: 34px; font-weight: 600; margin-right: 2px; }
+  .fc h3 small { font-family: theme('fontFamily.mono'); font-size: 12px; font-weight: 400; color: var(--sub); margin-left: 8px; }
+  .fc-group { margin-top: 14px; }
+  .fc h4 { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .fc h4 b { font-size: 16px; font-weight: 600; color: var(--ink); margin-left: 6px; }
+  .fc h4 em { flex: none; font-style: normal; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 8px; border: 1px solid var(--green); color: var(--green); }
+  .fc h4 em.is-shipping { background: var(--green); color: #fff; }
+  .fc-group ul { margin-top: 6px !important; }
+  .fc-group li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; }
+  .fc-group li + li { border-top: 1px solid #E8E6E3; }
+  .fc-color { display: grid; }
+  .fc-color b { font-size: 18px; font-weight: 600; color: var(--ink); line-height: 1.5; }
+  .fc-color small { font-size: 13px; line-height: 1.5; color: var(--sub); }
+  .fc-count { flex: none; font-size: 14px; }
+  .fc-going { font-size: 15px; margin-top: 10px !important; }
+  .fc-link { display: inline-block; padding: 8px 0; margin-top: 6px; line-height: 28px; font-size: 15px; font-weight: 600; color: var(--ink) !important; text-decoration: underline !important; text-decoration-color: var(--copper) !important; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+  .fc-link i { display: inline-block; margin-left: 8px; color: var(--copper); }
+  .fc-link:hover { color: var(--copper) !important; }
+  .fc-note { font-size: 13.5px; color: var(--sub); border-top: 1px solid var(--line); padding: 16px 0 48px !important; }
+
+  /* 問い合わせの帯（すぐ下のフッターも同じ緑なので、線で分ける） */
+  .fc-ask { background: var(--green); color: #fff; padding: 40px 0 44px; border-bottom: 1px solid rgb(255 255 255 / .25); }
+  .fc-ask h2 { font-size: 23px; color: #fff; }
+  .fc-buttons { display: grid; gap: 10px; margin-top: 20px; }
+  .fc-buttons a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 18px; border: 1px solid rgb(255 255 255 / .6); font-size: 15.5px; font-weight: 600; line-height: 1.5; transition: background .2s, color .2s; }
+  .fc-buttons a:first-child, .fc-buttons a:hover { background: #fff; color: var(--green); }
+
+  @media (min-width: 768px) {
+    .fc-wrap { padding-left: max(48px, calc(50% - 552px)); padding-right: max(48px, calc(50% - 552px)); }
+    .fc-head { padding-top: 144px; }
+    .fc h1 { font-size: 42px; }
+    .fc-sec { padding-top: 64px; }
+    .fc h2 { font-size: 26px; }
+    .fc-months { margin-left: 288px; }
+    .fc-months b { font-size: 26px; }
+    .fc-bars li { display: grid; grid-template-columns: 264px minmax(0, 1fr); column-gap: 24px; align-items: center; }
+    .fc-name { margin-bottom: 0 !important; }
+    .fc-track { min-height: 38px; }
+    .fc-fill, .fc-side { font-size: 13px; }
+    .fc-fill { padding-left: 10px; }
+    .fc-beyond { margin-left: 288px !important; }
+    .fc-month { display: grid; grid-template-columns: 264px minmax(0, 1fr); column-gap: 24px; padding: 30px 0 26px; }
+    .fc h3 b { font-size: 48px; }
+    .fc-group:first-child { margin-top: 4px; }
+    .fc-group + .fc-group { margin-top: 26px; }
+    .fc-group ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+    .fc-group li + li { border-top: 0; }
+    .fc-group li { border-bottom: 1px solid #E8E6E3; }
+    .fc-group li:nth-last-child(1), .fc-group li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+    .fc-ask { padding: 64px 0; }
+    .fc-ask h2 { font-size: 30px; }
+    .fc-buttons { grid-template-columns: repeat(3, 1fr); margin-top: 28px; }
+  }
+</style>

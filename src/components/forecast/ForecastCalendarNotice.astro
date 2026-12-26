@@ -1,0 +1,58 @@
+---
+/**
+ * 出荷予報の、中身が無いときの画面：準備中（ファイル無し）と0件。
+ * それまでの部品（ShipmentForecast.astro）と1文字も変えない（R-3 が見張る）。
+ */
+import type { CalendarView } from '../../lib/shipmentForecast/calendar';
+
+interface Props {
+  view: Exclude<CalendarView, { state: 'present' }>;
+}
+
+const { view } = Astro.props;
+---
+
+
+<div data-forecast-state={view.state} class="max-w-3xl mx-auto px-6 py-24 md:py-32">
+  {
+    view.state === 'missing' && (
+      <div class="min-h-[50vh] flex flex-col items-center justify-center text-center">
+        <p class="font-mono text-xs tracking-widest text-warm-gray-500 mb-6">SHIPMENT FORECAST</p>
+        <h1 class="font-serif text-3xl md:text-4xl text-eolica-green tracking-wide mb-6">出荷予報を準備しています</h1>
+        <p class="text-warm-gray-500 font-serif leading-relaxed">
+          出荷のご相談は、
+          <a href="/contact" class="text-old-copper hover:underline">
+            お問い合わせページ
+          </a>
+          からご連絡ください。
+        </p>
+      </div>
+    )
+  }
+
+  {
+    view.state !== 'missing' && (
+      <header class="text-center mb-14">
+        <p class="font-mono text-xs tracking-widest text-warm-gray-500 mb-4">SHIPMENT FORECAST</p>
+        <h1 class="font-serif text-3xl md:text-4xl text-eolica-green tracking-wide mb-4">出荷予報</h1>
+        <p class="font-mono text-sm text-wet-soil tracking-widest">{view.asOf}</p>
+      </header>
+    )
+  }
+
+  {
+    view.state === 'empty' && (
+      <div class="text-center mb-12">
+        <p class="text-wet-soil font-serif leading-relaxed mb-6">
+          いま載せられる品目はありません。出荷の見込みはお問い合わせください
+        </p>
+        <a
+          href="/contact"
+          class="text-xs font-mono border-b border-old-copper pb-1 hover:border-eolica-green hover:text-eolica-green transition-colors duration-300"
+        >
+          お問い合わせはこちら
+        </a>
+      </div>
+    )
+  }
+</div>
