@@ -45,7 +45,7 @@ function sellingProducts(crop: string, products: ForecastProduct[]): ForecastPro
     .filter(
       ({ data }) =>
         data.saleStatus === 'available' &&
-        
+        (data.category === 'imperfect' || data.category === 'market') &&
         flowerKey(data.flowerType ?? '').includes(flowerKey(crop)),
     )
     .sort(
