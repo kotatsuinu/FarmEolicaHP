@@ -5,14 +5,17 @@
  * 見た目は下の <style> だけに書く（Tailwind のクラスを足すと、共通の CSS が変わって全ページの出力に響く）
  */
 import type { NowView } from '../../lib/shipmentForecast/calendar';
+import { trackAttrs } from '../../lib/shipmentForecast/track';
 import { SITE_CONFIG } from '../../config/site';
 import ForecastPhoto from './ForecastPhoto.astro';
 
 interface Props {
   now: NowView;
+  /** 今月（2026-12 の形）。押した所を数える印に付ける */
+  month: string;
 }
 
-const { now } = Astro.props;
+const { now, month } = Astro.props;
 ---
 
 <section data-now class:list={['fn', { 'has-photos': now.photos.length > 0 }]} aria-labelledby="fc-now">
@@ -41,7 +44,7 @@ const { now } = Astro.props;
     <div class="fn-buttons">
       {
         now.links.map((link) => (
-          <a href={link.href}>
+          <a href={link.href} {...trackAttrs('product', 'now', month)}>
             <span>
               {link.label.slice(0, -link.action.length)}
               <span>{link.action}</span>
@@ -51,7 +54,7 @@ const { now } = Astro.props;
           </a>
         ))
       }
-      <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer"><span>公式LINEで聞く</span><i aria-hidden="true">→</i></a>
+      <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer" {...trackAttrs('line', 'now', month)}><span>公式LINEで聞く</span><i aria-hidden="true">→</i></a>
     </div>
   </div>
 </section>

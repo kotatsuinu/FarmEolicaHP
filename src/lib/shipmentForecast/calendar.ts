@@ -85,6 +85,8 @@ export interface ListedMonth extends BeyondMonth {
   year: number;
   /** 前の月から続いて出る花の文 */
   continuing: string[];
+  /** この月に出る花の名前（始まる花 → 続く花）。問い合わせのリンクに使う */
+  flowers: string[];
 }
 
 export type CalendarView =
@@ -254,6 +256,12 @@ function continuingTexts(entries: Entry[], month: number): string[] {
   );
 }
 
+function flowerNames(entries: Entry[], month: number): string[] {
+  const starting = entries.filter((e) => e.from === month);
+  const going = entries.filter((e) => e.from < month && month <= e.to);
+  return [...new Set([...starting, ...going].map((e) => fullName(e.crop, nameOf(e))))];
+}
+
 function buildNow(entries: Entry[], products: ForecastProduct[]): NowView | null {
   const shipping = entries.filter((e) => e.status === 'harvesting');
   const first = Math.min(...entries.map((e) => e.from));
@@ -317,6 +325,7 @@ export function buildCalendarView(input: { forecast: Forecast | null } & Sources
         year: yearOf(m),
         groups: toMonthGroups(near.filter((e) => e.from === m)),
         continuing: continuingTexts(near, m),
+        flowers: flowerNames(near, m),
       }))
       .filter((m) => m.groups.length > 0 || m.continuing.length > 0),
   };

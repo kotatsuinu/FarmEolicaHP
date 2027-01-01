@@ -5,6 +5,8 @@
  * 見た目は下の <style> だけに書く（Tailwind のクラスを足すと、共通の CSS が変わって全ページの出力に響く）
  */
 import type { CalendarBar, CalendarView } from '../../lib/shipmentForecast/calendar';
+import { trackAttrs } from '../../lib/shipmentForecast/track';
+import { forecastContactUrl } from '../../lib/contact/prefill';
 import { SITE_CONFIG } from '../../config/site';
 import ForecastNow from './ForecastNow.astro';
 import ForecastPhoto from './ForecastPhoto.astro';
@@ -45,7 +47,7 @@ const bars = view.bars.map((bar) => {
     <p class="fc-asof">{view.asOf}</p>
   </header>
 
-  {view.now && <ForecastNow now={view.now} />}
+  {view.now && <ForecastNow now={view.now} month={view.months[0].ym} />}
 
   <section data-calendar class="fc-wrap fc-sec" aria-labelledby="fc-calendar">
     <h2 id="fc-calendar">いつ、何が出るか</h2>
@@ -125,7 +127,7 @@ const bars = view.bars.map((bar) => {
               </div>
             ))}
             {m.continuing.map((text) => <p class="fc-going">{text}</p>)}
-            <a class="fc-link" href="/contact/">
+            <a class="fc-link" href={forecastContactUrl(m)} {...trackAttrs('contact', 'month', m.ym)}>
               {m.month}月の花を問い合わせる<i aria-hidden="true">→</i>
             </a>
           </div>
@@ -139,13 +141,18 @@ const bars = view.bars.map((bar) => {
     <div class="fc-wrap">
       <h2 id="fc-ask"><span class="fc-phrase">欲しい花と時期を、</span><span class="fc-phrase">聞かせてください</span></h2>
       <div class="fc-buttons">
-        <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer">公式LINEで問い合わせる<i aria-hidden="true">→</i></a>
-        <a href="/contact/">お問い合わせフォーム<i aria-hidden="true">→</i></a>
-        <a href="/contact/?type=cultivation-request">来季に育ててほしい花を伝える<i aria-hidden="true">→</i></a>
+        <a href={SITE_CONFIG.sns.line} target="_blank" rel="noopener noreferrer" {...trackAttrs('line', 'footer')}>公式LINEで問い合わせる<i aria-hidden="true">→</i></a>
+        <a href="/contact/" {...trackAttrs('contact', 'footer')}>お問い合わせフォーム<i aria-hidden="true">→</i></a>
+        <a href="/contact/?type=cultivation-request" {...trackAttrs('contact', 'footer')}>来季に育ててほしい花を伝える<i aria-hidden="true">→</i></a>
       </div>
     </div>
   </section>
 </div>
+
+<script>
+  import { countForecastClicks } from '../../lib/shipmentForecast/track';
+  countForecastClicks();
+</script>
 
 <style>
   .fc {
