@@ -109,6 +109,10 @@ describe('Q-10 見積もりからの引き継ぎは、直す前とまったく�
     expect(open(`/contact${c.search}`)).toEqual(c.form);
     expect(JSON.parse(JSON.stringify(readContactPrefill(c.search)?.estimateInfo ?? null))).toEqual(c.estimateInfo);
   });
+  test('見積もりの種別は、先に何が選ばれていても「見積もり」にする（今までどおり）。本文は残す', () => {
+    const got = open('/contact?type=estimate&product=ストック', { ...EMPTY, inquiryType: 'other', productInfo: 'x', message: 'こんにちは' });
+    expect(got).toEqual({ ...EMPTY, inquiryType: 'estimate', productInfo: 'ストック', message: 'こんにちは' });
+  });
 });
 
 describe('Q-11 送信の受け口', () => {
