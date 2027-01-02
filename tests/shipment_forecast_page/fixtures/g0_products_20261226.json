@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "imperfect/08_202701-spray-stock",
+    "data": {
+      "flowerType": "スプレーストック",
+      "varieties": ["ハイカルテット ホワイト", "ハイカルテット マリン（薄紫）", "ハイカルテット チェリー（ピンク）"],
+      "category": "imperfect",
+      "saleStatus": "available",
+      "cultivationNo": "202701",
+      "priceTiers": [
+        { "minQuantity": 10, "unitPrice": 132 },
+        { "minQuantity": 30, "unitPrice": 121 },
+        { "minQuantity": 50, "unitPrice": 110 }
+      ]
+    }
+  },
+  {
+    "slug": "market/07_202701-spray-stock",
+    "data": {
+      "flowerType": "スプレーストック",
+      "varieties": ["ハイカルテット ホワイト", "ハイカルテット マリン（薄紫）", "ハイカルテット チェリー（ピンク）"],
+      "category": "market",
+      "saleStatus": "available",
+      "cultivationNo": "202701",
+      "varietyPhotos": [
+        { "variety": "ハイカルテットホワイト", "image": { "src": "/_astro/shu-white-03.g0b.jpg", "width": 1600, "height": 1200, "format": "jpg" } },
+        { "variety": "ハイカルテットマリン", "image": { "src": "/_astro/shu-marine-04.g0a.jpg", "width": 1200, "height": 1600, "format": "jpg" } },
+        { "variety": "ハイカルテットチェリー", "image": { "src": "/_astro/shu-cherry-05.g0c.jpg", "width": 1200, "height": 1600, "format": "jpg" } }
+      ]
+    }
+  }
+]

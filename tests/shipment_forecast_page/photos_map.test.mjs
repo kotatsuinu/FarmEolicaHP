@@ -1,4 +1,4 @@
-// 段2 写真の対応表（実物）の検査（V13・V14）。実装の担当が写真をコピーして対応表を作る。
+// 園主が選んだ写真の表（実物）の検査（V13・V14）。組み立ての側の検査（varietyPhotos.ts。variety_photos.test.mjs が見る）とは別の作りで、もう一度見る。
 // 検査器は関数にして、壊れた手書きの表に対して「見つける」ことを先に確かめる（陽性コントロール）。
 import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
@@ -7,9 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const MAP_FILE = path.join(ROOT, 'src', 'data', 'shipment_forecast_photos.json');
+const MAP_FILE = path.join(ROOT, 'src', 'data', 'shipment_forecast_variety_photos.json');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const ALLOWED_PREFIX = '/images/forecast/';
+// 園主が選んで入れた品種の数。写真を入れたら、ここも手で直す（表が空に戻っていないかの見張り）
+const SELECTED_COUNT = 0;
 
 // 対応表の1件（{src, alt}）の問題を数える
 function checkEntry(entry, where, publicDir) {
@@ -39,7 +41,8 @@ export function checkPhotoMap(map, publicDir) {
   if (names.length < 1) bad.push('zero_entries');
   for (const crop of names) {
     const e = map.crops[crop];
-    bad.push(...checkEntry(e, `crop:${crop}`, publicDir));
+    // 品目の写真は省いてもよい（品種の写真だけの表が実物）
+    if (!(e && e.src === undefined && e.varieties !== undefined)) bad.push(...checkEntry(e, `crop:${crop}`, publicDir));
     for (const k of Object.keys(e ?? {})) if (!['src', 'alt', 'varieties'].includes(k)) bad.push(`extra_key:${k}@crop:${crop}`);
     if (e && e.varieties !== undefined) {
       if (typeof e.varieties !== 'object' || e.varieties === null || Array.isArray(e.varieties)) bad.push(`varieties_shape@crop:${crop}`);
@@ -82,6 +85,11 @@ describe('検査器そのもの（壊れた表を見つけられる）', () => {
     }
   });
 
+  test('PC-4 品種の写真だけの表（実物の形）でも、無いファイルを見つける', () => {
+    const bad = checkPhotoMap({ crops: { ストック: { varieties: { ホワイト: { src: '/images/forecast/__none__.jpg', alt: 'x' } } } } }, PUBLIC_DIR);
+    expect(bad).toEqual(['missing_file:/images/forecast/__none__.jpg@variety:ストック/ホワイト']);
+  });
+
   test('PC-2 正しい表（実在のファイルを指す）は問題0件', () => {
     // この検査の陰性側。一時の公開フォルダに forecast 配下のファイルを置いて確かめる
     const fakePublic = fs.mkdtempSync(path.join(os.tmpdir(), 'sfp-pub-'));
@@ -105,15 +113,10 @@ describe('実物の対応表', () => {
     expect(fs.existsSync(MAP_FILE)).toBe(true);
   });
 
-  test('V13/V14 1件以上あり、全部 /images/forecast/ 配下・public に実在・Instagram を指さない・alt あり', () => {
+  test('V13/V14 品種の写真が選ばれた数だけあり、全部 /images/forecast/ 配下・public に実在・Instagram を指さない・alt あり', () => {
     const map = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8'));
-    expect(Object.keys(map.crops).length).toBeGreaterThanOrEqual(1);
-    expect(checkPhotoMap(map, PUBLIC_DIR)).toEqual([]);
-  });
-
-  test('V14-2 「ストック」の品目がある（実際の主力品目。0件・別の表で緑にならない）', () => {
-    const map = JSON.parse(fs.readFileSync(MAP_FILE, 'utf8'));
-    expect(Object.keys(map.crops)).toContain('ストック');
+    expect(Object.values(map.crops).flatMap((c) => Object.keys(c.varieties))).toHaveLength(SELECTED_COUNT);
+    expect(checkPhotoMap(map, PUBLIC_DIR)).toEqual(SELECTED_COUNT === 0 ? ['zero_entries'] : []);
   });
 
   test('V13-2 文字列として /images/instagram/ がファイルのどこにも出ない', () => {

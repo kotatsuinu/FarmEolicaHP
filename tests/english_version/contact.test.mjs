@@ -1,73 +1,15 @@
 // T-7 お問い合わせ（[EN]・種類・文言）の単体テスト。組み立てはしない（速い層）。
 // 受け口は実物の contact_form.gs をファイルから読み、node:vm で評価する（手で取り出した複製では確かめない）。
 // 期待値はすべてこのファイルに手で書く。実装側の辞書・定数は期待値に使わない（部品は「呼んで結果を見る」だけ）。
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
-import crypto from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import { japaneseFindings } from './helpers/en_checks.mjs';
+import { loadGas } from '../helpers/contact_gas.mjs';
 import { EN_INQUIRY_TYPES, EN_TEXT, buildEnContactPayload } from '../../src/lib/contact/en.ts';
-
-const GAS_FILE =
-  process.env.HP_GAS_FILE ||
-  path.resolve(process.cwd(), '../farm-eolica-docs/03_system/official_website/apps_script/contact_form.gs');
 
 // ---- 手書きの期待値 ----
 const EN_TYPES = ['visit', 'media-research', 'purchase-domestic', 'other'];
 const JA_TYPES = ['purchase', 'cultivation-request', 'visit-lecture', 'estimate', 'other'];
 const JA_REPLY_SUBJECT = '【Farm Eolica】お問い合わせを受け付けました';
-
-/** Apps Script の道具の記録係。実物の .gs を新しい箱の中で評価して、外から関数を呼べる形で返す */
-function loadGas() {
-  const code = fs.readFileSync(GAS_FILE, 'utf8'); // 無ければここで落ちる＝赤（飛ばさない）
-  const sent = [];
-  const rows = [];
-  const props = new Map();
-  const cache = new Map();
-  const sandbox = {
-    console: { error() {}, log() {} },
-    GmailApp: { sendEmail: (...args) => sent.push({ to: args[0], subject: args[1], body: args[2], opts: args[3] }) },
-    SpreadsheetApp: {
-      openById: () => ({ getSheetByName: () => ({ appendRow: (r) => rows.push(r) }) }),
-    },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    PropertiesService: {
-      getScriptProperties: () => ({
-        getProperty: (k) => (props.has(k) ? props.get(k) : null),
-        setProperty: (k, v) => props.set(k, v),
-        getKeys: () => [...props.keys()],
-        deleteProperty: (k) => props.delete(k),
-      }),
-    },
-    CacheService: {
-      getScriptCache: () => ({ get: (k) => cache.get(k) ?? null, put: (k, v) => cache.set(k, v) }),
-    },
-    ContentService: {
-      MimeType: { JSON: 'JSON' },
-      createTextOutput: (s) => ({
-        content: s,
-        setMimeType() {
-          return this;
-        },
-      }),
-    },
-    Utilities: {
-      formatDate: (d, tz, fmt) => `${fmt}@${tz}:${d.toISOString()}`,
-      DigestAlgorithm: { SHA_256: 'sha256' },
-      computeDigest: (alg, s) => [...crypto.createHash(alg).update(String(s)).digest()],
-      base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString('base64url'),
-    },
-  };
-  vm.createContext(sandbox);
-  vm.runInContext(code, sandbox, { filename: 'contact_form.gs' });
-  return {
-    sent,
-    rows,
-    validateInput: (d) => vm.runInContext('validateInput', sandbox)(d),
-    post: (parameter) => vm.runInContext('doPost', sandbox)({ parameter }),
-  };
-}
 
 const person = { name: 'Jane Doe', email: 'jane@example.com', message: 'Hello' };
 

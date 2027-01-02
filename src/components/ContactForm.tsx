@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SITE_CONFIG } from '../config/site';
+import { applyContactPrefill, readContactPrefill, type EstimateInfo } from '../lib/contact/prefill';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
@@ -23,23 +24,6 @@ const initialFormData: FormData = {
   _honeypot: '',
 };
 
-// 商品ページの見積もり計算機から引き継ぐ情報（読み取り専用）
-// フィールド名は contact_form.gs の FIELD_LABEL_MAP と揃えてあるため、
-// そのままサブミット時のキーとして使用する
-interface EstimateInfo {
-  productUrl?: string;
-  boxSize?: string;
-  quantity?: string;
-  unitPrice?: string;
-  shippingMode?: string;
-  prefecture?: string;
-  coolOption?: string;
-  productSubtotal?: number;
-  shippingFee?: number;
-  coolFee?: number;
-  totalEstimate?: number;
-}
-
 const formatYen = (n: number) => `${n.toLocaleString()}円`;
 
 export default function ContactForm() {
@@ -48,48 +32,20 @@ export default function ContactForm() {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
 
+  const formRef = useRef<HTMLFormElement>(null);
+
   const inquiryTypes = SITE_CONFIG.contactForm.inquiryTypes;
 
-  // URLパラメータから見積もり情報を取り込む（見積もり計算機からの遷移）
+  // アドレスから、見積もり・出荷予報・来季のリクエストの中身を受け取る（読み方は lib/contact/prefill.ts）
   // - 商品名は productInfo（編集可能）にプリフィル
   // - 価格内訳・箱サイズ等は estimateInfo（読み取り専用表示 + 隠しフィールドとしてサブミット）
-  // - メッセージ欄は顧客の自由入力用としてプレースホルダのみ表示
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const product = params.get('product');
-    const productType = params.get('type');
-
-    if (!product && !productType) return;
-
-    const num = (key: string) => {
-      const v = params.get(key);
-      if (!v) return undefined;
-      const n = Number(v);
-      return Number.isFinite(n) ? n : undefined;
-    };
-    const str = (key: string) => params.get(key) || undefined;
-
-    const info: EstimateInfo = {
-      productUrl: str('productUrl'),
-      boxSize: str('boxSize'),
-      quantity: str('quantity'),
-      unitPrice: str('unitPrice'),
-      shippingMode: str('shippingMode'),
-      prefecture: str('prefecture'),
-      coolOption: str('coolOption'),
-      productSubtotal: num('productSubtotal'),
-      shippingFee: num('shippingFee'),
-      coolFee: num('coolFee'),
-      totalEstimate: num('totalEstimate'),
-    };
-    const hasAnyInfo = Object.values(info).some((v) => v !== undefined && v !== '');
-
-    setFormData((prev) => ({
-      ...prev,
-      inquiryType: productType === 'estimate' ? 'estimate' : prev.inquiryType,
-      productInfo: product || prev.productInfo,
-    }));
-    if (hasAnyInfo) setEstimateInfo(info);
+    const prefill = readContactPrefill(window.location.search);
+    if (!prefill) return;
+    // 回線が遅いと、この部品が動き出す前に書き始められる。その文字を消さないよう、欄の今の中身から始める
+    const typed = formRef.current ? Object.fromEntries(new window.FormData(formRef.current)) : {};
+    setFormData((prev) => applyContactPrefill({ ...prev, ...typed }, prefill));
+    if (prefill.estimateInfo) setEstimateInfo(prefill.estimateInfo);
   }, []);
 
   const validate = (): boolean => {
@@ -256,7 +212,7 @@ export default function ContactForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           {/* Name */}
           <div className="space-y-1">
