@@ -20,7 +20,7 @@ export default defineConfig({
         test: {
           name: 'page',
           include: ['tests/shipment_forecast_page/**/*.test.mjs'],
-          exclude: ['tests/shipment_forecast_page/build.test.mjs', '**/node_modules/**'],
+          exclude: ['tests/shipment_forecast_page/{build,site_build}.test.mjs', '**/node_modules/**'],
           environment: 'node',
         },
       },
@@ -49,7 +49,7 @@ export default defineConfig({
       {
         test: {
           name: 'page-build',
-          include: ['tests/shipment_forecast_page/build.test.mjs'],
+          include: ['tests/shipment_forecast_page/{build,site_build}.test.mjs'],
           environment: 'node',
           fileParallelism: false,
           testTimeout: 600000,

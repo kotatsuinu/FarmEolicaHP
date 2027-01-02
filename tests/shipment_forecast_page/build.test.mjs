@@ -10,13 +10,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildForecast, serializeForecast } from '../../scripts/shipment_forecast/forecast.mjs';
 import { baseSnapshot, allSnapshot } from '../shipment_forecast/helpers/fixtures.mjs';
-import { NON_PUBLIC } from '../shipment_forecast/helpers/expected.mjs';
+import { BASE_ROW_COUNT, NON_PUBLIC } from '../shipment_forecast/helpers/expected.mjs';
 import { runNode } from '../helpers/run_node.mjs';
 import { countAttr, LEAK } from './helpers/builders.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const ASTRO = path.join(ROOT, 'node_modules', 'astro', 'astro.js');
-// shipment_forecast という名前が単独で出ている（shipment_forecast_photos など別ファイルの名前は数えない）
+// shipment_forecast という名前が単独で出ている（shipment_forecast_variety_photos など別ファイルの名前は数えない）
 const NAMED_RE = /shipment_forecast(?![A-Za-z0-9_])/;
 
 let work; // 一時フォルダ（パスに shipment_forecast を含めない）
@@ -55,6 +55,9 @@ function metaOf(html) {
   return c ? c[1] : '';
 }
 const count = (s, needle) => s.split(needle).length - 1;
+// 月ごとの一覧に出る行の数（段1 の見本の SF1〜SF10 から手で数えた。どれも基準日 2026-11-17 から6か月以内に始まるので、全部一覧に出る）
+const ALL_ROW_COUNT = 24;
+const TITLE = '<title>出荷予報 | Farm Eolica</title>';
 
 function listFiles(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -113,6 +116,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).toContain('data-forecast-state="missing"');
     expect(metaOf(html)).toBeNull();
     expect(html).not.toContain('現在準備中です');
+    expect(html).toContain(TITLE);
   });
 
   test('V20-2 型検査（astro check）が成功する（1回）', async () => {
@@ -132,13 +136,10 @@ describe('本物のビルド（順に1つずつ）', () => {
       expect(html, `品目 ${it.crop}`).toContain(it.crop);
       for (const row of it.rows) if (row.variety) expect(html, `品種 ${row.variety}`).toContain(row.variety);
     }
-    const totalRows = forecast.items.reduce((n, it) => n + it.rows.length, 0);
-    expect(countAttr(html, 'data-row')).toBe(totalRows);
-    expect(count(html, 'この品目を問い合わせる')).toBe(
-      // 区分に分かれる品目は区分の数だけ出る。最低でも品目の数
-      countAttr(html, 'data-crop'),
-    );
-    expect(countAttr(html, 'data-crop')).toBeGreaterThanOrEqual(forecast.items.length);
+    expect(countAttr(html, 'data-row')).toBe(BASE_ROW_COUNT);
+    // 11月（収穫中）から4月（ストックの終わり）までの6か月。月ごとに問い合わせが1つ
+    expect(countAttr(html, 'data-month')).toBe(6);
+    expect(count(html, '月の花を問い合わせる')).toBe(6);
     expect(count(html, '植えた本数の目安です。出荷できる本数や、品質をお約束する本数ではありません')).toBe(1);
     expect(metaOf(html)).toBe(forecast.generated_at);
     expect(html).toMatch(/\d{1,2}月\d{1,2}日 朝の時点/);
@@ -153,6 +154,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).toContain('いま載せられる品目はありません。出荷の見込みはお問い合わせください');
     expect(html).not.toContain('植えた本数の目安です');
     expect(metaOf(html)).toBe('2026-11-13T04:30:00+09:00');
+    expect(html).toContain(TITLE);
   });
 
   const broken = [
@@ -182,7 +184,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     // 空振りにしない：同じビルドで表示部品が品目を描いている（品目名だけだとサイト共通部分の同じ文字に当たりうる）
-    expect(countAttr(html, 'data-crop')).toBeGreaterThanOrEqual(forecast.items.length);
+    expect(countAttr(html, 'data-row')).toBe(ALL_ROW_COUNT);
     for (const it of forecast.items) expect(html).toContain(it.crop);
     const strMarkers = Object.values(NON_PUBLIC).filter((v) => typeof v === 'string').map(String);
     expect(scanDir(r.outDir, strMarkers)).toEqual([]);
@@ -191,7 +193,7 @@ describe('本物のビルド（順に1つずつ）', () => {
       expect(html.match(new RegExp(`(?<![0-9.])${n}(?![0-9])`)), `生の数 ${n}`).toBeNull();
     }
     expect(listFiles(r.outDir).filter((f) => f.includes('shipment_forecast_hidden'))).toEqual([]);
-    expect(listFiles(r.outDir).filter((f) => /shipment_forecast(?!_photos)/.test(path.basename(f)))).toEqual([]);
+    expect(listFiles(r.outDir).filter((f) => /shipment_forecast/.test(path.basename(f)))).toEqual([]);
   });
 
   test('V23-b 知らない項目（最上位・品目・行）に目印を足した手書きの公開ファイル：成果物の全ファイルに目印0件・同じビルドで品目が出ている', async () => {
@@ -217,8 +219,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(r.status, r.output.slice(-2000)).toBe(0);
     const html = page(r.outDir);
     // 同じビルドで品目と行が実際に出ている
-    expect(countAttr(html, 'data-crop')).toBeGreaterThanOrEqual(forecast.items.length);
-    expect(countAttr(html, 'data-row')).toBe(forecast.items.reduce((n, it) => n + it.rows.length, 0));
+    expect(countAttr(html, 'data-row')).toBe(BASE_ROW_COUNT);
     for (const it of forecast.items) expect(html).toContain(it.crop);
     expect(scanDir(r.outDir, LEAK.strings)).toEqual([]);
     for (const n of LEAK.numbers) {
@@ -239,7 +240,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).toContain('出荷予報を準備しています');
     expect(html).not.toContain('現在準備中です');
     expect(html).not.toContain('Coming Soon');
-    expect(countAttr(html, 'data-crop')).toBe(0);
+    expect(countAttr(html, 'data-row')).toBe(0);
     expect(metaOf(html)).toBeNull();
   });
 
@@ -253,8 +254,7 @@ describe('本物のビルド（順に1つずつ）', () => {
     expect(html).not.toContain('現在準備中です');
     expect(html).not.toContain('Coming Soon');
     expect(forecast.items.length).toBeGreaterThan(3);
-    expect(countAttr(html, 'data-crop')).toBeGreaterThanOrEqual(forecast.items.length);
-    expect(countAttr(html, 'data-row')).toBe(forecast.items.reduce((n, it) => n + it.rows.length, 0));
+    expect(countAttr(html, 'data-row')).toBe(BASE_ROW_COUNT);
     expect(html).toContain('朝の時点');
     expect(metaOf(html)).toBe(forecast.generated_at);
   });
