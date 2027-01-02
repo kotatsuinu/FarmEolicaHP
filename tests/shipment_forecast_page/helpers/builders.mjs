@@ -26,7 +26,6 @@ export function deepFreeze(o) {
   }
   return o;
 }
-export const NO_PHOTOS = { crops: {} };
 
 // 属性として数える（data-row-index・CSS の [data-row] など別の書き方に当たらない）
 export function countAttr(html, name) {

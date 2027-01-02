@@ -33,7 +33,8 @@ const count = (doc, sel) => select(doc, sel).length;
 /** ページに出た写真のファイルを開いて、見本のどの写真かを色で当てる */
 async function photoShown(b, el) {
   const src = attr(selectOne(el, 'img'), 'src');
-  const { data } = await sharp(path.join(b.outDir, decodeURIComponent(src))).resize(1, 1).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  // 場所でなく中身を渡す（場所を渡すと、ファイルを開いたままにして後片付けできなくなる）
+  const { data } = await sharp(fs.readFileSync(path.join(b.outDir, decodeURIComponent(src)))).resize(1, 1).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return Object.keys(COLORS).find((k) => COLORS[k].every((v, i) => Math.abs(v - data[i]) <= 6)) ?? `知らない写真 ${src}`;
 }
 
