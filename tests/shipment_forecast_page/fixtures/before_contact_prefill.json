@@ -1,0 +1,177 @@
+[
+ {
+  "search": "?type=estimate",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "estimate",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ },
+ {
+  "search": "?product=%E3%83%AD%E3%83%B3%E3%82%B0%E3%82%B9%E3%83%86%E3%83%A0%E3%83%89%E3%83%A9%E3%82%A4%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC&type=other",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "ロングステムドライフラワー",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ },
+ {
+  "search": "?type=estimate&product=%E3%82%B9%E3%83%97%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%88%E3%83%83%E3%82%AF&productUrl=https%3A%2F%2Ffarmeolica.com%2Fproducts%2Fimperfect%2F08_202701-spray-stock%2F&quantity=10%E6%9C%AC&unitPrice=132%E5%86%86%2F%E6%9C%AC&boxSize=80%E3%82%B5%E3%82%A4%E3%82%BA&productSubtotal=1320&prefecture=%E6%9D%B1%E4%BA%AC%E9%83%BD&coolOption=%E5%B8%8C%E6%9C%9B%E3%81%AA%E3%81%97&shippingFee=1060&totalEstimate=2380",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "estimate",
+   "message": "",
+   "productInfo": "スプレーストック",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": {
+   "productUrl": "https://farmeolica.com/products/imperfect/08_202701-spray-stock/",
+   "boxSize": "80サイズ",
+   "quantity": "10本",
+   "unitPrice": "132円/本",
+   "prefecture": "東京都",
+   "coolOption": "希望なし",
+   "productSubtotal": 1320,
+   "shippingFee": 1060,
+   "totalEstimate": 2380
+  }
+ },
+ {
+  "search": "?type=estimate&product=%E3%82%B9%E3%83%97%E3%83%AC%E3%83%BC%E3%82%B9%E3%83%88%E3%83%83%E3%82%AF&productUrl=https%3A%2F%2Ffarmeolica.com%2Fproducts%2Fimperfect%2F08_202701-spray-stock%2F&quantity=10%E6%9C%AC&unitPrice=132%E5%86%86%2F%E6%9C%AC&boxSize=80%E3%82%B5%E3%82%A4%E3%82%BA&productSubtotal=1320&prefecture=%E6%9D%B1%E4%BA%AC%E9%83%BD&coolOption=%E5%B8%8C%E6%9C%9B%E3%81%99%E3%82%8B&shippingFee=1060&coolFee=450&totalEstimate=2830",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "estimate",
+   "message": "",
+   "productInfo": "スプレーストック",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": {
+   "productUrl": "https://farmeolica.com/products/imperfect/08_202701-spray-stock/",
+   "boxSize": "80サイズ",
+   "quantity": "10本",
+   "unitPrice": "132円/本",
+   "prefecture": "東京都",
+   "coolOption": "希望する",
+   "productSubtotal": 1320,
+   "shippingFee": 1060,
+   "coolFee": 450,
+   "totalEstimate": 2830
+  }
+ },
+ {
+  "search": "?type=estimate&product=%E3%83%89%E3%83%A9%E3%82%A4%E3%83%95%E3%83%A9%E3%83%AF%E3%83%BC&productUrl=https://farmeolica.com/x/&boxSize=%E3%83%98%E3%83%83%E3%83%8930%E5%80%8B&productSubtotal=1500&shippingMode=%E3%82%AF%E3%83%AA%E3%83%83%E3%82%AF%E3%83%9D%E3%82%B9%E3%83%88%EF%BC%88%E5%85%A8%E5%9B%BD%E4%B8%80%E5%BE%8B%EF%BC%89&shippingFee=185&totalEstimate=1685",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "estimate",
+   "message": "",
+   "productInfo": "ドライフラワー",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": {
+   "productUrl": "https://farmeolica.com/x/",
+   "boxSize": "ヘッド30個",
+   "shippingMode": "クリックポスト（全国一律）",
+   "productSubtotal": 1500,
+   "shippingFee": 185,
+   "totalEstimate": 1685
+  }
+ },
+ {
+  "search": "?product=%E3%82%B9%E3%83%88%E3%83%83%E3%82%AF",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "ストック",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ },
+ {
+  "search": "?type=estimate&shippingFee=abc&totalEstimate=0&quantity=",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "estimate",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": {
+   "totalEstimate": 0
+  }
+ },
+ {
+  "search": "?type=other&prefecture=%E6%9D%B1%E4%BA%AC%E9%83%BD",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": {
+   "prefecture": "東京都"
+  }
+ },
+ {
+  "search": "",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ },
+ {
+  "search": "?month=2027-03&items=%E3%82%B9%E3%83%88%E3%83%83%E3%82%AF",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ },
+ {
+  "search": "?from=zzz&month=2027-03&items=%E3%82%B9%E3%83%88%E3%83%83%E3%82%AF",
+  "form": {
+   "name": "",
+   "email": "",
+   "inquiryType": "",
+   "message": "",
+   "productInfo": "",
+   "desiredDate": "",
+   "_honeypot": ""
+  },
+  "estimateInfo": null
+ }
+]
